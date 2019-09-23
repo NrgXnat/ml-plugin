@@ -1,0 +1,14 @@
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="data" type="org.apache.turbine.util.RunData" *#
+#* @vtlvariable name="project" type="org.nrg.xdat.om.XnatProjectdata" *#
+#* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
+#* @vtlvariable name="user" type="org.nrg.xft.security.UserI" *#
+#* @vtlvariable name="userHelper" type="org.nrg.xdat.security.services.UserHelperServiceI" *#
+#set($userHelper = $data.getSession().getAttribute("userHelper"))
+#if($userHelper.isOwner($project.getId()) || $turbineUtils.isSiteAdmin($user))
+<li class="yuimenuitem hidden" id="project-manage-clara-action">
+    #set ($claraAdminUri = $content.getURI("/app/template/Page.vm?view=clara/manage&id=$project.getId()"))
+    <a href="$claraAdminUri">Manage Clara</a>
+</li>
+
+#end
