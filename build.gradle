@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.6-SNAPSHOT"
+        vXnat = "1.7.6-SER-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -63,7 +63,7 @@ configurations {
 }
 
 dependencyManagement.imports {
-    mavenBom "org.nrg:parent:${vXnat}"
+    mavenBom "org.nrg:parent:1.7.6-SNAPSHOT"
 }
 
 dependencies {

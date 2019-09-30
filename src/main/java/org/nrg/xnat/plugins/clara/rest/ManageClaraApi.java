@@ -36,7 +36,6 @@ import static org.springframework.web.bind.annotation.RequestMethod.*;
 @RequestMapping(value = "/clara")
 @Slf4j
 public class ManageClaraApi extends AbstractXapiRestController {
-    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     @Autowired
     protected ManageClaraApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraManagementService service) {
         super(userManagementService, roleHolder);
