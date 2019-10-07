@@ -1,4 +1,4 @@
-package org.nrg.xnat.plugins.clara.services;
+package org.nrg.xnatx.plugins.clara.services;
 
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xft.security.UserI;

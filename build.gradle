@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.6-SER-SNAPSHOT"
+        vXnat = "1.7.6-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -63,13 +63,13 @@ configurations {
 }
 
 dependencyManagement.imports {
-    mavenBom "org.nrg:parent:1.7.6-SNAPSHOT"
+    mavenBom "org.nrg:parent:${vXnat}"
 }
 
 dependencies {
-    implementation "org.nrg.xnat:web:1.7.6-SER-SNAPSHOT"
-    implementation "org.nrg.xnat:xnat-data-models:1.7.6-SER-SNAPSHOT"
-    implementation "org.nrg.xdat:core:1.7.6-SER-SNAPSHOT"
+    implementation "org.nrg.xnat:web"
+    implementation "org.nrg.xnat:xnat-data-models"
+    implementation "org.nrg.xdat:core:"
     implementation "io.springfox:springfox-swagger2"
     implementation "io.springfox:springfox-swagger-ui"
 }

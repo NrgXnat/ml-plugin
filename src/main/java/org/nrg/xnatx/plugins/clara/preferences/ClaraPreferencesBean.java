@@ -1,13 +1,13 @@
 /*
- * xnat-template: org.nrg.xnat.plugins.template.preferences.TemplatePreferencesBean
+ * xnatx-clara-plugin: org.nrg.xnat.plugins.clara.preferences.ClaraPreferencesBean
  * XNAT http://www.xnat.org
- * Copyright (c) 2017, Washington University School of Medicine
+ * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
  */
 
-package org.nrg.xnat.plugins.clara.preferences;
+package org.nrg.xnatx.plugins.clara.preferences;
 
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.configuration.ConfigPaths;

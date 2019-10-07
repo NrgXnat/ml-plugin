@@ -1,13 +1,13 @@
 /*
- * xnat-template: org.nrg.xnat.plugins.template.services.TemplateService
+ * xnatx-clara-plugin: org.nrg.xnat.plugins.clara.services.ClaraManagementService
  * XNAT http://www.xnat.org
- * Copyright (c) 2017, Washington University School of Medicine
+ * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
  */
 
-package org.nrg.xnat.plugins.clara.services;
+package org.nrg.xnatx.plugins.clara.services;
 
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xft.security.UserI;

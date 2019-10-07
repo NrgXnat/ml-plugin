@@ -1,11 +1,11 @@
-package org.nrg.xnat.plugins.clara.services.impl;
+package org.nrg.xnatx.plugins.clara.services.impl;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xft.security.UserI;
-import org.nrg.xnat.plugins.clara.services.ClaraProcessingService;
+import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;

@@ -1,13 +1,13 @@
 /*
- * xnat-template: org.nrg.xnat.plugins.template.services.impl.HibernateTemplateService
+ * xnatx-clara-plugin: org.nrg.xnat.plugins.clara.services.impl.DefaultClaraManagementService
  * XNAT http://www.xnat.org
- * Copyright (c) 2017, Washington University School of Medicine
+ * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
  */
 
-package org.nrg.xnat.plugins.clara.services.impl;
+package org.nrg.xnatx.plugins.clara.services.impl;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -18,8 +18,8 @@ import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.search.CriteriaCollection;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.SaveItemHelper;
-import org.nrg.xnat.plugins.clara.services.ClaraManagementService;
-import org.nrg.xnat.plugins.clara.services.ClaraProcessingService;
+import org.nrg.xnatx.plugins.clara.services.ClaraManagementService;
+import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

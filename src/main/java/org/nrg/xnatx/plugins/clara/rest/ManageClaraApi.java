@@ -1,13 +1,13 @@
 /*
- * xnat-template: org.nrg.xnat.plugins.template.rest.TemplateApi
+ * xnatx-clara-plugin: org.nrg.xnat.plugins.clara.rest.ManageClaraApi
  * XNAT http://www.xnat.org
- * Copyright (c) 2017, Washington University School of Medicine
+ * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
  */
 
-package org.nrg.xnat.plugins.clara.rest;
+package org.nrg.xnatx.plugins.clara.rest;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -20,7 +20,7 @@ import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
-import org.nrg.xnat.plugins.clara.services.ClaraManagementService;
+import org.nrg.xnatx.plugins.clara.services.ClaraManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,7 +33,7 @@ import static org.springframework.web.bind.annotation.RequestMethod.*;
 
 @Api
 @XapiRestController
-@RequestMapping(value = "/clara")
+@RequestMapping(value = "/clara/data")
 @Slf4j
 public class ManageClaraApi extends AbstractXapiRestController {
     @Autowired

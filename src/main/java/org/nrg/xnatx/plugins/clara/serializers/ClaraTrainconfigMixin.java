@@ -1,4 +1,4 @@
-package org.nrg.xnat.plugins.clara.serializers;
+package org.nrg.xnatx.plugins.clara.serializers;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.nrg.xdat.model.XnatProjectdataI;
@@ -7,7 +7,7 @@ import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.security.SecurityValues;
 
 public abstract class ClaraTrainconfigMixin {
-    public abstract XnatProjectassessordata getProjectassessordata();
+    public abstract ClaraAbstractprojectasset getClaraAbstractProjectAsset();
     public abstract XnatGenericdata getGenericdata();
     public abstract XnatExperimentdata getExperimentdata();
     public abstract XnatProjectdataI getFirstProject();
