@@ -1,5 +1,5 @@
 /*
- * xnatx-clara-plugin: org.nrg.xnat.plugins.clara.rest.ClaraPrefsApi
+ * xnatx-clara: org.nrg.xnatx.plugins.clara.rest.ClaraPrefsApi
  * XNAT http://www.xnat.org
  * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved

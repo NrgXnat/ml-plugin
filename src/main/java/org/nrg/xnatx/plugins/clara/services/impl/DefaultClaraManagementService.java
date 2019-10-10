@@ -1,5 +1,5 @@
 /*
- * xnatx-clara-plugin: org.nrg.xnat.plugins.clara.services.impl.DefaultClaraManagementService
+ * xnatx-clara: org.nrg.xnatx.plugins.clara.services.impl.DefaultClaraManagementService
  * XNAT http://www.xnat.org
  * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
@@ -40,14 +40,15 @@ public class DefaultClaraManagementService implements ClaraManagementService {
     public DefaultClaraManagementService(final ClaraProcessingService service) {
         _service = service;
     }
+
     /**
      * {@inheritDoc}
      */
     @Nullable
     @Transactional
     @Override
-    public ClaraTrainconfig retrieveClaraTrainingConfiguration(@Nonnull final UserI user, @Nonnull final String projectId) {
-        return retrieveClaraTrainingConfiguration(user, projectId, null);
+    public ClaraTrainconfig retrieveTrainingConfiguration(@Nonnull final UserI user, @Nonnull final String projectId) {
+        return retrieveTrainingConfiguration(user, projectId, null);
     }
 
     /**
@@ -55,7 +56,7 @@ public class DefaultClaraManagementService implements ClaraManagementService {
      */
     @Nullable
     @Override
-    public ClaraTrainconfig retrieveClaraTrainingConfiguration(@Nonnull final UserI user, @Nonnull final String projectId, @Nullable final String type) {
+    public ClaraTrainconfig retrieveTrainingConfiguration(@Nonnull final UserI user, @Nonnull final String projectId, @Nullable final String type) {
         final CriteriaCollection collection = new CriteriaCollection("AND");
         collection.addClause(ClaraTrainconfig.SCHEMA_ELEMENT_NAME + "/project", projectId);
         if (StringUtils.isNotBlank(type)) {
@@ -70,10 +71,10 @@ public class DefaultClaraManagementService implements ClaraManagementService {
      */
     @Nullable
     @Override
-    public ClaraTrainconfig createClaraTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) {
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) {
         try {
             SaveItemHelper.authorizedSave(configuration, user, false, false, false, true, EventUtils.DEFAULT_EVENT(user, "Created new Clara training configuration for project " + configuration.getProject()));
-            return retrieveClaraTrainingConfiguration(user, configuration.getProject(), configuration.getType());
+            return retrieveTrainingConfiguration(user, configuration.getProject(), configuration.getType());
         } catch (Exception e) {
             log.error("An error occurred trying to save a new Clara training configuration", e);
             return null;
@@ -86,23 +87,23 @@ public class DefaultClaraManagementService implements ClaraManagementService {
     @Nullable
     @Override
     public ClaraTrainconfig updateClaraTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) {
-        return createClaraTrainingConfiguration(user, configuration);
+        return createTrainingConfiguration(user, configuration);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void deleteClaraTrainingConfiguration(final UserI user, final String projectId) {
-        deleteClaraTrainingConfiguration(user, projectId, null);
+    public void deleteTrainingConfiguration(final UserI user, final String projectId) {
+        deleteTrainingConfiguration(user, projectId, null);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void deleteClaraTrainingConfiguration(final UserI user, final String projectId, final String type) {
-        final ClaraTrainconfig config = StringUtils.isNotBlank(type) ? retrieveClaraTrainingConfiguration(user, projectId, type) : retrieveClaraTrainingConfiguration(user, projectId);
+    public void deleteTrainingConfiguration(final UserI user, final String projectId, final String type) {
+        final ClaraTrainconfig config = StringUtils.isNotBlank(type) ? retrieveTrainingConfiguration(user, projectId, type) : retrieveTrainingConfiguration(user, projectId);
         if (config != null) {
             try {
                 SaveItemHelper.authorizedDelete(config.getItem(), user, EventUtils.DEFAULT_EVENT(user, "Deleted Clara training configuration for project " + projectId));
@@ -116,23 +117,23 @@ public class DefaultClaraManagementService implements ClaraManagementService {
      * {@inheritDoc}
      */
     @Override
-    public String launchClaraTrainingRun(final UserI user, final String projectId) {
-        log.info("Launching training run for project {}, triggered by user {}", projectId, user.getUsername());
-        return getService().launch(user, retrieveClaraTrainingConfiguration(user, projectId));
+    public String launchTrainingSession(final UserI user, final String projectId) {
+        log.info("Launching training session for project {}, triggered by user {}", projectId, user.getUsername());
+        return getService().launch(user, retrieveTrainingConfiguration(user, projectId));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String launchClaraTrainingRun(final UserI user, final String projectId, final String type) {
-        log.info("Launching training run of type {} for project {}, triggered by user {}", type, projectId, user.getUsername());
-        return getService().launch(user, retrieveClaraTrainingConfiguration(user, projectId, type));
+    public String launchTrainingSession(final UserI user, final String projectId, final String type) {
+        log.info("Launching training session of type {} for project {}, triggered by user {}", type, projectId, user.getUsername());
+        return getService().launch(user, retrieveTrainingConfiguration(user, projectId, type));
     }
 
     @Override
-    public String getClaraTrainingRunStatus(final UserI user, final String runId) {
-        return _service.getRunStatus(user, runId);
+    public String getTrainingSessionStatus(final UserI user, final String sessionId) {
+        return _service.getSessionStatus(user, sessionId);
     }
 
     private final ClaraProcessingService _service;

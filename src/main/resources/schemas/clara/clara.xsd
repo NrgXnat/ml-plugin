@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ clara: xnatx-clara-plugin/src/main/resources/schemas/clara/clara.xsd
+  ~ xnatx-clara: src/main/resources/schemas/clara/clara.xsd
   ~ XNAT http://www.xnat.org
   ~ Copyright (c) 2019, Washington University School of Medicine
   ~ All Rights Reserved
@@ -42,13 +42,11 @@
         </xs:complexContent>
     </xs:complexType>
 
-    <xs:complexType name="configArgs">
+    <xs:complexType name="args">
         <xs:annotation>
             <xs:documentation>Defines a name reference along with optional arguments.</xs:documentation>
         </xs:annotation>
         <xs:sequence>
-            <xs:element name="name" type="xs:string" minOccurs="0"/>
-            <xs:element name="path" type="xs:string" minOccurs="0"/>
             <xs:element name="args" minOccurs="0">
                 <xs:simpleType>
                     <xs:restriction base="xs:string">
@@ -57,34 +55,36 @@
                 </xs:simpleType>
             </xs:element>
         </xs:sequence>
+        <xs:attribute name="name" type="xs:string" use="required"/>
+        <xs:attribute name="path" type="xs:string"/>
     </xs:complexType>
 
     <xs:complexType name="trainConfig">
         <xs:annotation>
-            <xs:documentation>A very simple sample data type.</xs:documentation>
+            <xs:documentation>Defines the primary attributes and elements for training sessions.</xs:documentation>
         </xs:annotation>
         <xs:complexContent>
             <xs:extension base="clara:abstractProjectAsset">
                 <xs:sequence>
                     <xs:element name="train">
                         <xs:annotation>
-                            <xs:documentation>Contains parameters for training run.</xs:documentation>
+                            <xs:documentation>Contains parameters for training session.</xs:documentation>
                         </xs:annotation>
                         <xs:complexType>
                             <xs:sequence minOccurs="0">
-                                <xs:element name="model" type="clara:configArgs" minOccurs="0">
+                                <xs:element name="model" type="clara:args" minOccurs="0">
                                     <xs:annotation>
                                         <xs:documentation>Contains information about the training model for this configuration</xs:documentation>
                                     </xs:annotation>
                                 </xs:element>
-                                <xs:element name="loss" type="clara:configArgs" minOccurs="0"/>
-                                <xs:element name="optimizer" type="clara:configArgs" minOccurs="0"/>
-                                <xs:element name="lr_policy" type="clara:configArgs" minOccurs="0"/>
-                                <xs:element name="image_pipeline" type="clara:configArgs" minOccurs="0"/>
+                                <xs:element name="loss" type="clara:args" minOccurs="0"/>
+                                <xs:element name="optimizer" type="clara:args" minOccurs="0"/>
+                                <xs:element name="lr_policy" type="clara:args" minOccurs="0"/>
+                                <xs:element name="image_pipeline" type="clara:args" minOccurs="0"/>
                                 <xs:element name="pre_transforms" minOccurs="0">
                                     <xs:complexType>
                                         <xs:sequence minOccurs="0">
-                                            <xs:element name="pre_transform" type="clara:configArgs" minOccurs="0" maxOccurs="unbounded"/>
+                                            <xs:element name="pre_transform" type="clara:args" minOccurs="0" maxOccurs="unbounded"/>
                                         </xs:sequence>
                                     </xs:complexType>
                                 </xs:element>
@@ -97,12 +97,13 @@
                         </xs:annotation>
                         <xs:complexType>
                             <xs:sequence minOccurs="0">
-                                <xs:element name="metrics" type="clara:configArgs" minOccurs="0"/>
-                                <xs:element name="image_pipeline" type="clara:configArgs" minOccurs="0"/>
+                                <xs:element name="metrics" type="clara:args" minOccurs="0"/>
+                                <xs:element name="inferer" type="clara:args" minOccurs="0"/>
+                                <xs:element name="image_pipeline" type="clara:args" minOccurs="0"/>
                                 <xs:element name="pre_transforms" minOccurs="0">
                                     <xs:complexType>
                                         <xs:sequence minOccurs="0">
-                                            <xs:element name="pre_transform" type="clara:configArgs" minOccurs="0" maxOccurs="unbounded"/>
+                                            <xs:element name="pre_transform" type="clara:args" minOccurs="0" maxOccurs="unbounded"/>
                                         </xs:sequence>
                                     </xs:complexType>
                                 </xs:element>
@@ -113,7 +114,7 @@
                 <xs:attribute name="epochs" type="xs:integer" use="required"/>
                 <xs:attribute name="multi_gpu" type="xs:boolean" use="required"/>
                 <xs:attribute name="num_training_epoch_per_valid" type="xs:integer" use="required"/>
-                <xs:attribute name="use_scanning_window" type="xs:boolean" use="required"/>
+                <xs:attribute name="use_scanning_window" type="xs:boolean"/>
                 <xs:attribute name="learning_rate" use="required">
                     <xs:simpleType>
                         <xs:restriction base="xs:double">
@@ -127,5 +128,3 @@
         </xs:complexContent>
     </xs:complexType>
 </xs:schema>
-
-

@@ -3,6 +3,15 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="pg" tagdir="/WEB-INF/tags/page" %>
 
+<%--
+  ~ xnatx-clara: src/main/resources/META-INF/resources/page/clara/manage/content.jsp
+  ~ XNAT http://www.xnat.org
+  ~ Copyright (c) 2019, Washington University School of Medicine
+  ~ All Rights Reserved
+  ~
+  ~ Released under the Simplified BSD.
+  --%>
+
 <%--@elvariable id="hibernateSpawnerService" type="org.nrg.xnat.spawner.services.SpawnerService"--%>
 <%--@elvariable id="userHelper" type="org.nrg.xdat.security.services.UserHelperServiceI"--%>
 

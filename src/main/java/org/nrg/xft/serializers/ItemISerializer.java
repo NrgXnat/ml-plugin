@@ -1,3 +1,12 @@
+/*
+ * xnatx-clara: org.nrg.xft.serializers.ItemISerializer
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2019, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ */
+
 package org.nrg.xft.serializers;
 
 import com.fasterxml.jackson.core.JsonGenerator;

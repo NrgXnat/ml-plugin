@@ -1,5 +1,5 @@
 /*
- * xnat-data-models: org.nrg.xdat.om.base.BaseAbstractProjectAsset
+ * xnatx-clara: org.nrg.xdat.om.base.BaseClaraAbstractprojectasset
  * XNAT http://www.xnat.org
  * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
@@ -18,10 +18,10 @@ import org.nrg.xft.ItemI;
 import org.nrg.xft.security.UserI;
 
 /**
- *  This class and the clara:abstractProjectAsset data type are based on an implementation in the
- *  <b>features/proj-assessors</b> branch of <b>xnat-data-models</b>. Once that's been merged into
- *  the main <b>develop</b> branch, this should be removed and the <b>clara:trainConfig</b> data
- *  type should be migrated to extend the <b>xnat:abstractProjectAsset</b> data type instead.
+ * This class and the clara:abstractProjectAsset data type are based on an implementation in the
+ * <b>features/proj-assessors</b> branch of <b>xnat-data-models</b>. Once that's been merged into
+ * the main <b>develop</b> branch, this should be removed and the <b>clara:trainConfig</b> data
+ * type should be migrated to extend the <b>xnat:abstractProjectAsset</b> data type instead.
  */
 public abstract class BaseClaraAbstractprojectasset extends AutoClaraAbstractprojectasset {
     public BaseClaraAbstractprojectasset(final ItemI item) {
@@ -44,12 +44,13 @@ public abstract class BaseClaraAbstractprojectasset extends AutoClaraAbstractpro
     }
 
     /**
-     * Returns a list of the {@link XnatSubjectdata#getId() subject IDs} associated with this project assessor. This provides
-     * a faster way to get the list of subjects compared to {@link #getSubjects()}, as this method doesn't retrieve the full
+     * Returns a list of the {@link XnatSubjectdata#getId() subject IDs} associated with this project assessor, if any. This provides
+     * a faster way to get the list of subjects compared to {@link #getSubjects_subject()}, as this method doesn't retrieve the full
      * {@link XnatSubjectdata subject object} but just the IDs instead.
      *
      * @return A list of IDs of subjects associated with this assessor or an empty list if no subjects are associated with the assessor.
      */
+    @SuppressWarnings("unused")
     public List<String> getSubjectIds() {
 		/*
 		final XFTTable table = XFTTable.Execute("SELECT id FROM xnat_subjectdata WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);

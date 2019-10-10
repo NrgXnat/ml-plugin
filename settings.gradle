@@ -1,5 +1,5 @@
 /*
- * xnatx-clara-plugin: settings.gradle
+ * xnatx-clara: settings
  * XNAT http://www.xnat.org
  * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
@@ -7,4 +7,4 @@
  * Released under the Simplified BSD.
  */
 
-rootProject.name = "clara"
+rootProject.name = "xnatx-clara"
