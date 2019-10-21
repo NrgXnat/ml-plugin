@@ -9,112 +9,39 @@
   -->
 
 <!--suppress XmlPathReference -->
-<xs:schema targetNamespace="http://nrg.wustl.edu/clara" xmlns:clara="http://nrg.wustl.edu/clara" xmlns:xnat="http://nrg.wustl.edu/xnat" xmlns:xdat="http://nrg.wustl.edu/xdat" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+<xs:schema targetNamespace="http://nrg.wustl.edu/clara" xmlns:clara="http://nrg.wustl.edu/clara" xmlns:xnat="http://nrg.wustl.edu/xnat" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
     <xs:import namespace="http://nrg.wustl.edu/xdat" schemaLocation="../xdat/xdat.xsd"/>
     <xs:import namespace="http://nrg.wustl.edu/xnat" schemaLocation="../xnat/xnat.xsd"/>
 
     <xs:element name="TrainConfig" type="clara:trainConfig"/>
-
-    <!-- The clara:abstractProjectAsset data type and accompanying BaseClaraAbstractProjectAsset class are based on an implementation in -->
-    <!-- the features/proj-assessors branch of xnat-data-models. Once that's been merged into the main develop branch, this should be    -->
-    <!-- removed and the clara:trainConfig data type should be migrated to extend the xnat:abstractProjectAsset data type instead.       -->
-    <xs:complexType name="abstractProjectAsset">
-        <xs:complexContent>
-            <xs:extension base="xnat:genericData">
-                <xs:sequence>
-                    <xs:element name="subjects" minOccurs="0">
-                        <xs:complexType>
-                            <xs:sequence>
-                                <xs:element name="subject" type="xnat:subjectData" minOccurs="0" maxOccurs="unbounded">
-                                    <xs:annotation>
-                                        <xs:appinfo>
-                                            <xdat:field>
-                                                <xdat:relation relationType="multi" relationName="xnat_projectAssessorData_subjectData"/>
-                                            </xdat:field>
-                                        </xs:appinfo>
-                                    </xs:annotation>
-                                </xs:element>
-                            </xs:sequence>
-                        </xs:complexType>
-                    </xs:element>
-                </xs:sequence>
-            </xs:extension>
-        </xs:complexContent>
-    </xs:complexType>
-
-    <xs:complexType name="args">
-        <xs:annotation>
-            <xs:documentation>Defines a name reference along with optional arguments.</xs:documentation>
-        </xs:annotation>
-        <xs:sequence>
-            <xs:element name="args" minOccurs="0">
-                <xs:simpleType>
-                    <xs:restriction base="xs:string">
-                        <xs:maxLength value="5000"/>
-                    </xs:restriction>
-                </xs:simpleType>
-            </xs:element>
-        </xs:sequence>
-        <xs:attribute name="name" type="xs:string" use="required"/>
-        <xs:attribute name="path" type="xs:string"/>
-    </xs:complexType>
 
     <xs:complexType name="trainConfig">
         <xs:annotation>
             <xs:documentation>Defines the primary attributes and elements for training sessions.</xs:documentation>
         </xs:annotation>
         <xs:complexContent>
-            <xs:extension base="clara:abstractProjectAsset">
+            <xs:extension base="xnat:abstractProjectAsset">
                 <xs:sequence>
-                    <xs:element name="train">
+                    <xs:element name="configuration" minOccurs="0">
                         <xs:annotation>
-                            <xs:documentation>Contains parameters for training session.</xs:documentation>
+                            <xs:documentation>Contains the configuration for training sessions.</xs:documentation>
                         </xs:annotation>
-                        <xs:complexType>
-                            <xs:sequence minOccurs="0">
-                                <xs:element name="model" type="clara:args" minOccurs="0">
-                                    <xs:annotation>
-                                        <xs:documentation>Contains information about the training model for this configuration</xs:documentation>
-                                    </xs:annotation>
-                                </xs:element>
-                                <xs:element name="loss" type="clara:args" minOccurs="0"/>
-                                <xs:element name="optimizer" type="clara:args" minOccurs="0"/>
-                                <xs:element name="lr_policy" type="clara:args" minOccurs="0"/>
-                                <xs:element name="image_pipeline" type="clara:args" minOccurs="0"/>
-                                <xs:element name="pre_transforms" minOccurs="0">
-                                    <xs:complexType>
-                                        <xs:sequence minOccurs="0">
-                                            <xs:element name="pre_transform" type="clara:args" minOccurs="0" maxOccurs="unbounded"/>
-                                        </xs:sequence>
-                                    </xs:complexType>
-                                </xs:element>
-                            </xs:sequence>
-                        </xs:complexType>
+                        <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                                <xs:maxLength value="65536"/>
+                            </xs:restriction>
+                        </xs:simpleType>
                     </xs:element>
-                    <xs:element name="validate">
-                        <xs:annotation>
-                            <xs:documentation>Contains parameters for validating the results of the training run.</xs:documentation>
-                        </xs:annotation>
+                    <xs:element name="parameterized" minOccurs="0">
                         <xs:complexType>
                             <xs:sequence minOccurs="0">
-                                <xs:element name="metrics" type="clara:args" minOccurs="0"/>
-                                <xs:element name="inferer" type="clara:args" minOccurs="0"/>
-                                <xs:element name="image_pipeline" type="clara:args" minOccurs="0"/>
-                                <xs:element name="pre_transforms" minOccurs="0">
-                                    <xs:complexType>
-                                        <xs:sequence minOccurs="0">
-                                            <xs:element name="pre_transform" type="clara:args" minOccurs="0" maxOccurs="unbounded"/>
-                                        </xs:sequence>
-                                    </xs:complexType>
-                                </xs:element>
+                                <xs:element name="path" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
                             </xs:sequence>
                         </xs:complexType>
                     </xs:element>
                 </xs:sequence>
                 <xs:attribute name="epochs" type="xs:integer" use="required"/>
-                <xs:attribute name="multi_gpu" type="xs:boolean" use="required"/>
                 <xs:attribute name="num_training_epoch_per_valid" type="xs:integer" use="required"/>
-                <xs:attribute name="use_scanning_window" type="xs:boolean"/>
                 <xs:attribute name="learning_rate" use="required">
                     <xs:simpleType>
                         <xs:restriction base="xs:double">
@@ -123,6 +50,8 @@
                         </xs:restriction>
                     </xs:simpleType>
                 </xs:attribute>
+                <xs:attribute name="multi_gpu" type="xs:boolean" default="false"/>
+                <xs:attribute name="use_scanning_window" type="xs:boolean" default="false"/>
                 <xs:attribute name="type" type="xs:string"/>
             </xs:extension>
         </xs:complexContent>

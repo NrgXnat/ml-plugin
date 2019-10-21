@@ -10,6 +10,7 @@
 buildscript {
     ext {
         vXnat = "1.7.6-SNAPSHOT"
+        vXnatDev = "1.7.6-rsnademo-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -20,14 +21,14 @@ buildscript {
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
     }
     dependencies {
-        classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
-        classpath "io.franzbecker:gradle-lombok:3.1.0"
+        classpath "org.nrg.xnat.build:xnat-data-builder:${vXnatDev}"
+        classpath "io.franzbecker:gradle-lombok:3.2.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.8.RELEASE"
     }
 }
 
 group "org.nrg.xnatx.plugins"
-version vXnat
+version vXnatDev
 
 apply plugin: "jacoco"
 apply plugin: "java"
@@ -63,7 +64,7 @@ configurations {
 }
 
 dependencyManagement.imports {
-    mavenBom "org.nrg:parent:${vXnat}"
+    mavenBom "org.nrg:parent:${vXnatDev}"
 }
 
 dependencies {
