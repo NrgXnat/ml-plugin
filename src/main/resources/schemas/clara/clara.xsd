@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?><!--
   ~ xnatx-clara: src/main/resources/schemas/clara/clara.xsd
   ~ XNAT http://www.xnat.org
   ~ Copyright (c) 2019, Washington University School of Medicine
@@ -15,7 +14,7 @@
 
     <xs:element name="TrainConfig" type="clara:trainConfig"/>
 
-    <xs:complexType name="trainConfig">
+    <xs:complexType name="abstractClaraConfig">
         <xs:annotation>
             <xs:documentation>Defines the primary attributes and elements for training sessions.</xs:documentation>
         </xs:annotation>
@@ -40,6 +39,16 @@
                         </xs:complexType>
                     </xs:element>
                 </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="trainConfig">
+        <xs:annotation>
+            <xs:documentation>Defines the primary attributes and elements for training sessions.</xs:documentation>
+        </xs:annotation>
+        <xs:complexContent>
+            <xs:extension base="clara:abstractClaraConfig">
                 <xs:attribute name="epochs" type="xs:integer" use="required"/>
                 <xs:attribute name="num_training_epoch_per_valid" type="xs:integer" use="required"/>
                 <xs:attribute name="learning_rate" use="required">
@@ -56,4 +65,5 @@
             </xs:extension>
         </xs:complexContent>
     </xs:complexType>
+
 </xs:schema>

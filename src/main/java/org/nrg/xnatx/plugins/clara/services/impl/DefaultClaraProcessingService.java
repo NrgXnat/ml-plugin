@@ -21,14 +21,22 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xft.security.UserI;
+import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
 @Getter(PRIVATE)
 @Accessors(prefix = "_")
 @Slf4j
-public class DefaultClaraProcessingService implements ClaraProcessingService {
+public class DefaultClaraProcessingService extends AbstractManagementService implements ClaraProcessingService {
+    @Autowired
+    public DefaultClaraProcessingService(final NamedParameterJdbcTemplate template, final ClaraResources resources) {
+        super(template, resources, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+    }
+
     @Override
     public String launch(final UserI user, final ClaraTrainconfig configuration) {
         final String sessionId = Long.toString(new Date().getTime());
@@ -39,6 +47,7 @@ public class DefaultClaraProcessingService implements ClaraProcessingService {
 
     @Override
     public String getSessionStatus(final UserI user, final String sessionId) {
+        // TODO: This is not an implementation.
         log.debug("User {} requested the status of session {}", user.getUsername(), sessionId);
         return sessionId;
     }

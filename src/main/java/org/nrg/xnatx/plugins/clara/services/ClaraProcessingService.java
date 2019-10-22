@@ -9,6 +9,7 @@
 
 package org.nrg.xnatx.plugins.clara.services;
 
+import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xft.security.UserI;
 
@@ -31,5 +32,5 @@ public interface ClaraProcessingService {
      *
      * @return The status of the specified training session.
      */
-    String getSessionStatus(final UserI user, final String sessionId);
+    String getSessionStatus(final UserI user, final String sessionId) throws NotFoundException;
 }

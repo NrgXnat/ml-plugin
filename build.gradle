@@ -60,6 +60,7 @@ configurations {
         exclude group: "javax.sql", module: "jdbc-stdext"
         exclude group: "javax.transaction", module: "jta"
         exclude group: "org.nrg", module: "pipelineXNAT"
+        exclude group: "org.codehaus.jackson"
     }
 }
 
@@ -70,7 +71,7 @@ dependencyManagement.imports {
 dependencies {
     implementation "org.nrg.xnat:web"
     implementation "org.nrg.xnat:xnat-data-models"
-    implementation "org.nrg.xdat:core:"
+    implementation "org.nrg.xdat:core"
     implementation "io.springfox:springfox-swagger2"
     implementation "io.springfox:springfox-swagger-ui"
 }
@@ -105,7 +106,7 @@ sourceSets.main {
 
 task fatJar(type: Jar) {
     zip64 true
-    baseName = project.name + "-all"
+    archiveBaseName = project.name + "-all"
     from {
         configurations.compileAndInclude.collect { it.isDirectory() ? it : zipTree(it) }
     } {
