@@ -9,6 +9,7 @@
 
 package org.nrg.xnatx.plugins.clara.services;
 
+import javax.annotation.Nonnull;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xft.security.UserI;
@@ -22,7 +23,34 @@ public interface ClaraProcessingService {
      *
      * @return A token that can be used to check the status of the training session.
      */
-    String launch(final UserI user, final ClaraTrainconfig configuration);
+    @Nonnull
+    String launchTrainingSession(final UserI user, final ClaraTrainconfig configuration);
+
+
+    /**
+     * Launches a training run using the indicated training configuration. This is launched in the
+     * configuration object's primary project if it is shared into multiple projects.
+     *
+     * @param user     The user requesting the configuration.
+     * @param configId The ID of the configuration object.
+     *
+     * @return A token that can be used to check the status of the Clara training run.
+     */
+    @Nonnull
+    String launchTrainingSession(final UserI user, final String configId) throws NotFoundException;
+
+    /**
+     * Launches a training run using the training configuration associated with the indicated project
+     * with the {@link ClaraTrainconfig#getType() specified type}.
+     *
+     * @param user      The user requesting the configuration.
+     * @param project   The ID of the project for which you want to retrieve the Clara training configuration.
+     * @param idOrLabel The ID or name within the project of the configuration object.
+     *
+     * @return A token that can be used to check the status of the Clara training run.
+     */
+    @Nonnull
+    String launchTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
 
     /**
      * Gets the status of the training session indicated by the ID.
@@ -32,5 +60,6 @@ public interface ClaraProcessingService {
      *
      * @return The status of the specified training session.
      */
+    @Nonnull
     String getSessionStatus(final UserI user, final String sessionId) throws NotFoundException;
 }

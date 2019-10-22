@@ -34,7 +34,7 @@ public abstract class BaseClaraAbstractclaraconfig extends AutoClaraAbstractclar
     }
 
     /**
-     * @deprecated Use BaseClaraAbstractclaraconfig(UserI user)
+     * @deprecated Use {@link #BaseClaraAbstractclaraconfig(UserI user)}.
      */
     @SuppressWarnings("DeprecatedIsStillUsed")
     @Deprecated

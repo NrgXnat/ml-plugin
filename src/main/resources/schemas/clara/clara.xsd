@@ -13,6 +13,7 @@
     <xs:import namespace="http://nrg.wustl.edu/xnat" schemaLocation="../xnat/xnat.xsd"/>
 
     <xs:element name="TrainConfig" type="clara:trainConfig"/>
+    <xs:element name="Model" type="clara:model"/>
 
     <xs:complexType name="abstractClaraConfig">
         <xs:annotation>
@@ -62,6 +63,30 @@
                 <xs:attribute name="multi_gpu" type="xs:boolean" default="false"/>
                 <xs:attribute name="use_scanning_window" type="xs:boolean" default="false"/>
                 <xs:attribute name="type" type="xs:string"/>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="model">
+        <xs:annotation>
+            <xs:documentation>Defines the metadata and primary resources for Clara models.</xs:documentation>
+        </xs:annotation>
+        <xs:complexContent>
+            <xs:extension base="xnat:abstractProjectAsset">
+                <xs:sequence>
+                    <xs:element name="source" minOccurs="0">
+                        <xs:annotation>
+                            <xs:documentation>Pointer to the original source for the model.</xs:documentation>
+                        </xs:annotation>
+                        <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                                <xs:maxLength value="32768"/>
+                            </xs:restriction>
+                        </xs:simpleType>
+                    </xs:element>
+                    <xs:element name="state" type="xs:string" minOccurs="0"/>
+                    <xs:element name="type" type="xs:string" minOccurs="0"/>
+                </xs:sequence>
             </xs:extension>
         </xs:complexContent>
     </xs:complexType>

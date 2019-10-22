@@ -26,8 +26,7 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
-import org.nrg.xnatx.plugins.clara.services.ClaraManagementService;
-import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
+import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -38,10 +37,9 @@ import org.springframework.stereotype.Service;
 @Getter(PRIVATE)
 @Accessors(prefix = "_")
 @Slf4j
-public class DefaultClaraManagementService extends AbstractManagementService implements ClaraManagementService {
-    public DefaultClaraManagementService(final ClaraProcessingService service, final SerializerService serializer, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
+public class DefaultClaraConfigurationService extends AbstractManagementService implements ClaraConfigurationService {
+    public DefaultClaraConfigurationService(final SerializerService serializer, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
         super(template, resources, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        _service = service;
         _serializer = serializer;
     }
 
@@ -163,36 +161,5 @@ public class DefaultClaraManagementService extends AbstractManagementService imp
             throw new ClaraException(user, e, getMessage("error.unknown", user.getUsername() + " deleting Clara training configuration " + idOrLabel + " in project " + project));
         }
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    @Nonnull
-    public String launchTrainingSession(final UserI user, final String project) throws NotFoundException {
-        log.info("Launching training session for project {}, triggered by user {}", project, user.getUsername());
-        return getService().launch(user, retrieveTrainingConfiguration(user, project));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    @Nonnull
-    public String launchTrainingSession(final UserI user, final String project, final String idOrName) throws NotFoundException {
-        log.info("Launching training session of type {} for project {}, triggered by user {}", idOrName, project, user.getUsername());
-        return getService().launch(user, retrieveTrainingConfiguration(user, project, idOrName));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    @Nonnull
-    public String getTrainingSessionStatus(final UserI user, final String sessionId) throws NotFoundException {
-        return _service.getSessionStatus(user, sessionId);
-    }
-
-    private final ClaraProcessingService     _service;
     private final SerializerService          _serializer;
 }

@@ -16,7 +16,7 @@ import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xft.security.UserI;
 
-public interface ClaraManagementService {
+public interface ClaraConfigurationService {
     /**
      * Creates the submitted training configuration.
      *
@@ -142,41 +142,4 @@ public interface ClaraManagementService {
      * @param idOrLabel The ID or name within the project of the configuration object.
      */
     void deleteTrainingConfiguration(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
-
-    /**
-     * Launches a training run using the indicated training configuration. This is launched in the
-     * configuration object's primary project if it is shared into multiple projects.
-     *
-     * @param user     The user requesting the configuration.
-     * @param configId The ID of the configuration object.
-     *
-     * @return A token that can be used to check the status of the Clara training run.
-     */
-    @Nonnull
-    String launchTrainingSession(final UserI user, final String configId) throws NotFoundException;
-
-    /**
-     * Launches a training run using the training configuration associated with the indicated project
-     * with the {@link ClaraTrainconfig#getType() specified type}.
-     *
-     * @param user      The user requesting the configuration.
-     * @param project   The ID of the project for which you want to retrieve the Clara training configuration.
-     * @param idOrLabel The ID or name within the project of the configuration object.
-     *
-     * @return A token that can be used to check the status of the Clara training run.
-     */
-    @Nonnull
-    String launchTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
-
-    /**
-     * Gets the status of a training run launched via the {@link #launchTrainingSession(UserI, String)}
-     * or {@link #launchTrainingSession(UserI, String, String)} methods.
-     *
-     * @param user  The user requesting the configuration.
-     * @param runId The ID of the training run to be retrieved.
-     *
-     * @return A token that can be used to check the status of the Clara training run.
-     */
-    @Nonnull
-    String getTrainingSessionStatus(final UserI user, final String runId) throws NotFoundException;
 }
