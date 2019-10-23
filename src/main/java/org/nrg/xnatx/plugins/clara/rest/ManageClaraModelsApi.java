@@ -25,6 +25,7 @@ import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.rest.AbstractXapiRestController;
 import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.om.ClaraModel;
+import org.nrg.xdat.security.helpers.AccessLevel;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
@@ -35,7 +36,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 @Api
 @XapiRestController
-@RequestMapping(value = "/clara/data/train")
+@RequestMapping(value = "/clara/models")
 @Slf4j
 public class ManageClaraModelsApi extends AbstractXapiRestController {
     @Autowired
@@ -44,40 +45,16 @@ public class ManageClaraModelsApi extends AbstractXapiRestController {
         _models = models;
     }
 
-    @ApiOperation(value = "Get project model.", response = ClaraModel.class)
-    @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully retrieved."),
+    @ApiOperation(value = "Get list of models in the specified project.", notes = "The return value is a map of model IDs along with the label for the model in the specified project.", response = String.class, responseContainer = "Map")
+    @ApiResponses({@ApiResponse(code = 200, message = "List of models successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "configs/{project}", produces = APPLICATION_JSON_VALUE)
+    @XapiRequestMapping(value = "{project}", produces = APPLICATION_JSON_VALUE, restrictTo = AccessLevel.Read)
     @ResponseBody
     public Map<String, String> getModels(final @PathVariable String project) throws NotFoundException {
         return _models.retrieveClaraModels(getSessionUser(), project);
-    }
-
-    @ApiOperation(value = "Get project model.", response = ClaraModel.class)
-    @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully retrieved."),
-                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
-                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
-                   @ApiResponse(code = 404, message = "Couldn't find referenced model."),
-                   @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{configId}", produces = APPLICATION_XML_VALUE)
-    @ResponseBody
-    public ClaraModel getModel(final @PathVariable String configId) throws NotFoundException {
-        return _models.retrieveClaraModel(getSessionUser(), configId);
-    }
-
-    @ApiOperation(value = "Get project model.", response = ClaraModel.class)
-    @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully retrieved."),
-                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
-                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
-                   @ApiResponse(code = 404, message = "Couldn't find referenced model."),
-                   @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{project}/{idOrLabel}", produces = APPLICATION_XML_VALUE)
-    @ResponseBody
-    public ClaraModel getModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return _models.retrieveClaraModel(getSessionUser(), project, idOrLabel);
     }
 
     @ApiOperation(value = "Create project model.", response = ClaraModel.class)
@@ -86,31 +63,55 @@ public class ManageClaraModelsApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{project}/{label}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = APPLICATION_XML_VALUE, method = POST)
+    @XapiRequestMapping(value = "model/{project}/{label}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
     public ClaraModel createModel(final @PathVariable String project, final @PathVariable String label) {
         return _models.createClaraModel(getSessionUser(), project, label);
     }
 
-    @ApiOperation(value = "Delete project model.")
-    @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully deleted."),
+    @ApiOperation(value = "Get model with the indicated ID.", response = ClaraModel.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Model successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{project}", produces = APPLICATION_JSON_VALUE, method = DELETE)
-    public void deleteModel(final @PathVariable String project) throws NotFoundException {
-        _models.deleteClaraModel(getSessionUser(), project);
+    @XapiRequestMapping(value = "model/{modelId}", produces = APPLICATION_XML_VALUE)
+    @ResponseBody
+    public ClaraModel getModel(final @PathVariable String modelId) throws NotFoundException {
+        return _models.retrieveClaraModel(getSessionUser(), modelId);
     }
 
-    @ApiOperation(value = "Delete project model.")
+    @ApiOperation(value = "Get model with the specified ID in the project.", response = ClaraModel.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Model successfully retrieved."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced model."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", produces = APPLICATION_XML_VALUE)
+    @ResponseBody
+    public ClaraModel getModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
+        return _models.retrieveClaraModel(getSessionUser(), project, idOrLabel);
+    }
+
+    @ApiOperation(value = "Delete model with the specified ID.")
+    @ApiResponses({@ApiResponse(code = 200, message = "Model successfully deleted."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced model."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "model/{modelId}", method = DELETE)
+    public void deleteModel(final @PathVariable String modelId) throws NotFoundException {
+        _models.deleteClaraModel(getSessionUser(), modelId);
+    }
+
+    @ApiOperation(value = "Delete model with the specified ID in the project.")
     @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully deleted."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{project}/{idOrLabel}", produces = APPLICATION_JSON_VALUE, method = DELETE)
-    public void updateModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
+    @XapiRequestMapping(value = "config/{project}/{idOrLabel}", method = DELETE)
+    public void deleteModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
         _models.deleteClaraModel(getSessionUser(), project, idOrLabel);
     }
 

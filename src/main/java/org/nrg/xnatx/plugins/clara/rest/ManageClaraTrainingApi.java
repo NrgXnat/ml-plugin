@@ -10,7 +10,6 @@
 package org.nrg.xnatx.plugins.clara.rest;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-import static org.springframework.http.MediaType.APPLICATION_XML_VALUE;
 import static org.springframework.web.bind.annotation.RequestMethod.DELETE;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
 import static org.springframework.web.bind.annotation.RequestMethod.PUT;
@@ -26,7 +25,6 @@ import org.nrg.framework.annotations.XapiRestController;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.rest.AbstractXapiRestController;
 import org.nrg.xapi.rest.XapiRequestMapping;
-import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
 import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
@@ -49,7 +47,7 @@ public class ManageClaraTrainingApi extends AbstractXapiRestController {
         _processing = processing;
     }
 
-    @ApiOperation(value = "Get project training configuration.", response = ClaraTrainconfig.class)
+    @ApiOperation(value = "Get project training configuration.", response = String.class, responseContainer = "Map")
     @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -61,7 +59,19 @@ public class ManageClaraTrainingApi extends AbstractXapiRestController {
         return _configurations.retrieveTrainingConfigurations(getSessionUser(), project);
     }
 
-    @ApiOperation(value = "Get project training configuration.", response = ClaraTrainconfig.class)
+    @ApiOperation(value = "Create project training configuration.", response = JsonNode.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully created."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced configuration."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "config/{project}/{label}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = POST)
+    @ResponseBody
+    public JsonNode createTrainingConfiguration(final @PathVariable String project, final @PathVariable String label, final @RequestBody JsonNode configuration) {
+        return _configurations.createTrainingConfiguration(getSessionUser(), project, label, configuration).getJsonConfiguration();
+    }
+
+    @ApiOperation(value = "Get project training configuration.", response = JsonNode.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -73,7 +83,7 @@ public class ManageClaraTrainingApi extends AbstractXapiRestController {
         return _configurations.retrieveTrainingConfiguration(getSessionUser(), configId).getJsonConfiguration();
     }
 
-    @ApiOperation(value = "Get project training configuration.", response = ClaraTrainconfig.class)
+    @ApiOperation(value = "Get project training configuration.", response = JsonNode.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -85,40 +95,28 @@ public class ManageClaraTrainingApi extends AbstractXapiRestController {
         return _configurations.retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getJsonConfiguration();
     }
 
-    @ApiOperation(value = "Create project training configuration.", response = ClaraTrainconfig.class)
-    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully created."),
-                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
-                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
-                   @ApiResponse(code = 404, message = "Couldn't find referenced configuration."),
-                   @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{project}/{label}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = APPLICATION_JSON_VALUE, method = POST)
-    @ResponseBody
-    public JsonNode createTrainingConfiguration(final @PathVariable String project, final @PathVariable String label, final @RequestBody JsonNode configuration) {
-        return _configurations.createTrainingConfiguration(getSessionUser(), project, label, configuration).getJsonConfiguration();
-    }
-
-    @ApiOperation(value = "Update project training configuration.", response = ClaraTrainconfig.class)
+    @ApiOperation(value = "Update project training configuration.", response = JsonNode.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{configId}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "config/{configId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String configId, final @RequestBody JsonNode configuration) throws NotFoundException {
-        return _configurations.updateClaraTrainingConfiguration(getSessionUser(), configId, configuration);
+    public JsonNode updateTrainingConfiguration(final @PathVariable String configId, final @RequestBody JsonNode configuration) throws NotFoundException {
+        return _configurations.updateClaraTrainingConfiguration(getSessionUser(), configId, configuration).getJsonConfiguration();
     }
 
-    @ApiOperation(value = "Update project training configuration.", response = ClaraTrainconfig.class)
+    @ApiOperation(value = "Update project training configuration.", response = JsonNode.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{project}/{idOrLabel}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "config/{project}/{idOrLabel}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody JsonNode configuration) throws NotFoundException {
-        return _configurations.updateClaraTrainingConfiguration(getSessionUser(), project, idOrLabel, configuration);
+    public JsonNode updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody JsonNode configuration) throws NotFoundException {
+        return _configurations.updateClaraTrainingConfiguration(getSessionUser(), project, idOrLabel, configuration).getJsonConfiguration();
     }
 
     @ApiOperation(value = "Delete project training configuration.")
@@ -127,9 +125,9 @@ public class ManageClaraTrainingApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{project}", produces = APPLICATION_JSON_VALUE, method = DELETE)
-    public void deleteTrainingConfiguration(final @PathVariable String project) throws NotFoundException {
-        _configurations.deleteTrainingConfiguration(getSessionUser(), project);
+    @XapiRequestMapping(value = "config/{configId}", produces = APPLICATION_JSON_VALUE, method = DELETE)
+    public void deleteTrainingConfiguration(final @PathVariable String configId) throws NotFoundException {
+        _configurations.deleteTrainingConfiguration(getSessionUser(), configId);
     }
 
     @ApiOperation(value = "Delete project training configuration.")
@@ -149,7 +147,7 @@ public class ManageClaraTrainingApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "launch/{project}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = APPLICATION_JSON_VALUE, method = POST)
+    @XapiRequestMapping(value = "launch/{project}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = POST)
     @ResponseBody
     public String launchTraining(final @PathVariable String project) throws NotFoundException {
         return _processing.launchTrainingSession(getSessionUser(), project);
@@ -161,7 +159,7 @@ public class ManageClaraTrainingApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "launch/{project}/{idOrLabel}", produces = APPLICATION_JSON_VALUE)
+    @XapiRequestMapping(value = "launch/{project}/{idOrLabel}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
     @ResponseBody
     public String launchTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
         return _processing.launchTrainingSession(getSessionUser(), project, idOrLabel);
