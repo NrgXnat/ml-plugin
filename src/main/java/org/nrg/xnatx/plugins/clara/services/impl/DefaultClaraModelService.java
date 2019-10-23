@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraModel;
@@ -51,8 +52,12 @@ public class DefaultClaraModelService extends AbstractManagementService implemen
     @Override
     public ClaraModel createClaraModel(final UserI user, final ClaraModel model) {
         try {
+            if (StringUtils.isBlank(model.getId())) {
+                model.setId(getNewExperimentId());
+            }
+            final String modelId = model.getId();
             SaveItemHelper.authorizedSave(model, user, false, false, false, true, EventUtils.DEFAULT_EVENT(user, "Created new Clara model for project " + model.getProject()));
-            return retrieveClaraModel(user, model.getProject(), model.getType());
+            return retrieveClaraModel(user, modelId);
         } catch (Exception e) {
             throw new ClaraException(user, e, "An error occurred trying to save a new Clara model");
         }
@@ -65,6 +70,7 @@ public class DefaultClaraModelService extends AbstractManagementService implemen
     @Override
     public ClaraModel createClaraModel(final UserI user, final String project, final String label) {
         final ClaraModel model = new ClaraModel();
+        model.setId(getNewExperimentId());
         model.setUser(user);
         model.setProject(project);
         model.setLabel(label);

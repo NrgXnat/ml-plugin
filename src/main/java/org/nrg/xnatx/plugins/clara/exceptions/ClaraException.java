@@ -25,6 +25,10 @@ public class ClaraException extends RuntimeException {
         this(null, cause, null);
     }
 
+    public ClaraException(final Throwable cause, final String message) {
+        this(null, cause, message);
+    }
+
     public ClaraException(final UserI user) {
         this(user, null, null);
     }

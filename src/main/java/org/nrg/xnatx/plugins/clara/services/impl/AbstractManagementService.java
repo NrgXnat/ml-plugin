@@ -12,13 +12,15 @@ package org.nrg.xnatx.plugins.clara.services.impl;
 import static lombok.AccessLevel.PROTECTED;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringSubstitutor;
 import org.nrg.xapi.exceptions.NotFoundException;
+import org.nrg.xdat.om.ClaraTrainconfig;
+import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -37,18 +39,21 @@ public abstract class AbstractManagementService {
         _queryObjectInProjectByIdOrLabel = StringSubstitutor.replace(QUERY_OBJECT_IN_PROJECT_BY_ID_OR_LABEL, parameter);
     }
 
-    protected Map<String, String> getObjectsInProject(final String project) {
-        final Map<String, String> configs = new HashMap<>();
-        for (final Map<String, Object> config : _template.queryForList(_queryObjectsOfTypeInProject, new MapSqlParameterSource("project", project))) {
-            configs.put((String) config.get("id"), (String) config.get("label"));
+    protected String getNewExperimentId() {
+        try {
+            return ClaraTrainconfig.CreateNewID();
+        } catch (Exception e) {
+            throw new ClaraException(e, "An error occurred trying to create a new experiment ID");
         }
-        return configs;
+    }
 
+    protected Map<String, String> getObjectsInProject(final String project) {
+        return _template.queryForList(_queryObjectsOfTypeInProject, new MapSqlParameterSource("project", project)).stream().collect(Collectors.toMap(config -> (String) config.get("id"), config -> (String) config.get("label")));
     }
 
     protected String resolveIdOrLabelInProject(final String project, final String idOrLabel) throws NotFoundException {
-        final boolean hasProject = StringUtils.isBlank(project);
-        final String  resolvedId = hasProject ? idOrLabel : _template.queryForObject(_queryObjectInProjectByIdOrLabel, new MapSqlParameterSource("project", project).addValue("idOrLabel", idOrLabel), String.class);
+        final boolean hasProject = StringUtils.isNotBlank(project);
+        final String  resolvedId = hasProject ? _template.queryForObject(_queryObjectInProjectByIdOrLabel, new MapSqlParameterSource("project", project).addValue("idOrLabel", idOrLabel), String.class) : idOrLabel;
         if (StringUtils.isBlank(resolvedId)) {
             throw hasProject ? new NotFoundException(getNotFoundMessage(idOrLabel)) : new NotFoundException(getNotFoundMessage(project, idOrLabel));
         }
@@ -87,8 +92,7 @@ public abstract class AbstractManagementService {
                                                                          + "    m.element_name = '${dataType}' AND "
                                                                          + "    e.id = :id";
     private static final String QUERY_OBJECT_IN_PROJECT_BY_ID_OR_LABEL = "SELECT "
-                                                                         + "    e.id AS id, "
-                                                                         + "    COALESCE(s.label, e.label) AS label "
+                                                                         + "    e.id AS id "
                                                                          + "FROM "
                                                                          + "    xnat_experimentdata e "
                                                                          + "    LEFT JOIN xnat_experimentdata_share s ON e.id = s.sharing_share_xnat_experimentda_id AND s.project = :project "

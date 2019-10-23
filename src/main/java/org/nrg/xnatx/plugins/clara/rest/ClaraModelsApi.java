@@ -12,6 +12,7 @@ package org.nrg.xnatx.plugins.clara.rest;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_XML_VALUE;
 import static org.springframework.web.bind.annotation.RequestMethod.DELETE;
+import static org.springframework.web.bind.annotation.RequestMethod.GET;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
 
 import io.swagger.annotations.Api;
@@ -34,13 +35,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-@Api
+@Api("Clara Model Management API")
 @XapiRestController
 @RequestMapping(value = "/clara/models")
 @Slf4j
-public class ManageClaraModelsApi extends AbstractXapiRestController {
+public class ClaraModelsApi extends AbstractXapiRestController {
     @Autowired
-    protected ManageClaraModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraModelService models) {
+    protected ClaraModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraModelService models) {
         super(userManagementService, roleHolder);
         _models = models;
     }
@@ -51,7 +52,7 @@ public class ManageClaraModelsApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "{project}", produces = APPLICATION_JSON_VALUE, restrictTo = AccessLevel.Read)
+    @XapiRequestMapping(value = "{project}", produces = APPLICATION_JSON_VALUE, method = GET, restrictTo = AccessLevel.Read)
     @ResponseBody
     public Map<String, String> getModels(final @PathVariable String project) throws NotFoundException {
         return _models.retrieveClaraModels(getSessionUser(), project);
@@ -75,7 +76,7 @@ public class ManageClaraModelsApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{modelId}", produces = APPLICATION_XML_VALUE)
+    @XapiRequestMapping(value = "model/{modelId}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
     public ClaraModel getModel(final @PathVariable String modelId) throws NotFoundException {
         return _models.retrieveClaraModel(getSessionUser(), modelId);
@@ -87,7 +88,7 @@ public class ManageClaraModelsApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", produces = APPLICATION_XML_VALUE)
+    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
     public ClaraModel getModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
         return _models.retrieveClaraModel(getSessionUser(), project, idOrLabel);
@@ -110,7 +111,7 @@ public class ManageClaraModelsApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "config/{project}/{idOrLabel}", method = DELETE)
+    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", method = DELETE)
     public void deleteModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
         _models.deleteClaraModel(getSessionUser(), project, idOrLabel);
     }

@@ -23,16 +23,6 @@
             <fileNamePattern>${xnat.home}/logs/clara.log.%d{yyyy-MM-dd}</fileNamePattern>
         </rollingPolicy>
     </appender>
-    <appender name="clara-serializer" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <append>true</append>
-        <file>${xnat.home}/logs/clara-serializer.log</file>
-        <encoder>
-            <pattern>%d [%t] %-5p %c - %m%n</pattern>
-        </encoder>
-        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>${xnat.home}/logs/clara-serializer.log.%d{yyyy-MM-dd}</fileNamePattern>
-        </rollingPolicy>
-    </appender>
     <logger name="org.nrg.xnat.plugins.clara.plugin" additivity="false" level="WARN">
         <appender-ref ref="clara"/>
     </logger>
@@ -41,8 +31,5 @@
     </logger>
     <logger name="org.nrg.xnat.plugins.clara.services" additivity="false" level="WARN">
         <appender-ref ref="clara"/>
-    </logger>
-    <logger name="org.nrg.xft.serializers" additivity="false" level="TRACE">
-        <appender-ref ref="clara-serializers"/>
     </logger>
 </configuration>

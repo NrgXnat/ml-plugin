@@ -18,6 +18,7 @@ import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraTrainconfig;
@@ -50,8 +51,14 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
     @Override
     public ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) {
         try {
+            if (StringUtils.isBlank(configuration.getId())) {
+                configuration.setId(getNewExperimentId());
+            }
+            final String configurationId = configuration.getId();
             SaveItemHelper.authorizedSave(configuration, user, false, false, false, true, EventUtils.DEFAULT_EVENT(user, "Created new Clara training configuration for project " + configuration.getProject()));
-            return retrieveTrainingConfiguration(user, configuration.getProject(), configuration.getType());
+            return retrieveTrainingConfiguration(user, configurationId);
+        } catch (ClaraException e) {
+            throw e;
         } catch (Exception e) {
             throw new ClaraException(user, e, "An error occurred trying to save a new Clara training configuration");
         }
@@ -73,6 +80,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
     @Override
     public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration) {
         final ClaraTrainconfig claraTrainconfig = new ClaraTrainconfig();
+        claraTrainconfig.setId(getNewExperimentId());
         claraTrainconfig.setUser(user);
         claraTrainconfig.setProject(project);
         claraTrainconfig.setLabel(label);
@@ -161,5 +169,6 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
             throw new ClaraException(user, e, getMessage("error.unknown", user.getUsername() + " deleting Clara training configuration " + idOrLabel + " in project " + project));
         }
     }
-    private final SerializerService          _serializer;
+
+    private final SerializerService _serializer;
 }

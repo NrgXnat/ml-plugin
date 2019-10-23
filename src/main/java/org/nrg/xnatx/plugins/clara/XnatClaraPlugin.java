@@ -12,14 +12,19 @@ package org.nrg.xnatx.plugins.clara;
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.annotations.XnatDataModel;
 import org.nrg.framework.annotations.XnatPlugin;
-import org.nrg.xdat.bean.ClaraTrainconfigBean;
+import org.nrg.xdat.om.ClaraModel;
+import org.nrg.xdat.om.ClaraTrainconfig;
 import org.springframework.context.annotation.ComponentScan;
 
 @XnatPlugin(value = "claraPlugin", name = "XNAT Clara Development Plugin",
-            dataModels = @XnatDataModel(value = ClaraTrainconfigBean.SCHEMA_ELEMENT_NAME,
-                                        singular = "Training Configuration",
-                                        plural = "Training Configurations",
-                                        code = "CTC"),
+            dataModels = {@XnatDataModel(value = ClaraTrainconfig.SCHEMA_ELEMENT_NAME,
+                                         singular = "Training Configuration",
+                                         plural = "Training Configurations",
+                                         code = "CTC"),
+                          @XnatDataModel(value = ClaraModel.SCHEMA_ELEMENT_NAME,
+                                         singular = "Clara Model",
+                                         plural = "Clara Models",
+                                         code = "CM")},
             logConfigurationFile = "clara-plugin-logback.xml")
 @ComponentScan({"org.nrg.xft.serializers",
                 "org.nrg.xnatx.plugins.clara.preferences",

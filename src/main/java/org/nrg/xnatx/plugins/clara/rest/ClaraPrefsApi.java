@@ -32,7 +32,7 @@ import java.util.Map;
 import static org.nrg.framework.exceptions.NrgServiceError.ConfigurationError;
 import static org.nrg.xdat.security.helpers.AccessLevel.Authenticated;
 
-@Api
+@Api("Clara Preferences API")
 @XapiRestController
 @RequestMapping(value = "/clara/prefs")
 @Slf4j
