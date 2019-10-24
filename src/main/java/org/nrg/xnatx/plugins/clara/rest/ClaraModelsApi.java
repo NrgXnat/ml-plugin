@@ -11,6 +11,7 @@ package org.nrg.xnatx.plugins.clara.rest;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_XML_VALUE;
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 import static org.springframework.web.bind.annotation.RequestMethod.DELETE;
 import static org.springframework.web.bind.annotation.RequestMethod.GET;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
@@ -19,21 +20,32 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import java.util.Arrays;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.annotations.XapiRestController;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.rest.AbstractXapiRestController;
 import org.nrg.xapi.rest.XapiRequestMapping;
+import org.nrg.xdat.model.CatCatalogI;
 import org.nrg.xdat.om.ClaraModel;
+import org.nrg.xdat.om.XnatResourcecatalog;
+import org.nrg.xdat.preferences.SiteConfigPreferences;
 import org.nrg.xdat.security.helpers.AccessLevel;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
+import org.nrg.xnat.web.http.AbstractZipStreamingResponseBody;
+import org.nrg.xnat.web.http.CatalogZipStreamingResponseBody;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 @Api("Clara Model Management API")
 @XapiRestController
@@ -41,8 +53,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Slf4j
 public class ClaraModelsApi extends AbstractXapiRestController {
     @Autowired
-    protected ClaraModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraModelService models) {
+    protected ClaraModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final SiteConfigPreferences preferences, final ClaraModelService models) {
         super(userManagementService, roleHolder);
+        _archivePath = preferences.getArchivePath();
         _models = models;
     }
 
@@ -64,10 +77,22 @@ public class ClaraModelsApi extends AbstractXapiRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{label}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = APPLICATION_XML_VALUE, method = POST)
+    @XapiRequestMapping(value = "model/{project}/{label}", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
     public ClaraModel createModel(final @PathVariable String project, final @PathVariable String label) {
         return _models.createClaraModel(getSessionUser(), project, label);
+    }
+
+    @ApiOperation(value = "Create project model.", response = ClaraModel.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully created."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced model."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "model/{project}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = POST)
+    @ResponseBody
+    public ClaraModel createModel(final @PathVariable String project, final @PathVariable String label, final @RequestParam("modelFiles") MultipartFile[] modelFiles) {
+        return _models.createClaraModel(getSessionUser(), project, label, Arrays.asList(modelFiles));
     }
 
     @ApiOperation(value = "Get model with the indicated ID.", response = ClaraModel.class)
@@ -94,6 +119,31 @@ public class ClaraModelsApi extends AbstractXapiRestController {
         return _models.retrieveClaraModel(getSessionUser(), project, idOrLabel);
     }
 
+    @ApiOperation(value = "Get model with the indicated ID.", response = StreamingResponseBody.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Model successfully retrieved."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced model."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "data/{modelId}", produces = APPLICATION_XML_VALUE, method = GET)
+    @ResponseBody
+    public ResponseEntity<StreamingResponseBody> getModelData(final @PathVariable String modelId) throws NotFoundException {
+        final ClaraModel model = _models.retrieveClaraModel(getSessionUser(), modelId);
+        return getStreamingModelData(model);
+    }
+
+    @ApiOperation(value = "Get model with the specified ID in the project.", response = StreamingResponseBody.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Model successfully retrieved."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced model."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "data/{project}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
+    @ResponseBody
+    public ResponseEntity<StreamingResponseBody> getModelData(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getStreamingModelData(_models.retrieveClaraModel(getSessionUser(), project, idOrLabel));
+    }
+
     @ApiOperation(value = "Delete model with the specified ID.")
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully deleted."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
@@ -116,5 +166,18 @@ public class ClaraModelsApi extends AbstractXapiRestController {
         _models.deleteClaraModel(getSessionUser(), project, idOrLabel);
     }
 
+    private ResponseEntity<StreamingResponseBody> getStreamingModelData(final ClaraModel model) throws NotFoundException {
+        final XnatResourcecatalog resourceCatalog = model.getModelResource(getSessionUser());
+        if (resourceCatalog == null) {
+            throw new NotFoundException("Didn't find any resources for model \"" + model.getLabel() + "\" in project " + model.getProject());
+        }
+        final CatCatalogI catalog = resourceCatalog.getCatalog(_archivePath);
+        return ResponseEntity.ok()
+                             .header(HttpHeaders.CONTENT_TYPE, AbstractZipStreamingResponseBody.MEDIA_TYPE)
+                             .header(HttpHeaders.CONTENT_DISPOSITION, getAttachmentDisposition(model.getLabel(), "zip"))
+                             .body(new CatalogZipStreamingResponseBody(getSessionUser(), catalog, _archivePath));
+    }
+
+    private final String            _archivePath;
     private final ClaraModelService _models;
 }

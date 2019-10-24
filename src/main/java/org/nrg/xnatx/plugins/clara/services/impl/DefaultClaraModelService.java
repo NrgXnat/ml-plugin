@@ -11,6 +11,7 @@ package org.nrg.xnatx.plugins.clara.services.impl;
 
 import static lombok.AccessLevel.PRIVATE;
 
+import java.util.Collection;
 import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -28,6 +29,7 @@ import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -69,12 +71,27 @@ public class DefaultClaraModelService extends AbstractManagementService implemen
     @Nonnull
     @Override
     public ClaraModel createClaraModel(final UserI user, final String project, final String label) {
-        final ClaraModel model = new ClaraModel();
-        model.setId(getNewExperimentId());
-        model.setUser(user);
-        model.setProject(project);
-        model.setLabel(label);
-        return createClaraModel(user, model);
+        return createClaraModel(user, populateNewClaraModel(user, project, label));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public ClaraModel createClaraModel(final UserI user, final ClaraModel model, final Collection<InputStreamSource> references) {
+        final ClaraModel claraModel = createClaraModel(user, model);
+        claraModel.setModelData(user, references);
+        return claraModel;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public ClaraModel createClaraModel(final UserI user, final String project, final String label, final Collection<InputStreamSource> references) {
+        return createClaraModel(user, populateNewClaraModel(user, project, label), references);
     }
 
     /**
@@ -135,6 +152,16 @@ public class DefaultClaraModelService extends AbstractManagementService implemen
         } catch (Exception e) {
             throw new ClaraException(user, e, getMessage("error.unknown", user.getUsername() + " deleting Clara model " + idOrLabel + " in project " + project));
         }
+    }
+
+    @Nonnull
+    private ClaraModel populateNewClaraModel(final UserI user, final String project, final String label) {
+        final ClaraModel model = new ClaraModel();
+        model.setId(getNewExperimentId());
+        model.setUser(user);
+        model.setProject(project);
+        model.setLabel(label);
+        return model;
     }
 
     private final ClaraProcessingService _service;

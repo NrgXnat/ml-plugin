@@ -9,11 +9,14 @@
 
 package org.nrg.xnatx.plugins.clara.services;
 
+import java.net.URI;
+import java.util.Collection;
 import java.util.Map;
 import javax.annotation.Nonnull;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xft.security.UserI;
+import org.springframework.core.io.InputStreamSource;
 
 public interface ClaraModelService {
     /**
@@ -38,6 +41,31 @@ public interface ClaraModelService {
      */
     @Nonnull
     ClaraModel createClaraModel(final UserI user, final String project, final String label);
+
+    /**
+     * Creates the submitted model.
+     *
+     * @param user       The user requesting the model.
+     * @param model      The model to be created.
+     * @param references One or more readable sources indicating the data to add to the model.
+     *
+     * @return The newly created Clara model.
+     */
+    @Nonnull
+    ClaraModel createClaraModel(final UserI user, final ClaraModel model, final Collection<InputStreamSource> references);
+
+    /**
+     * Creates the submitted model from JSON.
+     *
+     * @param user       The user requesting the model.
+     * @param project    The ID of the model's project.
+     * @param label      The model label.
+     * @param references One or more readable sources indicating the data to add to the model.
+     *
+     * @return The newly created Clara model.
+     */
+    @Nonnull
+    ClaraModel createClaraModel(final UserI user, final String project, final String label, final Collection<InputStreamSource> references);
 
     /**
      * Gets the IDs and labels of the models associated with the indicated project.
