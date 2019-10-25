@@ -144,7 +144,7 @@ public abstract class BaseClaraModel extends AutoClaraModel {
             return null;
         }
 
-        final String uri = UriParserUtils.getArchiveUri(getProjectData());
+        final String uri = UriParserUtils.getArchiveUri(this);
         try {
             final String modelName = getLabel();
             return _catalogService.createAndInsertResourceCatalog(user, uri, modelName, "Creating resource catalog for Clara model \"" + modelName + "\" in project " + getProject(), MODEL_FORMAT, null);
