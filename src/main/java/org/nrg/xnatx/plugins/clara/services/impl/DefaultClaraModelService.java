@@ -19,6 +19,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.action.ClientException;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraModel;
@@ -29,6 +30,7 @@ import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
+import org.restlet.data.Status;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -60,6 +62,15 @@ public class DefaultClaraModelService extends AbstractManagementService implemen
             final String modelId = model.getId();
             SaveItemHelper.authorizedSave(model, user, false, false, false, true, EventUtils.DEFAULT_EVENT(user, "Created new Clara model for project " + model.getProject()));
             return retrieveClaraModel(user, modelId);
+        } catch (ClientException e) {
+            final ClaraException exception;
+            if (e.getStatus() == Status.CLIENT_ERROR_CONFLICT) {
+                exception = new ClaraException(user, "The model you're trying to save conflicts with an existing model definition: " + e.getMessage());
+            } else {
+                exception = new ClaraException(user, e, "A client error occurred trying to save a new Clara model");
+            }
+            exception.setParameter("status", e.getStatus());
+            throw exception;
         } catch (Exception e) {
             throw new ClaraException(user, e, "An error occurred trying to save a new Clara model");
         }

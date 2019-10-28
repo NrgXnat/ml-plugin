@@ -12,10 +12,12 @@ package org.nrg.xnatx.plugins.clara.exceptions;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
+import lombok.experimental.Accessors;
 import org.nrg.xft.security.UserI;
 
 @SuppressWarnings("unused")
 @Getter
+@Accessors(prefix = "_")
 public class ClaraException extends RuntimeException {
     public ClaraException() {
         this(null, null, null);
@@ -50,11 +52,11 @@ public class ClaraException extends RuntimeException {
         _user = null;
     }
 
-    protected Object getParameter(final String name) {
+    public Object getParameter(final String name) {
         return _parameters.get(name);
     }
 
-    protected void setParameter(final String name, final Object value) {
+    public void setParameter(final String name, final Object value) {
         _parameters.put(name, value);
     }
 
