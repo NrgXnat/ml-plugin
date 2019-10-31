@@ -1,5 +1,5 @@
 /*
- * xnatx-clara: org.nrg.xnatx.plugins.clara.services.ClaraManagementService
+ * xnatx-clara: org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService
  * XNAT http://www.xnat.org
  * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
@@ -10,12 +10,15 @@
 package org.nrg.xnatx.plugins.clara.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nonnull;
 import org.nrg.xapi.exceptions.NotFoundException;
+import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xft.security.UserI;
 
+@SuppressWarnings("unused")
 public interface ClaraConfigurationService {
     /**
      * Creates the submitted training configuration.
@@ -26,7 +29,7 @@ public interface ClaraConfigurationService {
      * @return The newly created Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration);
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws ResourceAlreadyExistsException;
 
     /**
      * Creates the submitted training configuration from JSON.
@@ -35,11 +38,12 @@ public interface ClaraConfigurationService {
      * @param project       The ID of the configuration's project.
      * @param label         The configuration label.
      * @param configuration The configuration to be created.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
      *
      * @return The newly created Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration);
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final List<String> parameterized) throws ResourceAlreadyExistsException;
 
     /**
      * Creates the submitted training configuration from a JSON string.
@@ -48,11 +52,40 @@ public interface ClaraConfigurationService {
      * @param project       The ID of the configuration's project.
      * @param label         The configuration label.
      * @param configuration The configuration to be created.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
      *
      * @return The newly created Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration);
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final String... parameterized) throws ResourceAlreadyExistsException;
+
+    /**
+     * Creates the submitted training configuration from JSON.
+     *
+     * @param user          The user requesting the configuration.
+     * @param project       The ID of the configuration's project.
+     * @param label         The configuration label.
+     * @param configuration The configuration to be created.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The newly created Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final List<String> parameterized) throws ResourceAlreadyExistsException;
+
+    /**
+     * Creates the submitted training configuration from JSON.
+     *
+     * @param user          The user requesting the configuration.
+     * @param project       The ID of the configuration's project.
+     * @param label         The configuration label.
+     * @param configuration The configuration to be created.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The newly created Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final String... parameterized) throws ResourceAlreadyExistsException;
 
     /**
      * Gets the IDs and labels of the training configurations associated with the indicated project.
@@ -94,37 +127,170 @@ public interface ClaraConfigurationService {
      * Updates the submitted training configuration in the indicated project.
      *
      * @param user          The user requesting the configuration.
-     * @param configuration The configuration to be created.
+     * @param configuration The configuration to be updated.
      *
-     * @return The newly created Clara training configuration.
+     * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateClaraTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws NotFoundException;
 
     /**
      * Updates the indicated training configuration.
      *
      * @param user          The user requesting the configuration.
      * @param configId      The ID of the configuration object.
-     * @param configuration The configuration to be created.
+     * @param configuration The configuration to be updated.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
      *
-     * @return The newly created Clara training configuration.
+     * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateClaraTrainingConfiguration(final UserI user, final String configId, final JsonNode configuration) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String configId, final String configuration, final List<String> parameterized) throws NotFoundException;
 
     /**
-     * Updates the indicated training configuration in the indicated project.
+     * Updates the indicated training configuration.
+     *
+     * @param user          The user requesting the configuration.
+     * @param configId      The ID of the configuration object.
+     * @param configuration The configuration to be updated.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The updated Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String configId, final String configuration, final String... parameterized) throws NotFoundException;
+
+    /**
+     * Updates the indicated training configuration.
+     *
+     * @param user          The user requesting the configuration.
+     * @param configId      The ID of the configuration object.
+     * @param configuration The configuration to be updated.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The updated Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String configId, final JsonNode configuration, final List<String> parameterized) throws NotFoundException;
+
+    /**
+     * Updates the indicated training configuration.
+     *
+     * @param user          The user requesting the configuration.
+     * @param configId      The ID of the configuration object.
+     * @param configuration The configuration to be updated.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The updated Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String configId, final JsonNode configuration, final String... parameterized) throws NotFoundException;
+
+    /**
+     * Updates the indicated training configuration.
      *
      * @param user          The user requesting the configuration.
      * @param project       The ID of the project for which you want to retrieve the Clara training configuration.
      * @param idOrLabel     The ID or name within the project of the configuration object.
-     * @param configuration The configuration to be created.
+     * @param configuration The configuration to be updated.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
      *
-     * @return The newly created Clara training configuration.
+     * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateClaraTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final List<String> parameterized) throws NotFoundException;
+
+    /**
+     * Updates the indicated training configuration.
+     *
+     * @param user          The user requesting the configuration.
+     * @param project       The ID of the project for which you want to retrieve the Clara training configuration.
+     * @param idOrLabel     The ID or name within the project of the configuration object.
+     * @param configuration The configuration to be updated.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The updated Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final String... parameterized) throws NotFoundException;
+
+    /**
+     * Updates the indicated training configuration.
+     *
+     * @param user          The user requesting the configuration.
+     * @param project       The ID of the project for which you want to retrieve the Clara training configuration.
+     * @param idOrLabel     The ID or name within the project of the configuration object.
+     * @param configuration The configuration to be updated.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The updated Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final List<String> parameterized) throws NotFoundException;
+
+    /**
+     * Updates the indicated training configuration.
+     *
+     * @param user          The user requesting the configuration.
+     * @param project       The ID of the project for which you want to retrieve the Clara training configuration.
+     * @param idOrLabel     The ID or name within the project of the configuration object.
+     * @param configuration The configuration to be updated.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The updated Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final String... parameterized) throws NotFoundException;
+
+    /**
+     * Updates the indicated training configuration parameterizable properties.
+     *
+     * @param user          The user requesting the configuration.
+     * @param configId      The ID of the configuration object.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The updated Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String configId, final List<String> parameterized) throws NotFoundException;
+
+    /**
+     * Updates the indicated training configuration parameterizable properties.
+     *
+     * @param user          The user requesting the configuration.
+     * @param project       The ID of the configuration's project.
+     * @param idOrLabel     The ID or name within the project of the configuration object.
+     * @param parameterized JSON paths indicating values that can be parameterized for training.
+     *
+     * @return The updated Clara training configuration.
+     */
+    @Nonnull
+    ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String project, final String idOrLabel, final List<String> parameterized) throws NotFoundException;
+
+    /**
+     * Renders the indicated training configuration, substituting values from the submitted map for the corresponding JSON paths.
+     *
+     * @param user       The user requesting the rendered configuration.
+     * @param configId   The ID of the configuration object.
+     * @param parameters A map of JSON paths and values to be rendered into the training configuration template.
+     *
+     * @return The rendered Clara training configuration.
+     */
+    @Nonnull
+    JsonNode renderTrainingConfiguration(final UserI user, final String configId, final Map<String, String> parameters) throws NotFoundException;
+
+    /**
+     * Renders the indicated training configuration, substituting values from the submitted map for the corresponding JSON paths.
+     *
+     * @param user       The user requesting the rendered configuration.
+     * @param project    The ID of the configuration's project.
+     * @param idOrLabel  The ID or name within the project of the configuration object.
+     * @param parameters A map of JSON paths and values to be rendered into the training configuration template.
+     *
+     * @return The rendered Clara training configuration.
+     */
+    @Nonnull
+    JsonNode renderTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final Map<String, String> parameters) throws NotFoundException;
 
     /**
      * Deletes the indicated training configuration.

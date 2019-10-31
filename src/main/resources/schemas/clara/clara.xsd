@@ -17,14 +17,14 @@
 
     <xs:complexType name="abstractClaraConfig">
         <xs:annotation>
-            <xs:documentation>Defines the primary attributes and elements for training sessions.</xs:documentation>
+            <xs:documentation>Defines the primary attributes and elements for Clara processing configurations.</xs:documentation>
         </xs:annotation>
         <xs:complexContent>
             <xs:extension base="xnat:abstractProjectAsset">
                 <xs:sequence>
                     <xs:element name="configuration" minOccurs="0">
                         <xs:annotation>
-                            <xs:documentation>Contains the configuration for training sessions.</xs:documentation>
+                            <xs:documentation>Contains the configuration for launching Clara processing.</xs:documentation>
                         </xs:annotation>
                         <xs:simpleType>
                             <xs:restriction base="xs:string">
@@ -32,12 +32,20 @@
                             </xs:restriction>
                         </xs:simpleType>
                     </xs:element>
-                    <xs:element name="parameterized" minOccurs="0">
-                        <xs:complexType>
-                            <xs:sequence minOccurs="0">
-                                <xs:element name="path" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
-                            </xs:sequence>
-                        </xs:complexType>
+                    <xs:element name="parameterizable" type="xs:string" minOccurs="0">
+                        <xs:annotation>
+                            <xs:documentation>
+                                A string containing a serialized array of JSON paths. Each path indicates an attribute in the JSON configuration
+                                that can be parameterized, i.e. the user can supply a custom value when generating an actualized version of
+                                the configuration. The default value for these parameterizable attributes is the value already specified in the
+                                JSON configuration.
+                            </xs:documentation>
+                        </xs:annotation>
+                        <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                                <xs:maxLength value="1024"/>
+                            </xs:restriction>
+                        </xs:simpleType>
                     </xs:element>
                 </xs:sequence>
             </xs:extension>

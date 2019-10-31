@@ -18,8 +18,6 @@ import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.nrg.action.ClientException;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraModel;
@@ -30,7 +28,6 @@ import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
-import org.restlet.data.Status;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -42,9 +39,9 @@ import org.springframework.stereotype.Service;
 @Getter(PRIVATE)
 @Accessors(prefix = "_")
 @Slf4j
-public class DefaultClaraModelService extends AbstractManagementService implements ClaraModelService {
+public class DefaultClaraModelService extends AbstractManagementService<ClaraModel> implements ClaraModelService {
     public DefaultClaraModelService(final ClaraProcessingService service, final SerializerService serializer, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
-        super(template, resources, ClaraModel.SCHEMA_ELEMENT_NAME);
+        super(template, resources);
         _service = service;
         _serializer = serializer;
     }
@@ -55,25 +52,7 @@ public class DefaultClaraModelService extends AbstractManagementService implemen
     @Nonnull
     @Override
     public ClaraModel createClaraModel(final UserI user, final ClaraModel model) {
-        try {
-            if (StringUtils.isBlank(model.getId())) {
-                model.setId(getNewExperimentId());
-            }
-            final String modelId = model.getId();
-            SaveItemHelper.authorizedSave(model, user, false, false, false, true, EventUtils.DEFAULT_EVENT(user, "Created new Clara model for project " + model.getProject()));
-            return retrieveClaraModel(user, modelId);
-        } catch (ClientException e) {
-            final ClaraException exception;
-            if (e.getStatus() == Status.CLIENT_ERROR_CONFLICT) {
-                exception = new ClaraException(user, "The model you're trying to save conflicts with an existing model definition: " + e.getMessage());
-            } else {
-                exception = new ClaraException(user, e, "A client error occurred trying to save a new Clara model");
-            }
-            exception.setParameter("status", e.getStatus());
-            throw exception;
-        } catch (Exception e) {
-            throw new ClaraException(user, e, "An error occurred trying to save a new Clara model");
-        }
+        return saveExperiment(user, model);
     }
 
     /**
@@ -115,14 +94,13 @@ public class DefaultClaraModelService extends AbstractManagementService implemen
         return getObjectsInProject(project);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Nonnull
     @Override
-    public ClaraModel retrieveClaraModel(final UserI user, final String configId) throws NotFoundException {
-        final ClaraModel claraTrainconfig = ClaraModel.getClaraModelsById(configId, user, false);
-        if (claraTrainconfig == null) {
-            throw new NotFoundException("Could not find Clara model with ID " + configId);
-        }
-        return claraTrainconfig;
+    public ClaraModel retrieveClaraModel(final UserI user, final String modelId) throws NotFoundException {
+        return retrieveExperiment(user, modelId);
     }
 
     /**
@@ -147,9 +125,37 @@ public class DefaultClaraModelService extends AbstractManagementService implemen
     /**
      * {@inheritDoc}
      */
+    @Nonnull
     @Override
-    public void deleteClaraModel(final UserI user, final String configId) throws NotFoundException {
-        deleteClaraModel(user, null, configId);
+    public ClaraModel updateClaraModel(final UserI user, final ClaraModel model, final Collection<InputStreamSource> references) {
+        model.setModelData(user, references);
+        return saveExperiment(user, model);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public ClaraModel updateClaraModel(final UserI user, final String modelId, final Collection<InputStreamSource> references) throws NotFoundException {
+        return updateClaraModel(user, retrieveExperiment(user, modelId), references);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public ClaraModel updateClaraModel(final UserI user, final String project, final String label, final Collection<InputStreamSource> references) throws NotFoundException {
+        return updateClaraModel(user, retrieveExperiment(user, resolveIdOrLabelInProject(project, label)), references);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void deleteClaraModel(final UserI user, final String modelId) throws NotFoundException {
+        deleteClaraModel(user, null, modelId);
     }
 
     /**

@@ -12,6 +12,12 @@ package org.nrg.xnatx.plugins.clara.services.impl;
 import static lombok.AccessLevel.PRIVATE;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.jayway.jsonpath.JsonPath;
+import com.jayway.jsonpath.PathNotFoundException;
+import com.jayway.jsonpath.internal.JsonContext;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -21,10 +27,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.NotFoundException;
+import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.om.ClaraTrainconfig;
-import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.security.UserI;
-import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
@@ -38,9 +43,9 @@ import org.springframework.stereotype.Service;
 @Getter(PRIVATE)
 @Accessors(prefix = "_")
 @Slf4j
-public class DefaultClaraConfigurationService extends AbstractManagementService implements ClaraConfigurationService {
+public class DefaultClaraConfigurationService extends AbstractManagementService<ClaraTrainconfig> implements ClaraConfigurationService {
     public DefaultClaraConfigurationService(final SerializerService serializer, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
-        super(template, resources, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        super(template, resources);
         _serializer = serializer;
     }
 
@@ -49,19 +54,8 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
      */
     @Nonnull
     @Override
-    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) {
-        try {
-            if (StringUtils.isBlank(configuration.getId())) {
-                configuration.setId(getNewExperimentId());
-            }
-            final String configurationId = configuration.getId();
-            SaveItemHelper.authorizedSave(configuration, user, false, false, false, true, EventUtils.DEFAULT_EVENT(user, "Created new Clara training configuration for project " + configuration.getProject()));
-            return retrieveTrainingConfiguration(user, configurationId);
-        } catch (ClaraException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new ClaraException(user, e, "An error occurred trying to save a new Clara training configuration");
-        }
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws ResourceAlreadyExistsException {
+        return createClaraObject(user, configuration);
     }
 
     /**
@@ -69,22 +63,14 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
      */
     @Nonnull
     @Override
-    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration) {
-        return createTrainingConfiguration(user, project, label, configuration.toString());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Nonnull
-    @Override
-    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration) {
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final List<String> parameterized) throws ResourceAlreadyExistsException {
         final ClaraTrainconfig claraTrainconfig = new ClaraTrainconfig();
         claraTrainconfig.setId(getNewExperimentId());
         claraTrainconfig.setUser(user);
         claraTrainconfig.setProject(project);
         claraTrainconfig.setLabel(label);
         claraTrainconfig.setConfiguration(configuration);
+        claraTrainconfig.setParameterPaths(parameterized);
         return createTrainingConfiguration(user, claraTrainconfig);
     }
 
@@ -93,19 +79,41 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
      */
     @Nonnull
     @Override
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final String... parameterized) throws ResourceAlreadyExistsException {
+        return createTrainingConfiguration(user, project, label, configuration, Arrays.asList(parameterized));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final List<String> parameterized) throws ResourceAlreadyExistsException {
+        return createTrainingConfiguration(user, project, label, configuration.toString(), parameterized);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final String... parameterized) throws ResourceAlreadyExistsException {
+        return createTrainingConfiguration(user, project, label, configuration.toString(), Arrays.asList(parameterized));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
     public Map<String, String> retrieveTrainingConfigurations(final UserI user, final String project) {
-        // TODO: No permissions checks here
         return getObjectsInProject(project);
     }
 
     @Nonnull
     @Override
     public ClaraTrainconfig retrieveTrainingConfiguration(final UserI user, final String configId) throws NotFoundException {
-        final ClaraTrainconfig claraTrainconfig = ClaraTrainconfig.getClaraTrainconfigsById(configId, user, false);
-        if (claraTrainconfig == null) {
-            throw new NotFoundException("Could not find Clara training configuration with ID " + configId);
-        }
-        return claraTrainconfig;
+        return retrieveClaraObject(user, configId);
     }
 
     /**
@@ -114,7 +122,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
     @Nonnull
     @Override
     public ClaraTrainconfig retrieveTrainingConfiguration(@Nonnull final UserI user, @Nullable final String project, @Nonnull final String idOrLabel) throws NotFoundException {
-        return retrieveTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel));
+        return retrieveClaraObject(user, project, idOrLabel);
     }
 
     /**
@@ -122,9 +130,8 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateClaraTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) {
-        // This looks weird, but there's really little difference between create and update operations.
-        return createTrainingConfiguration(user, configuration);
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) {
+        return saveClaraObject(user, configuration);
     }
 
     /**
@@ -132,10 +139,13 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateClaraTrainingConfiguration(final UserI user, final String configId, final JsonNode configuration) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String configId, final String configuration, final List<String> parameterized) throws NotFoundException {
         final ClaraTrainconfig claraTrainconfig = retrieveTrainingConfiguration(user, configId);
-        claraTrainconfig.setJsonConfiguration(configuration);
-        return updateClaraTrainingConfiguration(user, claraTrainconfig);
+        if (StringUtils.isNotBlank(configuration)) {
+            claraTrainconfig.setConfiguration(configuration);
+        }
+        claraTrainconfig.setParameterPaths(parameterized);
+        return updateTrainingConfiguration(user, claraTrainconfig);
     }
 
     /**
@@ -143,10 +153,117 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateClaraTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration) throws NotFoundException {
-        final ClaraTrainconfig claraTrainconfig = retrieveTrainingConfiguration(user, project, idOrLabel);
-        claraTrainconfig.setJsonConfiguration(configuration);
-        return updateClaraTrainingConfiguration(user, claraTrainconfig);
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String configId, final String configuration, final String... parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, configId, configuration, Arrays.asList(parameterized));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Nonnull
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String configId, final JsonNode configuration, final List<String> parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, configId, configuration.toString(), parameterized);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Nonnull
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String configId, final JsonNode configuration, final String... parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, configId, configuration.toString(), Arrays.asList(parameterized));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Nonnull
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final List<String> parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), configuration, parameterized);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Nonnull
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final String... parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), configuration, Arrays.asList(parameterized));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Nonnull
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final List<String> parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), configuration.toString(), parameterized);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Nonnull
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final String... parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), configuration.toString(), Arrays.asList(parameterized));
+    }
+
+    @Nonnull
+    @Override
+    public ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String configId, final List<String> parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, configId, (String) null, parameterized);
+    }
+
+    @Nonnull
+    @Override
+    public ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String project, final String idOrLabel, final List<String> parameterized) throws NotFoundException {
+        return updateTrainingConfiguration(user, project, idOrLabel, (String) null, parameterized);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public JsonNode renderTrainingConfiguration(final UserI user, final String configId, final Map<String, String> parameters) throws NotFoundException {
+        final ClaraTrainconfig configuration = retrieveTrainingConfiguration(user, configId);
+        if (parameters.isEmpty()) {
+            return configuration.getJsonConfiguration();
+        }
+        final JsonContext context = (JsonContext) configuration.getDocumentContext();
+        for (final String key : parameters.keySet()) {
+            if (configuration.getParameterPaths().contains(key)) {
+                final JsonPath path = JsonPath.compile(key);
+                try {
+                    final Object currentValue = context.read(path);
+                    final String renderValue  = parameters.get(key);
+                    // TODO: Set up validation to confirm that current and render values are compatible types, should be set, etc.
+                    log.debug("Setting path {}:\n\n * Current value: {}\n\nRender value: {}", key, currentValue, renderValue);
+                    context.set(path, renderValue);
+                } catch (PathNotFoundException e) {
+                    log.info("User {} requested a JSON path that doesn't exist in the training configuration {}: {}", user.getUsername(), configId, key);
+                }
+            } else {
+                log.warn("User {} tried to set the value for a JSON path that's not configured as parameterizable in the training configuration {}: {}", user.getUsername(), configId, key);
+            }
+        }
+        try {
+            return getSerializer().deserializeJson(context.jsonString());
+        } catch (IOException e) {
+            throw new ClaraException(user, e, "An error occurred trying to convert the JSON text to a node object: " + context.jsonString());
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public JsonNode renderTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final Map<String, String> parameters) throws NotFoundException {
+        return renderTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), parameters);
     }
 
     /**
@@ -154,7 +271,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
      */
     @Override
     public void deleteTrainingConfiguration(final UserI user, final String configId) throws NotFoundException {
-        deleteTrainingConfiguration(user, null, configId);
+        deleteClaraObject(user, configId);
     }
 
     /**
@@ -162,12 +279,16 @@ public class DefaultClaraConfigurationService extends AbstractManagementService 
      */
     @Override
     public void deleteTrainingConfiguration(final UserI user, final String project, final String idOrLabel) throws NotFoundException {
-        final ClaraTrainconfig config = retrieveTrainingConfiguration(user, project, idOrLabel);
-        try {
-            SaveItemHelper.authorizedDelete(config.getItem(), user, EventUtils.DEFAULT_EVENT(user, "Deleted Clara training configuration for project " + project));
-        } catch (Exception e) {
-            throw new ClaraException(user, e, getMessage("error.unknown", user.getUsername() + " deleting Clara training configuration " + idOrLabel + " in project " + project));
+        deleteClaraObject(user, project, idOrLabel);
+    }
+
+    @Override
+    protected ClaraTrainconfig retrieveClaraObject(final UserI user, final String id) throws NotFoundException {
+        final ClaraTrainconfig claraTrainconfig = ClaraTrainconfig.getClaraTrainconfigsById(id, user, false);
+        if (claraTrainconfig == null) {
+            throw new NotFoundException("Could not find Clara training configuration with ID " + id);
         }
+        return claraTrainconfig;
     }
 
     private final SerializerService _serializer;

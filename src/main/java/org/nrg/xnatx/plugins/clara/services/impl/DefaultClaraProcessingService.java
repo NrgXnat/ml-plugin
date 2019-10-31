@@ -34,10 +34,10 @@ import org.springframework.stereotype.Service;
 @Getter(PRIVATE)
 @Accessors(prefix = "_")
 @Slf4j
-public class DefaultClaraProcessingService extends AbstractManagementService implements ClaraProcessingService {
+public class DefaultClaraProcessingService extends AbstractManagementService<ClaraTrainconfig> implements ClaraProcessingService {
     @Autowired
     public DefaultClaraProcessingService(final ClaraConfigurationService service, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
-        super(template, resources, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        super(template, resources);
         _service = service;
     }
 
