@@ -27,7 +27,6 @@ import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
-import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -40,9 +39,8 @@ import org.springframework.stereotype.Service;
 @Accessors(prefix = "_")
 @Slf4j
 public class DefaultClaraModelService extends AbstractManagementService<ClaraModel> implements ClaraModelService {
-    public DefaultClaraModelService(final ClaraProcessingService service, final SerializerService serializer, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
+    public DefaultClaraModelService(final SerializerService serializer, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
         super(template, resources);
-        _service = service;
         _serializer = serializer;
     }
 
@@ -171,6 +169,15 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
         }
     }
 
+    @Override
+    protected ClaraModel retrieveClaraObject(final UserI user, final String id) throws NotFoundException {
+        final ClaraModel claraModel = ClaraModel.getClaraModelsById(id, user, false);
+        if (claraModel == null) {
+            throw new NotFoundException("Could not find Clara model with ID " + id);
+        }
+        return claraModel;
+    }
+
     @Nonnull
     private ClaraModel populateNewClaraModel(final UserI user, final String project, final String label) {
         final ClaraModel model = new ClaraModel();
@@ -181,6 +188,5 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
         return model;
     }
 
-    private final ClaraProcessingService _service;
     private final SerializerService      _serializer;
 }

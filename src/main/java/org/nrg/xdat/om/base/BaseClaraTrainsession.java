@@ -1,0 +1,150 @@
+/*
+ * xnatx-clara: org.nrg.xdat.om.base.BaseClaraTrainsession
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2019, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ */
+
+package org.nrg.xdat.om.base;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Hashtable;
+import java.util.Map;
+import javax.annotation.Nullable;
+import lombok.extern.slf4j.Slf4j;
+import org.nrg.framework.services.SerializerService;
+import org.nrg.xdat.XDAT;
+import org.nrg.xdat.model.ClaraTrainsessionI;
+import org.nrg.xdat.om.XnatResourcecatalog;
+import org.nrg.xdat.om.base.auto.AutoClaraTrainsession;
+import org.nrg.xft.ItemI;
+import org.nrg.xft.security.UserI;
+import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
+import org.springframework.core.io.InputStreamSource;
+
+/**
+ * Override of generated implementation of this class to provide JSON conversion methods.
+ **/
+@Slf4j
+@SuppressWarnings("DeprecatedIsStillUsed")
+public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
+    public static final String SESSION_FORMAT = "Clara Training Session";
+
+    public BaseClaraTrainsession(final ItemI item) {
+        super(item);
+        _helper = new ClaraResourceHelper<>(this, SESSION_FORMAT);
+        _serializer = XDAT.getSerializerService();
+    }
+
+    public BaseClaraTrainsession(final UserI user) {
+        super(user);
+        _helper = new ClaraResourceHelper<>(this, SESSION_FORMAT);
+        _serializer = XDAT.getSerializerService();
+    }
+
+    public BaseClaraTrainsession(final Hashtable properties, final UserI user) {
+        super(properties, user);
+        _helper = new ClaraResourceHelper<>(this, SESSION_FORMAT);
+        _serializer = XDAT.getSerializerService();
+    }
+
+    /**
+     * @deprecated Use {@link #BaseClaraTrainsession(UserI)}.
+     */
+    @Deprecated
+    public BaseClaraTrainsession() {
+        _helper = new ClaraResourceHelper<>(this, SESSION_FORMAT);
+        _serializer = XDAT.getSerializerService();
+    }
+
+    /**
+     * Gets the parameters for the training session as a map of strings, where the map key is a
+     * JSON path to an item in the training configuration template and the map value is the value to
+     * be set for the item.
+     *
+     * @return A map of the parameters for the training session.
+     */
+    public Map<String, String> getParameterMap() {
+        try {
+            return _serializer.deserializeJsonToMapOfStrings(getParameters());
+        } catch (IOException e) {
+            log.warn("An error occurred trying to deserialize a JSON parameter map", e);
+            return Collections.emptyMap();
+        }
+    }
+
+    /**
+     * Sets the parameters for the training session from a map of strings, where the map key is a
+     * JSON path to an item in the training configuration template and the map value is the value to
+     * be set for the item.
+     *
+     * @param parameters The parameters for the training session.
+     */
+    public void setParameterMap(final Map<String, String> parameters) {
+        try {
+            setParameters(_serializer.toJson(parameters));
+        } catch (IOException e) {
+            log.warn("An error occurred trying to serialize a parameter map to JSON", e);
+        }
+    }
+
+    /**
+     * Gets the {@link XnatResourcecatalog resource catalog} for this model. If the catalog has not
+     * yet been created (i.e. no actual model data is associated with this object, this returns
+     * <b>null</b>. If you want to create a resource catalog if it doesn't yet exist, call the
+     * method {@link #getSessionResource(UserI)} instead.
+     *
+     * @return The resource catalog for this model, <b>null</b> if it doesn't have one.
+     */
+    @Nullable
+    public XnatResourcecatalog getSessionResource() {
+        return getSessionResource(null);
+    }
+
+    /**
+     * Gets the resource catalog for this model. If the catalog has not yet been created, a new
+     * catalog is created (<b>user</b> must have sufficient permissions) and returned.
+     *
+     * @return The resource catalog for this model.
+     */
+    @Nullable
+    public XnatResourcecatalog getSessionResource(final @Nullable UserI user) {
+        return _helper.getClaraResource(user);
+    }
+
+    public Path getSessionData() {
+        return _helper.getClaraResourceData();
+    }
+
+    /**
+     * Adds the file or files indicated by the <b>paths</b> parameter to the resource catalog.
+     *
+     * @param user       The user adding data to the resource.
+     * @param references One or more URIs indicating the data to add to the resource.
+     *
+     * @throws ClaraException When an error occurs.
+     */
+    public void setSessionData(final UserI user, final InputStreamSource... references) throws ClaraException {
+        _helper.setClaraResourceData(user, references);
+    }
+
+    /**
+     * Adds the file or files indicated by the <b>paths</b> parameter to the resource catalog.
+     *
+     * @param user       The user adding data to the resource.
+     * @param references One or more URIs indicating the data to add to the resource.
+     *
+     * @throws ClaraException When an error occurs.
+     */
+    public void setSessionData(final UserI user, final Collection<InputStreamSource> references) throws ClaraException {
+        _helper.setClaraResourceData(user, references);
+    }
+
+    private final ClaraResourceHelper<ClaraTrainsessionI> _helper;
+    private final SerializerService                       _serializer;
+}

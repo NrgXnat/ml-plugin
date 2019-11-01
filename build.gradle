@@ -69,6 +69,8 @@ dependencyManagement.imports {
 }
 
 dependencies {
+    implementation "org.nrg.xnatx.plugins:xnatx-collection:1.0.0-SNAPSHOT"
+
     implementation "org.nrg.xnat:web"
     implementation "org.nrg.xnat:xnat-data-models"
     implementation "org.nrg.xdat:core"
