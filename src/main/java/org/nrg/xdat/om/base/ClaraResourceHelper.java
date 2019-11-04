@@ -41,6 +41,7 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
      *
      * @return The resource catalog for this object, <b>null</b> if it doesn't have one.
      */
+    @SuppressWarnings("unused")
     @Nullable
     public XnatResourcecatalog getClaraResource() {
         return getClaraResource(null);
@@ -135,7 +136,7 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
             return null;
         }
 
-        final String uri = UriParserUtils.getArchiveUri(this);
+        final String uri = UriParserUtils.getArchiveUri(_experiment);
         try {
             final String objectName = getLabel();
             return _catalogService.createAndInsertResourceCatalog(user, uri, objectName, "Creating resource catalog for Clara data object \"" + objectName + "\" in project " + getProject(), _format, null);

@@ -31,7 +31,7 @@ import org.springframework.core.io.InputStreamSource;
  * Override of generated implementation of this class to provide JSON conversion methods.
  **/
 @Slf4j
-@SuppressWarnings("DeprecatedIsStillUsed")
+@SuppressWarnings({"DeprecatedIsStillUsed", "unused"})
 public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
     public static final String SESSION_FORMAT = "Clara Training Session";
 

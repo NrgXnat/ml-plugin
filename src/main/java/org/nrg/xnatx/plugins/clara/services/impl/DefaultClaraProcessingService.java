@@ -11,15 +11,12 @@ package org.nrg.xnatx.plugins.clara.services.impl;
 
 import static lombok.AccessLevel.PRIVATE;
 
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import lombok.Getter;
@@ -40,6 +37,8 @@ import org.nrg.xdat.om.XnatImagesessiondata;
 import org.nrg.xdat.om.XnatResource;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
+import org.nrg.xnatx.plugins.clara.models.DataSetExperiment;
+import org.nrg.xnatx.plugins.clara.models.DataSetModel;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
@@ -73,6 +72,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             final Date launchTime = new Date();
             session.setLaunchtime(launchTime);
             session.setLabel(StringUtils.isNotBlank(label) ? label : generateSessionLabel(model, configuration, collection, launchTime));
+            session.setProject(configuration.getProject());
             session.setTrainconfig(configuration);
             session.setModel(model);
             session.setDataset(collection.getId());
@@ -83,8 +83,10 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
 
         final ClaraTrainsession saved = createClaraObject(user, session);
         try {
-            saved.setSessionData(user, Arrays.asList(new ByteArrayResource(_configurations.renderTrainingConfiguration(user, configuration.getId(), parameters).toString().getBytes()), new ByteArrayResource(getDataset(user, collection).getBytes())));
-        } catch (NotFoundException ignored) {
+            final JsonNode node = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
+            final DataSetModel dataset = getDataset(user, collection);
+            saved.setSessionData(user, Arrays.asList(new ByteArrayResource(node.toString().getBytes()), new ByteArrayResource(_serializer.toJson(dataset).getBytes())));
+        } catch (NotFoundException | IOException ignored) {
             // Won't happen because we already have the configuration.
         }
         return saved;
@@ -148,68 +150,35 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         return model.getLabel() + "-" + configuration.getLabel() + "-" + collection.getName() + "-" + launchTime.getTime();
     }
 
-    private String getDataset(final UserI user, final DataCollection collection) {
-        final ObjectNode rootNode = createObjectNode();
-        rootNode.put("name", collection.getName());
-        rootNode.put("description", collection.getDescription());
+    private DataSetModel getDataset(final UserI user, final DataCollection collection) {
+        final DataSetModel model = new DataSetModel();
+        model.setName(collection.getName());
+        model.setDescription(collection.getDescription());
+        final String imagesTag = collection.getImagesSeriesDescription();
+        final String labelsTag = collection.getLabelsSeriesDescription();
+        model.getTrainingExperiments().addAll(collection.getTrainingExperiments().stream().map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
+        model.getTestExperiments().addAll(collection.getTestExperiments().stream().map(experiment -> getResource(user, experiment, imagesTag)).collect(Collectors.toList()));
 
         // TODO: I presume all of the settings below will need to be configuration at some point.
-        rootNode.put("reference", "https://www.med.upenn.edu/sbia/brats2017.html");
-        rootNode.put("licence", "CC-BY-SA 4.0");
-        rootNode.put("release", "2.0 04/05/2018");
-        rootNode.put("tensorImageSize", "4D");
-        final ObjectNode modality = createObjectNode();
-        modality.put("0", "FLAIR");
-        modality.put("1", "T1w");
-        modality.put("2", "t1gd");
-        modality.put("3", "T2w");
-        final ObjectNode labels = createObjectNode();
-        labels.put("0", "background");
-        labels.put("1", "edema");
-        labels.put("2", "non-enhancing tumor");
-        labels.put("3", "enhancing tumour");
+        model.setReference("https://www.med.upenn.edu/sbia/brats2017.html");
+        model.setLicence("CC-BY-SA 4.0");
+        model.setRelease("2.0 04/05/2018");
+        model.setTensorImageSize("4D");
+        model.getModality().put("0", "FLAIR");
+        model.getModality().put("1", "T1w");
+        model.getModality().put("2", "t1gd");
+        model.getModality().put("3", "T2w");
+        model.getLabels().put("0", "background");
+        model.getLabels().put("1", "edema");
+        model.getLabels().put("2", "non-enhancing tumor");
+        model.getLabels().put("3", "enhancing tumour");
 
-        final List<String> trainingExperiments = collection.getTrainingExperiments();
-        final List<String> testExperiments     = collection.getTestExperiments();
-        rootNode.put("numTraining", trainingExperiments.size());
-        rootNode.put("numTest", testExperiments.size());
-
-        final ArrayNode training = createArrayNode();
-        training.addAll(trainingExperiments.stream().map(experiment -> {
-            final ObjectNode entry = createObjectNode();
-            entry.put("image", getImageResource(user, experiment));
-            entry.put("label", getLabelResource(user, experiment));
-            return entry;
-        }).collect(Collectors.toList()));
-        final ArrayNode test = createArrayNode();
-        test.addAll(testExperiments.stream().map(experiment -> {
-            final ObjectNode entry = createObjectNode();
-            entry.put("image", getImageResource(user, experiment));
-            return entry;
-        }).collect(Collectors.toList()));
-        rootNode.set("modality", modality);
-        rootNode.set("labels", labels);
-        rootNode.set("training", training);
-        rootNode.set("test", test);
-        try {
-            return _serializer.toJson(rootNode);
-        } catch (IOException e) {
-            log.error("An error occurred trying to create dataset JSON for collection {}", collection.getId(), e);
-            return "";
-        }
+        return model;
     }
 
-    private String getImageResource(final UserI user, final String experiment) {
-        return getResource(user, experiment, scan -> StringUtils.equalsAnyIgnoreCase("T1w", scan.getType(), scan.getSeriesDescription(), scan.getSeriesClass()));
-    }
-
-    private String getLabelResource(final UserI user, final String experiment) {
-        return getResource(user, experiment, scan -> StringUtils.equalsAnyIgnoreCase("Segmentation", scan.getType(), scan.getSeriesDescription(), scan.getSeriesClass()) || StringUtils.equalsAnyIgnoreCase("Annotation", scan.getType(), scan.getSeriesDescription(), scan.getSeriesClass()));
-    }
-
-    private String getResource(final UserI user, final String experiment, final Predicate<XnatImagescandataI> scanPredicate) {
+    private String getResource(final UserI user, final String experiment, final String tag) {
         final XnatImagesessiondata         image    = XnatImagesessiondata.getXnatImagesessiondatasById(experiment, user, false);
-        final Optional<XnatImagescandataI> found    = image.getScans_scan().stream().filter(scanPredicate).findAny();
+        final Optional<XnatImagescandataI> found    = image.getScans_scan().stream().filter(scan -> StringUtils.equalsAnyIgnoreCase(tag, scan.getType(), scan.getSeriesDescription(), scan.getSeriesClass())).findAny();
         final XnatImagescandataI           scan     = found.orElseThrow(ClaraException::new);
         final XnatImagescandata            realScan = (XnatImagescandata) scan;
         try {
@@ -217,14 +186,6 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         } catch (ConfigServiceException e) {
             throw new ClaraException(e);
         }
-    }
-
-    private ObjectNode createObjectNode() {
-        return _serializer.getObjectMapper().createObjectNode();
-    }
-
-    private ArrayNode createArrayNode() {
-        return _serializer.getObjectMapper().createArrayNode();
     }
 
     private final ClaraModelService         _models;

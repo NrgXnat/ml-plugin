@@ -12,10 +12,8 @@ package org.nrg.xnatx.plugins.clara.services.impl;
 import static lombok.AccessLevel.PROTECTED;
 
 import com.google.common.collect.ImmutableMap;
-import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
@@ -190,14 +188,14 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
     }
 
     private String findDataType() {
-        final Optional<Field> optional = Arrays.stream(getParameterizedType().getFields()).filter(field -> StringUtils.equals("SCHEMA_ELEMENT_NAME", field.getName())).findAny();
-        if (!optional.isPresent()) {
-            throw new ClaraException("Error trying to get schema element name for class " + getParameterizedType().getName());
-        }
         try {
-            return StringUtils.replace(StringUtils.lowerCase((String) optional.get().get(null)), ":", "_");
+            return (String) Arrays.stream(getParameterizedType().getFields())
+                                  .filter(field -> StringUtils.equals("SCHEMA_ELEMENT_NAME", field.getName()))
+                                  .findAny()
+                                  .orElseThrow(() -> new ClaraException("Error trying to get schema element name for class " + getParameterizedType().getName()))
+                                  .get(null);
         } catch (IllegalAccessException e) {
-            throw new ClaraException("Error trying to get schema element name for class " + getParameterizedType().getName());
+            throw new ClaraException(e, "Error trying to get schema element name for class " + getParameterizedType().getName());
         }
     }
 
