@@ -1,0 +1,14 @@
+.xnat-nav-tabs.top {}
+.xnat-nav-tabs.top > ul {
+    margin-bottom: 0;
+}
+
+.inset-viewer {
+    padding: 1em;
+    border: 1px solid #ccc;
+    background-color: #f0f0f0;
+    height: 60px;
+    overflow-y: scroll;
+    margin-bottom: 2em;
+    word-break: break-all;
+}
