@@ -129,19 +129,7 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
      *
      * @throws ClaraException When an error occurs.
      */
-    public void setSessionData(final UserI user, final InputStreamSource... references) throws ClaraException {
-        _helper.setClaraResourceData(user, references);
-    }
-
-    /**
-     * Adds the file or files indicated by the <b>paths</b> parameter to the resource catalog.
-     *
-     * @param user       The user adding data to the resource.
-     * @param references One or more URIs indicating the data to add to the resource.
-     *
-     * @throws ClaraException When an error occurs.
-     */
-    public void setSessionData(final UserI user, final Collection<InputStreamSource> references) throws ClaraException {
+    public void setSessionData(final UserI user, final Map<String, InputStreamSource> references) throws ClaraException {
         _helper.setClaraResourceData(user, references);
     }
 

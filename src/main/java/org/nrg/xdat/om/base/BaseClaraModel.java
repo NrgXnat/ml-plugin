@@ -7,8 +7,8 @@
 package org.nrg.xdat.om.base;
 
 import java.nio.file.Path;
-import java.util.Collection;
 import java.util.Hashtable;
+import java.util.Map;
 import javax.annotation.Nullable;
 import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.om.XnatResourcecatalog;
@@ -85,19 +85,7 @@ public abstract class BaseClaraModel extends AutoClaraModel {
      *
      * @throws ClaraException When an error occurs.
      */
-    public void setModelData(final UserI user, final InputStreamSource... references) throws ClaraException {
-        _helper.setClaraResourceData(user, references);
-    }
-
-    /**
-     * Adds the file or files indicated by the <b>paths</b> parameter to the resource catalog.
-     *
-     * @param user       The user adding data to the resource.
-     * @param references One or more URIs indicating the data to add to the resource.
-     *
-     * @throws ClaraException When an error occurs.
-     */
-    public void setModelData(final UserI user, final Collection<InputStreamSource> references) throws ClaraException {
+    public void setModelData(final UserI user, final Map<String, ? extends InputStreamSource> references) throws ClaraException {
         _helper.setClaraResourceData(user, references);
     }
 

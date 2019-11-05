@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import lombok.Getter;
 import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringSubstitutor;
 import org.nrg.action.ClientException;
@@ -39,6 +40,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 @Getter(PROTECTED)
 @Accessors(prefix = "_")
+@Slf4j
 public abstract class AbstractManagementService<T extends XnatExperimentdata> extends AbstractParameterizedWorker<T> {
     protected AbstractManagementService(final NamedParameterJdbcTemplate template, final ClaraResources resources) {
         _template = template;
@@ -113,6 +115,14 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
 
     protected boolean checkAnyObjectExistsById(final String objectId) {
         return _template.queryForObject(QUERY_EXISTS_OBJECT_BY_ID, new MapSqlParameterSource("id", objectId), Boolean.class);
+    }
+
+    protected boolean checkImageSessionObjectExistsById(final String objectId) {
+        final boolean exists = _template.queryForObject(QUERY_EXISTS_IMAGE_SESSION_BY_ID, new MapSqlParameterSource("id", objectId), Boolean.class);
+        if (!exists) {
+            log.info("Checked experiment ID {}, which is *not* an image session", objectId);
+        }
+        return exists;
     }
 
     protected boolean checkAnyObjectExistsByProjectAndIdOrLabel(final @Nonnull String project, final @Nonnull String idOrLabel) {
@@ -233,6 +243,12 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
                                                                                        + "     ((s.sharing_share_xnat_experimentda_id = :idOrLabel OR s.label = :idOrLabel) AND s.project = :project))";
     private static final String QUERY_EXISTS_OBJECT_IN_PROJECT_BY_ID_OR_LABEL        = "SELECT EXISTS(" + QUERY_OBJECT_IN_PROJECT_BY_ID_OR_LABEL + ")";
     private static final String QUERY_OBJECT_IN_PROJECT_BY_ID_OR_LABEL_AND_DATA_TYPE = QUERY_OBJECT_IN_PROJECT_BY_ID_OR_LABEL + " AND m.element_name = '${dataType}'";
+    private static final String QUERY_EXISTS_IMAGE_SESSION_BY_ID                     = "SELECT EXISTS(SELECT "
+                                                                                       + "   id "
+                                                                                       + "FROM "
+                                                                                       + "    xnat_imagesessiondata "
+                                                                                       + "WHERE "
+                                                                                       + "    id = :id)";
 
     private static final Pattern DATA_TYPE_NAME_PATTERN = Pattern.compile("^(?<start>[^A-Z]+)(?<middle>[A-Z])(?<end>[^A-Z]*)$");
     private static final String  LABEL_PARAMETER        = "label";

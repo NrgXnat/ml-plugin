@@ -11,7 +11,6 @@ package org.nrg.xnatx.plugins.clara.services.impl;
 
 import static lombok.AccessLevel.PRIVATE;
 
-import java.util.Collection;
 import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -67,7 +66,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
      */
     @Nonnull
     @Override
-    public ClaraModel createClaraModel(final UserI user, final ClaraModel model, final Collection<InputStreamSource> references) {
+    public ClaraModel createClaraModel(final UserI user, final ClaraModel model, final Map<String, ? extends InputStreamSource> references) {
         final ClaraModel claraModel = createClaraModel(user, model);
         claraModel.setModelData(user, references);
         return claraModel;
@@ -78,7 +77,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
      */
     @Nonnull
     @Override
-    public ClaraModel createClaraModel(final UserI user, final String project, final String label, final Collection<InputStreamSource> references) {
+    public ClaraModel createClaraModel(final UserI user, final String project, final String label, final Map<String, ? extends InputStreamSource> references) {
         return createClaraModel(user, populateNewClaraModel(user, project, label), references);
     }
 
@@ -125,7 +124,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
      */
     @Nonnull
     @Override
-    public ClaraModel updateClaraModel(final UserI user, final ClaraModel model, final Collection<InputStreamSource> references) {
+    public ClaraModel updateClaraModel(final UserI user, final ClaraModel model, final Map<String, ? extends InputStreamSource> references) {
         model.setModelData(user, references);
         return saveExperiment(user, model);
     }
@@ -135,7 +134,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
      */
     @Nonnull
     @Override
-    public ClaraModel updateClaraModel(final UserI user, final String modelId, final Collection<InputStreamSource> references) throws NotFoundException {
+    public ClaraModel updateClaraModel(final UserI user, final String modelId, final Map<String, ? extends InputStreamSource> references) throws NotFoundException {
         return updateClaraModel(user, retrieveExperiment(user, modelId), references);
     }
 
@@ -144,7 +143,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
      */
     @Nonnull
     @Override
-    public ClaraModel updateClaraModel(final UserI user, final String project, final String label, final Collection<InputStreamSource> references) throws NotFoundException {
+    public ClaraModel updateClaraModel(final UserI user, final String project, final String label, final Map<String, ? extends InputStreamSource> references) throws NotFoundException {
         return updateClaraModel(user, retrieveExperiment(user, resolveIdOrLabelInProject(project, label)), references);
     }
 

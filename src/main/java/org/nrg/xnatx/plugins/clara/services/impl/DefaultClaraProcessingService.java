@@ -13,8 +13,10 @@ import static lombok.AccessLevel.PRIVATE;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
-import java.util.Arrays;
+import java.nio.file.Paths;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -28,6 +30,9 @@ import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.XDAT;
+import org.nrg.xdat.bean.CatCatalogBean;
+import org.nrg.xdat.model.CatCatalogMetafieldI;
+import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.model.ClaraTrainconfigI;
 import org.nrg.xdat.model.XnatImagescandataI;
@@ -35,6 +40,8 @@ import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.om.XnatImagescandata;
 import org.nrg.xdat.om.XnatImagesessiondata;
 import org.nrg.xdat.om.XnatResource;
+import org.nrg.xdat.om.XnatResourcecatalog;
+import org.nrg.xdat.om.base.BaseXnatExperimentdata;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.models.DataSetExperiment;
@@ -47,6 +54,7 @@ import org.nrg.xnatx.plugins.collection.entities.DataCollection;
 import org.nrg.xnatx.plugins.collection.services.DataCollectionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -83,9 +91,12 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
 
         final ClaraTrainsession saved = createClaraObject(user, session);
         try {
-            final JsonNode node = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
-            final DataSetModel dataset = getDataset(user, collection);
-            saved.setSessionData(user, Arrays.asList(new ByteArrayResource(node.toString().getBytes()), new ByteArrayResource(_serializer.toJson(dataset).getBytes())));
+            final JsonNode                       node      = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
+            final DataSetModel                   dataset   = getDataset(user, collection);
+            final Map<String, InputStreamSource> resources = new HashMap<>();
+            resources.put("config_train.json", new ByteArrayResource(node.toString().getBytes()));
+            resources.put("dataset.json", new ByteArrayResource(_serializer.toJson(dataset).getBytes()));
+            saved.setSessionData(user, resources);
         } catch (NotFoundException | IOException ignored) {
             // Won't happen because we already have the configuration.
         }
@@ -156,7 +167,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         model.setDescription(collection.getDescription());
         final String imagesTag = collection.getImagesSeriesDescription();
         final String labelsTag = collection.getLabelsSeriesDescription();
-        model.getTrainingExperiments().addAll(collection.getTrainingExperiments().stream().map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
+        model.getTrainingExperiments().addAll(collection.getTrainingExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
         model.getTestExperiments().addAll(collection.getTestExperiments().stream().map(experiment -> getResource(user, experiment, imagesTag)).collect(Collectors.toList()));
 
         // TODO: I presume all of the settings below will need to be configuration at some point.
@@ -177,15 +188,43 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     }
 
     private String getResource(final UserI user, final String experiment, final String tag) {
-        final XnatImagesessiondata         image    = XnatImagesessiondata.getXnatImagesessiondatasById(experiment, user, false);
-        final Optional<XnatImagescandataI> found    = image.getScans_scan().stream().filter(scan -> StringUtils.equalsAnyIgnoreCase(tag, scan.getType(), scan.getSeriesDescription(), scan.getSeriesClass())).findAny();
-        final XnatImagescandataI           scan     = found.orElseThrow(ClaraException::new);
-        final XnatImagescandata            realScan = (XnatImagescandata) scan;
+        final XnatImagesessiondata image = XnatImagesessiondata.getXnatImagesessiondatasById(experiment, user, false);
+        if (image == null) {
+            log.warn("User {} requested a resource from experiment with ID {} but that ID does not exist (at least not as an image session)", user.getUsername(), experiment);
+            return "null";
+        }
+        final Optional<XnatImagescandataI> found = image.getScans_scan().stream().filter(scan -> StringUtils.equalsAnyIgnoreCase(tag, scan.getType(), scan.getSeriesDescription(), scan.getSeriesClass())).findAny();
+        if (!found.isPresent()) {
+            log.warn("Session {} does not have a scan matching the tag {}, this probably means the data collection is not configured properly", experiment, tag);
+            return "null";
+        }
+        final XnatImagescandata scan = (XnatImagescandata) found.get();
         try {
-            return ((XnatResource) realScan.getFile().get(0)).getFullPath(XDAT.getSiteConfigurationProperty("archivePath"));
-        } catch (ConfigServiceException e) {
+            final Optional<XnatResourcecatalog> tryCatalog = scan.getFile().stream()
+                                                              .filter(resource -> resource instanceof XnatResourcecatalog && StringUtils.equals("NIFTI", ((XnatResourcecatalog) resource).getFormat()) && StringUtils.equals(tag, ((XnatResourcecatalog) resource).getContent()))
+                                                              .map(XnatResourcecatalog.class::cast)
+                                                              .findAny();
+            if (tryCatalog.isPresent()) {
+                final CatCatalogBean                 catalog     = tryCatalog.get().getCleanCatalog(image.getArchiveRootPath(), true, user, null);
+                final Optional<CatCatalogMetafieldI> tryLocation = catalog.getMetafields_metafield().stream().filter(field -> StringUtils.equals("CATALOG_LOCATION", field.getName())).findAny();
+                final String parentPath;
+                if (tryLocation.isPresent()) {
+                    parentPath = tryLocation.get().getMetafield();
+                } else {
+                    // TODO: Find another way to get this.
+                    parentPath = "";
+                }
+                for (final CatEntryI entry : catalog.getEntries_entry()) {
+                    final String uri = entry.getUri();
+                    if (StringUtils.isNotBlank(uri)) {
+                        return StringUtils.substringAfter(Paths.get(parentPath, uri).toString(), "arc001/");
+                    }
+                }
+            }
+        } catch (BaseXnatExperimentdata.UnknownPrimaryProjectException e) {
             throw new ClaraException(e);
         }
+        return "";
     }
 
     private final ClaraModelService         _models;

@@ -9,7 +9,6 @@
 
 package org.nrg.xnatx.plugins.clara.services;
 
-import java.util.Collection;
 import java.util.Map;
 import javax.annotation.Nonnull;
 import org.nrg.xapi.exceptions.NotFoundException;
@@ -51,7 +50,7 @@ public interface ClaraModelService {
      * @return The newly created Clara model.
      */
     @Nonnull
-    ClaraModel createClaraModel(final UserI user, final ClaraModel model, final Collection<InputStreamSource> references);
+    ClaraModel createClaraModel(final UserI user, final ClaraModel model, final Map<String, ? extends InputStreamSource> references);
 
     /**
      * Creates the submitted model from JSON.
@@ -64,7 +63,7 @@ public interface ClaraModelService {
      * @return The newly created Clara model.
      */
     @Nonnull
-    ClaraModel createClaraModel(final UserI user, final String project, final String label, final Collection<InputStreamSource> references);
+    ClaraModel createClaraModel(final UserI user, final String project, final String label, final Map<String, ? extends InputStreamSource> references);
 
     /**
      * Gets the IDs and labels of the models associated with the indicated project.
@@ -123,7 +122,7 @@ public interface ClaraModelService {
      * @return The updated Clara model.
      */
     @Nonnull
-    ClaraModel updateClaraModel(final UserI user, final ClaraModel model, final Collection<InputStreamSource> references);
+    ClaraModel updateClaraModel(final UserI user, final ClaraModel model, final Map<String, ? extends InputStreamSource> references);
 
     /**
      * Updates the submitted model from JSON.
@@ -135,7 +134,7 @@ public interface ClaraModelService {
      * @return The updated Clara model.
      */
     @Nonnull
-    ClaraModel updateClaraModel(final UserI user, final String modelId, final Collection<InputStreamSource> references) throws NotFoundException;
+    ClaraModel updateClaraModel(final UserI user, final String modelId, final Map<String, ? extends InputStreamSource> references) throws NotFoundException;
 
     /**
      * Updates the submitted model from JSON.
@@ -148,7 +147,7 @@ public interface ClaraModelService {
      * @return The updated Clara model.
      */
     @Nonnull
-    ClaraModel updateClaraModel(final UserI user, final String project, final String label, final Collection<InputStreamSource> references) throws NotFoundException;
+    ClaraModel updateClaraModel(final UserI user, final String project, final String label, final Map<String, ? extends InputStreamSource> references) throws NotFoundException;
 
     /**
      * Deletes the indicated model.

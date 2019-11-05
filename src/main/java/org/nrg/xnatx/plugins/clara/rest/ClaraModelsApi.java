@@ -21,7 +21,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
-import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.annotations.XapiRestController;
@@ -39,6 +39,7 @@ import org.nrg.xnat.web.http.AbstractZipStreamingResponseBody;
 import org.nrg.xnat.web.http.CatalogZipStreamingResponseBody;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -94,7 +95,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{project}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
     public ClaraModel createModel(final @PathVariable String project, final @PathVariable String label, final @RequestParam("modelFiles") MultipartFile[] modelFiles) {
-        return _models.createClaraModel(getSessionUser(), project, label, Arrays.asList(modelFiles));
+        return _models.createClaraModel(getSessionUser(), project, label, getSourcesForMultipartFiles(modelFiles));
     }
 
     @ApiOperation(value = "Get model with the indicated ID.", response = ClaraModel.class)
@@ -168,7 +169,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{modelId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String modelId, final @RequestParam("modelFiles") MultipartFile[] modelFiles) throws NotFoundException {
-        return _models.updateClaraModel(getSessionUser(), modelId, Arrays.asList(modelFiles));
+        return _models.updateClaraModel(getSessionUser(), modelId, getSourcesForMultipartFiles(modelFiles));
     }
 
     @ApiOperation(value = "Update model.", response = ClaraModel.class)
@@ -180,7 +181,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam("modelFiles") MultipartFile[] modelFiles) throws NotFoundException {
-        return _models.updateClaraModel(getSessionUser(), project, idOrLabel, Arrays.asList(modelFiles));
+        return _models.updateClaraModel(getSessionUser(), project, idOrLabel, getSourcesForMultipartFiles(modelFiles));
     }
 
     @ApiOperation(value = "Delete model with the specified ID.")
@@ -203,6 +204,17 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{project}/{idOrLabel}", method = DELETE)
     public void deleteModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
         _models.deleteClaraModel(getSessionUser(), project, idOrLabel);
+    }
+
+    private Map<String, ? extends InputStreamSource> getSourcesForMultipartFiles(final MultipartFile[] files) {
+        // TODO: I don't understand why these don't work.
+        // return Arrays.stream(files).collect(Collectors.toMap(MultipartFile::getOriginalFilename, Functions.identity()));
+        // return Arrays.asList(files).stream().collect(Collectors.toMap(MultipartFile::getOriginalFilename, Functions.identity()));
+        final Map<String, InputStreamSource> sources = new HashMap<>();
+        for (final MultipartFile file : files) {
+            sources.put(file.getOriginalFilename(), file);
+        }
+        return sources;
     }
 
     private ResponseEntity<StreamingResponseBody> getStreamingModelData(final ClaraModel model) throws NotFoundException {
