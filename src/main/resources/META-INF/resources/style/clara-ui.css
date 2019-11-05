@@ -1,0 +1,4 @@
+.xnat-nav-tabs.top {}
+.xnat-nav-tabs.top > ul {
+    margin-bottom: 0;
+}

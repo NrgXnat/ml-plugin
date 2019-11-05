@@ -1,0 +1,27 @@
+<div id="project-clara-panel" class="panel" style="padding: 1em">
+    <div class="panel-element" data-name="">
+        <div class="element-label">NVIDIA Clara Enabled</div>
+        <div class="element-wrapper">Yes</div>
+        <br class="clear">
+    </div>
+    <div class="panel-element" data-name="">
+        <div class="element-label">Models Installed</div>
+        <div class="element-wrapper">0</div>
+        <br class="clear">
+    </div>
+    <div class="panel-element" data-name="">
+        <div class="element-label">Data Collections</div>
+        <div class="element-wrapper">0</div>
+        <br class="clear">
+    </div>
+    <div class="panel-element" data-name="">
+        <div class="element-label">Training Runs</div>
+        <div class="element-wrapper">0</div>
+        <br class="clear">
+    </div>
+    <div class="panel-element" data-name="">
+        <div class="element-label">Model Published</div>
+        <div class="element-wrapper">No</div>
+        <br class="clear">
+    </div>
+</div>
