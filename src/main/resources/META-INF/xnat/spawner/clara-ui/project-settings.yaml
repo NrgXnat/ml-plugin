@@ -23,6 +23,8 @@ projectClaraModelPanel:
           footer: false
     projectClaraAdminScript:
       tag: script|src="/scripts/xnat/plugin/clara/clara-projectAdmin.js"
+    projectClaraTrainScript:
+      tag: script|src="/scripts/xnat/plugin/clara/clara-launchTraining.js"
 
 projectClaraTrainingConfigPanel:
   kind: panel
