@@ -205,7 +205,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return rootUrl("/xapi/clara/train/configs/"+projectId);
     };
     var getConfigUrl = function(label){
-        return rootUrl("/xapi/clara/train/config/"+projectId+"/"+label);
+        return rootUrl("/xapi/clara/train/template/"+projectId+"/"+label);
     };
 
     // create data table
