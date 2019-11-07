@@ -38,31 +38,37 @@ import org.springframework.core.io.InputStreamSource;
 @Slf4j
 @SuppressWarnings({"DeprecatedIsStillUsed", "unused"})
 public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
-    public static final String       SESSION_FORMAT      = "Clara Training Session";
-    public static final String       STATUS_CREATED      = "created";
-    public static final String       STATUS_QUEUED       = "queued";
-    public static final String       STATUS_RUNNING      = "running";
-    public static final String       STATUS_FAILED       = "failed";
-    public static final String       STATUS_CANCELLED    = "cancelled";
-    public static final String       STATUS_COMPLETED    = "completed";
-    public static final List<String> CONTINUING_STATUSES = Arrays.asList(STATUS_CREATED, STATUS_QUEUED, STATUS_RUNNING);
-    public static final List<String> TERMINAL_STATUSES   = Arrays.asList(STATUS_FAILED, STATUS_CANCELLED, STATUS_COMPLETED);
+    public static final String       SESSION_FORMAT                 = "Clara Training Session";
+    public static final String       STATUS_CREATED                 = "created";
+    public static final String       STATUS_QUEUED                  = "queued";
+    public static final String       STATUS_RUNNING                 = "running";
+    public static final String       STATUS_FAILED                  = "failed";
+    public static final String       STATUS_CANCELLED               = "cancelled";
+    public static final String       STATUS_COMPLETED               = "completed";
+    public static final List<String> CONTINUING_STATUSES            = Arrays.asList(STATUS_CREATED, STATUS_QUEUED, STATUS_RUNNING);
+    public static final List<String> TERMINAL_STATUSES              = Arrays.asList(STATUS_FAILED, STATUS_CANCELLED, STATUS_COMPLETED);
+    public static final String       CONFIGURATION_RESOURCE_NAME    = "Configuration";
+    public static final String       CONFIGURATION_RESOURCE_FORMAT  = "JSON";
+    public static final String       CONFIGURATION_RESOURCE_CONTENT = "Training and data configuration files";
+    public static final String       RESULTS_RESOURCE_NAME          = "Results";
+    public static final String       RESULTS_RESOURCE_FORMAT        = "Data";
+    public static final String       RESULTS_RESOURCE_CONTENT       = "Final model checkpoints and other generated artifacts";
 
     public BaseClaraTrainsession(final ItemI item) {
         super(item);
-        _helper = new ClaraResourceHelper<>(this, SESSION_FORMAT);
+        _helper = new ClaraResourceHelper<>(this);
         _serializer = XDAT.getSerializerService();
     }
 
     public BaseClaraTrainsession(final UserI user) {
         super(user);
-        _helper = new ClaraResourceHelper<>(this, SESSION_FORMAT);
+        _helper = new ClaraResourceHelper<>(this);
         _serializer = XDAT.getSerializerService();
     }
 
     public BaseClaraTrainsession(final Hashtable properties, final UserI user) {
         super(properties, user);
-        _helper = new ClaraResourceHelper<>(this, SESSION_FORMAT);
+        _helper = new ClaraResourceHelper<>(this);
         _serializer = XDAT.getSerializerService();
     }
 
@@ -71,7 +77,7 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
      */
     @Deprecated
     public BaseClaraTrainsession() {
-        _helper = new ClaraResourceHelper<>(this, SESSION_FORMAT);
+        _helper = new ClaraResourceHelper<>(this);
         _serializer = XDAT.getSerializerService();
     }
 
@@ -101,9 +107,9 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
             throw new ClaraException("The value \"" + status + "\" is an invalid terminal status. You must specify one of the following values: " + StringUtils.join(TERMINAL_STATUSES, ", "));
         }
         super.setStatus(status);
-        final CatalogService service  = XDAT.getContextService().getBean(CatalogService.class);
+        final CatalogService service = XDAT.getContextService().getBean(CatalogService.class);
         try {
-            final String         rootPath = getArchiveRootPath();
+            final String rootPath = getArchiveRootPath();
             getResources_resource().stream().map(resource -> ((XnatResourcecatalog) resource).getFullPath(rootPath)).forEach(resource -> refreshCatalog(user, resource));
         } catch (UnknownPrimaryProjectException e) {
             log.warn("An error occurred when user {} tried to find the root archive path for training session {}", user.getUsername(), getId());
@@ -142,27 +148,14 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
     }
 
     /**
-     * Gets the {@link XnatResourcecatalog resource catalog} for this model. If the catalog has not
-     * yet been created (i.e. no actual model data is associated with this object, this returns
-     * <b>null</b>. If you want to create a resource catalog if it doesn't yet exist, call the
-     * method {@link #getSessionResource(UserI)} instead.
-     *
-     * @return The resource catalog for this model, <b>null</b> if it doesn't have one.
-     */
-    @Nullable
-    public XnatResourcecatalog getSessionResource() {
-        return getSessionResource(null);
-    }
-
-    /**
      * Gets the resource catalog for this model. If the catalog has not yet been created, a new
      * catalog is created (<b>user</b> must have sufficient permissions) and returned.
      *
      * @return The resource catalog for this model.
      */
     @Nullable
-    public XnatResourcecatalog getSessionResource(final @Nullable UserI user) {
-        return _helper.getClaraResource(user);
+    public XnatResourcecatalog getSessionResource(final @Nullable UserI user, final String name, final String format, final String content) {
+        return _helper.getClaraResource(user, name, format, content);
     }
 
     public Path getSessionData() {
@@ -178,7 +171,34 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
      * @throws ClaraException When an error occurs.
      */
     public void setSessionData(final UserI user, final Map<String, InputStreamSource> references) throws ClaraException {
-        _helper.setClaraResourceData(user, references);
+        _helper.setClaraResourceData(user, CONFIGURATION_RESOURCE_NAME, CONFIGURATION_RESOURCE_FORMAT, CONFIGURATION_RESOURCE_CONTENT, references);
+    }
+
+    public Path getSessionResults() {
+        return _helper.getClaraResourceData();
+    }
+
+    /**
+     * Creates the session results resource catalog.
+     *
+     * @param user The user adding data to the resource.
+     *
+     * @throws ClaraException When an error occurs.
+     */
+    public void createSessionResults(final UserI user) throws ClaraException {
+        _helper.createClaraResource(user, RESULTS_RESOURCE_NAME, RESULTS_RESOURCE_FORMAT, RESULTS_RESOURCE_CONTENT);
+    }
+
+    /**
+     * Adds the file or files indicated by the <b>paths</b> parameter to the resource catalog.
+     *
+     * @param user       The user adding data to the resource.
+     * @param references One or more URIs indicating the data to add to the resource.
+     *
+     * @throws ClaraException When an error occurs.
+     */
+    public void setSessionResults(final UserI user, final String name, final String format, final String content, final Map<String, InputStreamSource> references) throws ClaraException {
+        _helper.setClaraResourceData(user, RESULTS_RESOURCE_NAME, RESULTS_RESOURCE_FORMAT, RESULTS_RESOURCE_CONTENT, references);
     }
 
     private void refreshCatalog(final UserI user, final String resource) {

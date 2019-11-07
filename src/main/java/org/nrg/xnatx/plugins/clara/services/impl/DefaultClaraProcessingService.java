@@ -190,7 +190,9 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @Nonnull
     @Override
     public ClaraTrainsession createTrainingSession(final UserI user, final ClaraTrainsession session) throws ResourceAlreadyExistsException {
-        return createClaraObject(user, session);
+        final ClaraTrainsession saved = createClaraObject(user, session);
+        saved.createSessionResults(user);
+        return saved;
     }
 
     /**

@@ -23,16 +23,18 @@ import org.springframework.core.io.InputStreamSource;
  **/
 @SuppressWarnings("unused")
 public abstract class BaseClaraModel extends AutoClaraModel {
-    public static final String MODEL_FORMAT = "Clara Model";
+    public static final String MODEL_RESOURCE_NAME    = "Model";
+    public static final String MODEL_RESOURCE_FORMAT  = "Data";
+    public static final String MODEL_RESOURCE_CONTENT = "Starting point for model training";
 
     public BaseClaraModel(final ItemI item) {
         super(item);
-        _helper = new ClaraResourceHelper<>(this, MODEL_FORMAT);
+        _helper = new ClaraResourceHelper<>(this);
     }
 
     public BaseClaraModel(final UserI user) {
         super(user);
-        _helper = new ClaraResourceHelper<>(this, MODEL_FORMAT);
+        _helper = new ClaraResourceHelper<>(this);
     }
 
     /**
@@ -41,12 +43,12 @@ public abstract class BaseClaraModel extends AutoClaraModel {
     @SuppressWarnings("DeprecatedIsStillUsed")
     @Deprecated
     public BaseClaraModel() {
-        _helper = new ClaraResourceHelper<>(this, MODEL_FORMAT);
+        _helper = new ClaraResourceHelper<>(this);
     }
 
     public BaseClaraModel(final Hashtable properties, final UserI user) {
         super(properties, user);
-        _helper = new ClaraResourceHelper<>(this, MODEL_FORMAT);
+        _helper = new ClaraResourceHelper<>(this);
     }
 
     /**
@@ -70,7 +72,7 @@ public abstract class BaseClaraModel extends AutoClaraModel {
      */
     @Nullable
     public XnatResourcecatalog getModelResource(final @Nullable UserI user) {
-        return _helper.getClaraResource(user);
+        return _helper.getClaraResource(user, MODEL_RESOURCE_NAME);
     }
 
     public Path getModelData() {
@@ -86,8 +88,9 @@ public abstract class BaseClaraModel extends AutoClaraModel {
      * @throws ClaraException When an error occurs.
      */
     public void setModelData(final UserI user, final Map<String, ? extends InputStreamSource> references) throws ClaraException {
-        _helper.setClaraResourceData(user, references);
+        _helper.setClaraResourceData(user, MODEL_RESOURCE_NAME, MODEL_RESOURCE_FORMAT, MODEL_RESOURCE_CONTENT, references);
     }
+
 
     private final ClaraResourceHelper<ClaraModelI> _helper;
 }

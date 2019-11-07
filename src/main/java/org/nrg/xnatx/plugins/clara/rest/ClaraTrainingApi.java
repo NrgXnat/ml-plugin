@@ -87,7 +87,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "launch", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = POST)
     @ResponseBody
     public String launchTraining(final @RequestBody LaunchTrainingRequest launchModel) throws NotFoundException, ResourceAlreadyExistsException {
-        return _service.launchTrainingSession(getSessionUser(), launchModel.getLabel(), launchModel.getModelId(), launchModel.getConfigurationId(), launchModel.getCollectionId(), launchModel.getParameters()).getId();
+        return getService().launchTrainingSession(getSessionUser(), launchModel.getLabel(), launchModel.getModelId(), launchModel.getConfigurationId(), launchModel.getCollectionId(), launchModel.getParameters()).getId();
     }
 
     @ApiOperation(value = "Queue an existing training session for execution.")
@@ -99,7 +99,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "queue/{sessionId}", method = POST)
     @ResponseBody
     public void queueTraining(final @PathVariable String sessionId) throws NotFoundException {
-        _service.queueTrainingSession(getSessionUser(), sessionId);
+        getService().queueTrainingSession(getSessionUser(), sessionId);
     }
 
     @ApiOperation(value = "Queue an existing training session for execution.")
@@ -111,7 +111,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "queue/{project}/{idOrLabel", method = POST)
     @ResponseBody
     public void queueTraining(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        _service.queueTrainingSession(getSessionUser(), project, idOrLabel);
+        getService().queueTrainingSession(getSessionUser(), project, idOrLabel);
     }
 
     @ApiOperation(value = "Get training session status.", response = String.class)
@@ -123,7 +123,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "status/{sessionId}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public String getTrainingSessionStatus(final @PathVariable String sessionId) throws NotFoundException {
-        return _service.getSessionStatus(getSessionUser(), sessionId);
+        return getService().getSessionStatus(getSessionUser(), sessionId);
     }
 
     @ApiOperation(value = "Update training session status.", response = String.class)
@@ -135,7 +135,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "status/{sessionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public String getTrainingSessionStatus(final @PathVariable String sessionId, final @RequestBody String status) throws NotFoundException {
-        return _service.setSessionStatus(getSessionUser(), sessionId, status);
+        return getService().setSessionStatus(getSessionUser(), sessionId, status);
     }
 
     @ApiOperation(value = "Annotate training session.", response = String.class)
@@ -147,7 +147,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "annotate/{sessionId}", produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public String annotateTrainingSession(final @PathVariable String sessionId, final @RequestBody String notes) throws NotFoundException {
-        return _service.annotateSession(getSessionUser(), sessionId, notes);
+        return getService().annotateSession(getSessionUser(), sessionId, notes);
     }
 
     @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based ClaraTrainsession object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
