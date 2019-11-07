@@ -20,6 +20,7 @@ import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnatx.plugins.collection.entities.DataCollection;
 
+@SuppressWarnings("unused")
 public interface ClaraProcessingService {
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.
@@ -35,22 +36,6 @@ public interface ClaraProcessingService {
      */
     @Nonnull
     ClaraTrainsession launchTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
-
-    /**
-     * Launches a session of the specified {@link ClaraTrainconfig training configuration}. The
-     * newly created training session is labeled with an auto-generated label based on the IDs of
-     * the model, configuration, data collection, and the timestamp of the training session launch.
-     *
-     * @param user          The user requesting the training session launch.
-     * @param model         The model to use with the launch.
-     * @param configuration The configuration to use with the launch.
-     * @param collection    The collection to use with the launch.
-     * @param parameters    The parameters for the training session.
-     *
-     * @return The newly created training session object.
-     */
-    @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
 
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.
@@ -82,6 +67,31 @@ public interface ClaraProcessingService {
      */
     @Nonnull
     ClaraTrainsession launchTrainingSession(final UserI user, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
+
+    /**
+     * Queues the training session for execution.
+     *
+     * @param user      The user requesting training session execution.
+     * @param sessionId The ID of the training session object to be queued.
+     */
+    void queueTrainingSession(final UserI user, final String sessionId) throws NotFoundException;
+
+    /**
+     * Queues the training session for execution.
+     *
+     * @param user      The user requesting training session execution.
+     * @param project   The ID of the project containing the training session object to be queued.
+     * @param idOrLabel The ID or label of the training session within the specified project.
+     */
+    void queueTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
+
+    /**
+     * Queues the training session for execution.
+     *
+     * @param user    The user requesting training session execution.
+     * @param session The training session object to be queued.
+     */
+    void queueTrainingSession(final UserI user, final ClaraTrainsession session);
 
     /**
      * Gets the status of the training session indicated by the ID.
@@ -117,4 +127,110 @@ public interface ClaraProcessingService {
      */
     @Nonnull
     String annotateSession(final UserI user, final String sessionId, final String notes) throws NotFoundException;
+
+    /**
+     * Creates a new Clara training session.
+     *
+     * @param user    The user creating the training session.
+     * @param session The training session object to be created.
+     *
+     * @return The newly created training session object.
+     */
+    @Nonnull
+    ClaraTrainsession createTrainingSession(final UserI user, final ClaraTrainsession session) throws ResourceAlreadyExistsException;
+
+    /**
+     * Creates a new Clara training session.
+     *
+     * @param user          The user creating the training session.
+     * @param label         The label for the training session.
+     * @param model         The model to be trained.
+     * @param configuration The training configuration to use.
+     * @param collection    The data collection to use for the training set.
+     * @param parameters    The parameters for the training session.
+     *
+     * @return The newly created training session object.
+     */
+    @Nonnull
+    ClaraTrainsession createTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
+
+    /**
+     * Gets the project, ID, and label of all training sessions accessible to the user.
+     *
+     * @param user The user requesting the sessions.
+     *
+     * @return The project, ID, and label of all Clara training sessions accessible to the user.
+     */
+    @Nonnull
+    Map<String, Map<String, String>> retrieveTrainingSessions(final UserI user);
+
+    /**
+     * Gets the IDs and labels of the training sessions associated with the indicated project.
+     *
+     * @param user    The user requesting the sessions.
+     * @param project The ID of the project for which you want to retrieve the Clara training sessions.
+     *
+     * @return The IDs and labels for the Clara training session for the indicated project.
+     */
+    @Nonnull
+    Map<String, String> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException;
+
+    /**
+     * Retrieves an existing Clara training session.
+     *
+     * @param user      The user requesting the training session.
+     * @param sessionId The ID of the training session object to be retrieved.
+     *
+     * @return The requested training session object.
+     *
+     * @throws NotFoundException When no training session exists with the specified ID.
+     */
+    @Nonnull
+    ClaraTrainsession retrieveTrainingSession(final UserI user, final String sessionId) throws NotFoundException;
+
+    /**
+     * Retrieves an existing Clara training session.
+     *
+     * @param user      The user requesting the training session.
+     * @param project   The ID of the project containing the training session object to be retrieved.
+     * @param idOrLabel The ID or label of the training session within the specified project.
+     *
+     * @return The requested training session object.
+     *
+     * @throws NotFoundException When no training session exists with the specified ID or label in the project.
+     */
+    @Nonnull
+    ClaraTrainsession retrieveTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
+
+    /**
+     * Updates the submitted training session in the indicated project.
+     *
+     * @param user    The user requesting the configuration.
+     * @param session The session to be updated.
+     *
+     * @return The updated Clara training session.
+     */
+    @Nonnull
+    ClaraTrainsession updateTrainingSession(final UserI user, final ClaraTrainsession session);
+
+    /**
+     * Deletes an existing Clara training session.
+     *
+     * @param user      The user requesting the training session deletion.
+     * @param sessionId The ID of the training session object to be deleted.
+     *
+     * @throws NotFoundException When no training session exists with the specified ID.
+     */
+    void deleteTrainingSession(final UserI user, final String sessionId) throws NotFoundException;
+
+    /**
+     * Deletes an existing Clara training session.
+     *
+     * @param user      The user requesting the training session deletion.
+     * @param project   The ID of the project containing the training session object to be deleted.
+     * @param idOrLabel The ID or label of the training session within the specified project.
+     *
+     * @throws NotFoundException When no training session exists with the specified ID or label in the project.
+     */
+    void deleteTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
 }

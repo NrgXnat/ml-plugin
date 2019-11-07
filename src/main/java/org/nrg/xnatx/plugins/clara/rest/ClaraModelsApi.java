@@ -148,12 +148,12 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     }
 
     @ApiOperation(value = "Update model.", response = ClaraModel.class)
-    @ApiResponses({@ApiResponse(code = 200, message = "Model successfully created."),
+    @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{label}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = POST)
+    @XapiRequestMapping(value = "model/{project}/{label}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String label, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
         validateExperimentIdOrLabel(project, label, model);
@@ -166,7 +166,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{modelId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = POST)
+    @XapiRequestMapping(value = "model/{modelId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String modelId, final @RequestParam("modelFiles") MultipartFile[] modelFiles) throws NotFoundException {
         return _models.updateClaraModel(getSessionUser(), modelId, getSourcesForMultipartFiles(modelFiles));

@@ -94,10 +94,12 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
 
     }
 
+    @Nonnull
     protected T retrieveClaraObject(final UserI user, final String project, final String idOrLabel) throws NotFoundException {
         return retrieveClaraObject(user, resolveIdOrLabelInProject(project, idOrLabel));
     }
 
+    @Nonnull
     protected abstract T retrieveClaraObject(final UserI user, final String id) throws NotFoundException;
 
     @Nonnull

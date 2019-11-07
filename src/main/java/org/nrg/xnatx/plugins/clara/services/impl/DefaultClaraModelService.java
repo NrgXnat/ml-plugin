@@ -168,6 +168,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
         }
     }
 
+    @Nonnull
     @Override
     protected ClaraModel retrieveClaraObject(final UserI user, final String id) throws NotFoundException {
         final ClaraModel claraModel = ClaraModel.getClaraModelsById(id, user, false);

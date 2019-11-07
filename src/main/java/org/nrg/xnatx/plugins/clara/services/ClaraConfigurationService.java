@@ -88,6 +88,16 @@ public interface ClaraConfigurationService {
     ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final String... parameterized) throws ResourceAlreadyExistsException;
 
     /**
+     * Gets the project, ID, and label of all training configurations accessible to the user.
+     *
+     * @param user The user requesting the configurations.
+     *
+     * @return The project, ID, and label of all Clara training configurations accessible to the user.
+     */
+    @Nonnull
+    Map<String, Map<String, String>> retrieveTrainingConfigurations(final UserI user);
+
+    /**
      * Gets the IDs and labels of the training configurations associated with the indicated project.
      *
      * @param user    The user requesting the configurations.

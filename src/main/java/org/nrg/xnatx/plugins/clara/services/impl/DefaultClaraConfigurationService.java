@@ -29,6 +29,8 @@ import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.om.ClaraTrainconfig;
+import org.nrg.xdat.security.SecurityManager;
+import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
@@ -99,6 +101,15 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
     @Override
     public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final String... parameterized) throws ResourceAlreadyExistsException {
         return createTrainingConfiguration(user, project, label, configuration.toString(), Arrays.asList(parameterized));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public Map<String, Map<String, String>> retrieveTrainingConfigurations(final UserI user) {
+        return Permissions.getAllAccessibleExperimentsOfType(getTemplate(), user, ClaraTrainconfig.SCHEMA_ELEMENT_NAME, SecurityManager.READ);
     }
 
     /**
@@ -282,6 +293,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
         deleteClaraObject(user, project, idOrLabel);
     }
 
+    @Nonnull
     @Override
     protected ClaraTrainconfig retrieveClaraObject(final UserI user, final String id) throws NotFoundException {
         final ClaraTrainconfig claraTrainconfig = ClaraTrainconfig.getClaraTrainconfigsById(id, user, false);

@@ -29,7 +29,6 @@ import org.springframework.context.annotation.ComponentScan;
 @ComponentScan({"org.nrg.xft.serializers",
                 "org.nrg.xnatx.plugins.clara.preferences",
                 "org.nrg.xnatx.plugins.clara.rest",
-                "org.nrg.xnatx.plugins.clara.serializers",
                 "org.nrg.xnatx.plugins.clara.services.impl"})
 @Slf4j
 public class XnatClaraPlugin {
