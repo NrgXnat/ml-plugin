@@ -150,21 +150,23 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     XNAT.ui.panel.input({
                         name: "epochs",
                         label: "Epochs",
-                        addClass: "required"
+                        addClass: "required params"
                     }),
                     XNAT.ui.panel.input.hidden({
                         name: "multi_gpu",
-                        value: "false"
+                        value: "false",
+                        addClass: "params"
                     }),
                     XNAT.ui.panel.input({
                         name: "num_training_epoch_per_valid",
                         label: "Training Epochs / Validation",
+                        addClass: "params"
                     }),
                     XNAT.ui.panel.input({
                         name: "learning_rate",
                         label: "Learning Rate",
                         description: "A decimal value between 0 and 1",
-                        addClass: "required"
+                        addClass: "required params"
                     })
                 ])
             },
@@ -174,7 +176,40 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             buttons: [
                 {
                     label: 'Launch Training',
-                    isDefault: true
+                    isDefault: true,
+                    close: false,
+                    action: function(obj){
+                        var trainingObj = { parameters: {}};
+                        trainingObj.collectionId = obj.$modal.find('select[name=collection]').find('option:selected').val();
+                        trainingObj.configurationId = obj.$modal.find('select[name=config]').find('option:selected').val();
+                        trainingObj.modelId = obj.$modal.find('select[name=model]').find('option:selected').val();
+                        trainingObj.label = obj.$modal.find('select[name=model]').find('option:selected').html() + "_"
+                            + obj.$modal.find('select[name=config]').find('option:selected').html() + "_"
+                            + Date.now();
+                        var params = obj.$modal.find('.params');
+                        params.each(function(){
+                            var key = $(this).prop('name');
+                            trainingObj.parameters[key] = $(this).val();
+                        });
+                        XNAT.xhr.ajax({
+                            method: 'POST',
+                            contentType: 'application/json',
+                            processData: false,
+                            url: csrfUrl('/xapi/clara/train/launch'),
+                            data: JSON.stringify( trainingObj ),
+                            fail: function(e){
+                                errorHandler(e, "Could not launch training");
+                                console.log("launchModel: ",trainingObj)
+                            },
+                            success: function(data){
+                                XNAT.dialog.closeAll();
+                                XNAT.dialog.message({
+                                    title: "Training Launched",
+                                    content: "New training experiment "+data+" created."
+                                })
+                            }
+                        })
+                    }
                 },
                 {
                     label: 'Edit Config',
