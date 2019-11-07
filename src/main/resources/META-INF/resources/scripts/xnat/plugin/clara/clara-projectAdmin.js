@@ -87,6 +87,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     var getModelsUrl = function(){
         return rootUrl("/xapi/clara/models/"+projectId);
     };
+    var getModelResourcesUrl = function(id,label){
+        return rootUrl("/data/experiments/"+id+"/resources/"+label+"/files?format=json")
+    };
 
     // create data table
     projectModels.table = function(container, callback) {
@@ -111,12 +114,20 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
         function launchOnThisModel(model){
             var presets = JSON.stringify({ "model": model.id });
-            return spawn('button.btn.sm.launchModel', {
+            return spawn('button.btn.btn-sm.primary.launchModel', {
                 onclick: function(e){
                     e.preventDefault();
                     XNAT.plugin.clara.claraTrain.openDialog(presets);
                 }
-            }, 'Edit');
+            }, 'Launch Training');
+        }
+        function publishModelButton(model){
+            // does nothing for now
+            return spawn('button.btn.btn-sm.disabled',{
+                onclick: function(e){
+                    e.preventDefault();
+                }
+            }, 'Publish');
         }
 
         // get project models
@@ -139,10 +150,14 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                         pmTable.tr({ id: model.id, data: {"model" : model.label }})
                             .td(model.label)
-                            .td(files.join(', '))
+                            .td({ addClass: "model-files" }, files.join(', '))
                             .td("0")
                             .td("Unpublished")
-                            .td()
+                            .td([['div.center', [
+                                launchOnThisModel(model),
+                                spacer(6),
+                                publishModelButton(model)
+                            ]]])
                     });
                 }
                 else {
@@ -160,6 +175,39 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         })
     };
 
+    projectModels.showFiles = function(table){
+        var $table = $(table);
+        // populate files after individual REST calls complete
+
+        // include in callback function
+        showModelCounts();
+
+        if (projectModels.installedModels.length){
+            projectModels.installedModels.forEach(function(model,i){
+                XNAT.xhr.getJSON({
+                    url: getModelResourcesUrl(model.id,model.label),
+                    fail: function(e){ errorHandler(e,"Could not retrieve resource files from model: "+model.label); },
+                    success: function(data){
+                        // build a simple array of model filenames
+                        var filenames = [];
+                        data.ResultSet.Result.forEach(function(result){
+                            filenames.push(result.Name)
+                        });
+
+                        // append model files to table
+                        var $cell = $table.find('tr#'+model.id).find('.model-files');
+                        $cell.append(filenames.join('<br>'));
+
+                        // store filenames in context object
+                        projectModels.installedModels[i]['files'] = filenames;
+                    }
+                })
+            })
+        }
+
+
+    };
+
     function showModelCounts(){
         showCounts("model")
     }
@@ -167,7 +215,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     projectModels.init = function(){
         var $modelList = $('div#proj-clara-model-list-container');
         $modelList.empty();
-        projectModels.table($modelList,showModelCounts);
+        projectModels.table($modelList,projectModels.showFiles);
 
         var $footer = $modelList.parents('.panel').find('.panel-footer');
         var newModel = spawn('button.new-model.btn.btn-sm.submit', {

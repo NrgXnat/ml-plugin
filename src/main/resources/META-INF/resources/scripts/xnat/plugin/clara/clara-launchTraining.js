@@ -87,6 +87,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     }
 
     claraTrain.openDialog = function(presets){
+        presets = presets || {};
         // check for valid prerequisites for launch
         var models = XNAT.plugin.clara.projectModels.installedModels || [];
         var configs = XNAT.plugin.clara.projectTrainingConfigs.installedConfigs || [];
@@ -101,22 +102,31 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             return false;
         }
 
-        function modelObj(models){
-            var obj = { default: "Select Model" };
-            models.forEach(function(model){ obj[model.id] = model.label; });
-            return obj;
+        function modelOptions(models){
+            var options = [ spawn('option',{ disabled: "disabled", selected: true}, "Select Model") ];
+
+            models.forEach(function(model){
+                options.push( spawn('option',{ value: model.id}, model.label) )
+            });
+            return options;
         }
 
-        function collectionObj(collections){
-            var obj = { default: "Select Collection" };
-            collections.forEach(function(collection){ obj[collection.id] = collection.name; });
-            return obj;
+        function configOptions(configs){
+            var options = [ spawn('option',{ disabled: "disabled", selected: true}, "Select Config") ];
+
+            configs.forEach(function(config){
+                options.push( spawn('option',{ value: config.id}, config.label) )
+            });
+            return options;
         }
 
-        function configObj(configs){
-            var obj = { default: "Select Config" };
-            configs.forEach(function(config){ obj[config.id] = config.label; });
-            return obj;
+        function collectionOptions(collections){
+            var options = [ spawn('option',{ disabled: "disabled", selected: true}, "Select Collection") ];
+
+            collections.forEach(function(collection){
+                options.push( spawn('option',{ value: collection.id}, collection.name) )
+            });
+            return options;
         }
 
         XNAT.dialog.open({
@@ -126,24 +136,18 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             beforeShow: function (obj) {
                 var inputArea = obj.$modal.find('.trainingRunParams').find('.panel');
                 inputArea.append(spawn('!', [
-                    XNAT.ui.panel.select.single({
-                        name: "model",
+                    XNAT.ui.panel.element({
                         label: "Select Model",
-                        addClass: "required",
-                        options: modelObj(models)
-                    }),
-                    XNAT.ui.panel.select.single({
-                        name: "collection",
+                        html: spawn('select',{name: "model", addClass: "required"}, modelOptions(models))
+                    }).spawned,
+                    XNAT.ui.panel.element({
                         label: "Select Data Collection",
-                        addClass: "required",
-                        options: collectionObj(collections)
-                    }),
-                    XNAT.ui.panel.select.single({
-                        name: "config",
+                        html: spawn('select',{ name: "collection", addClass: "required"}, collectionOptions(collections))
+                    }).spawned,
+                    XNAT.ui.panel.element({
                         label: "Select Training Configuration",
-                        addClass: "required train-config-selector",
-                        options: configObj(configs)
-                    })
+                        html: spawn('select',{ name: "config", addClass: "required train-config-selector"}, configOptions(configs))
+                    }).spawned
                 ]));
                 inputArea.append(spawn('hr'));
                 inputArea.append(spawn('!'), [
@@ -171,7 +175,14 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 ])
             },
             afterShow: function(obj){
-                console.log(presets)
+                var inputArea = obj.$modal.find('.trainingRunParams').find('.panel');
+                if (presets){
+                    if (!isObject(presets)) presets = JSON.parse(presets);
+                    var keys = Object.keys(presets);
+                    keys.forEach(function(key){
+                        inputArea.find('select[name='+key+']').find('option[value='+presets[key]+']').prop('selected','selected');
+                    })
+                }
             },
             buttons: [
                 {
