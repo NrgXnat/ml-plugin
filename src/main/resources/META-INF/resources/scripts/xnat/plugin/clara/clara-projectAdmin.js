@@ -250,10 +250,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     projectTrainingConfigs.installedConfigs = [];
 
     var getConfigsUrl = function(){
-        return rootUrl("/xapi/clara/train/configs/"+projectId);
+        return rootUrl("/xapi/clara/config/project/"+projectId);
     };
-    var getConfigUrl = function(label){
-        return rootUrl("/xapi/clara/train/template/"+projectId+"/"+label);
+    var getConfigUrl = function(id){
+        return rootUrl("/xapi/clara/config/"+id+"/template");
     };
 
     // create data table
@@ -324,7 +324,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         if(projectTrainingConfigs.installedConfigs.length){
             projectTrainingConfigs.installedConfigs.forEach(function(config){
                 XNAT.xhr.getJSON({
-                    url: getConfigUrl(config.label),
+                    url: getConfigUrl(config.id),
                     fail: function(e){ errorHandler(e,"Could not retrieve config "+config.label+" for project "+projectId); },
                     success: function(data){
                         // winnow out container params from model config params and store in an object to display

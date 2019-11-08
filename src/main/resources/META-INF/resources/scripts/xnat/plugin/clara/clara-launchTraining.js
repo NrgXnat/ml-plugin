@@ -209,8 +209,18 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             url: csrfUrl('/xapi/clara/train/launch'),
                             data: JSON.stringify( trainingObj ),
                             fail: function(e){
-                                errorHandler(e, "Could not launch training");
-                                console.log("launchModel: ",trainingObj)
+                                if (e.status === 200) {
+                                    XNAT.dialog.closeAll();
+                                    XNAT.dialog.message({
+                                        title: "Training Launched",
+                                        content: "New training experiment "+e.responseText+" created. Possible error logged. See console."
+                                    });
+                                    console.log(e);
+                                }
+                                else {
+                                    errorHandler(e, "Could not launch training");
+                                    console.log("launchModel: ",trainingObj)
+                                }
                             },
                             success: function(data){
                                 XNAT.dialog.closeAll();
@@ -237,7 +247,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     claraTrain.configEditor = function(configId,opts){
         var readonly = (opts) ? opts.readonly : false;
         XNAT.xhr.getJSON({
-            url: XNAT.url.rootUrl('/xapi/clara/train/config/'+configId),
+            url: XNAT.url.rootUrl('/xapi/clara/config/'+configId+'/template'),
             fail: function(e){ errorHandler(e,"Could not retrieve configuration for "+configId)},
             success: function(data){
                 var config = data;

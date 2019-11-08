@@ -149,7 +149,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     public void queueTrainingSession(final UserI user, final ClaraTrainsession session) {
         session.setStatus(STATUS_QUEUED);
         saveClaraObject(user, session);
-        XDAT.sendJmsRequest(LaunchTrainingRequest.builder().sessionId(session.getId()).username(user.getUsername()).label(session.getLabel()).modelId(session.getModel_ModelId()).configurationId(session.getTrainconfig_TrainconfigId()).collectionId((Long) session.getDataset()).parameters(session.getParameterMap()).build());
+//        XDAT.sendJmsRequest(LaunchTrainingRequest.builder().sessionId(session.getId()).username(user.getUsername()).label(session.getLabel()).modelId(session.getModel_ModelId()).configurationId(session.getTrainconfig_TrainconfigId()).collectionId((Long) session.getDataset()).parameters(session.getParameterMap()).build());
     }
 
     /**
