@@ -16,34 +16,46 @@ import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.experimental.Accessors;
+import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequestData;
 
 @ApiModel(description = "Provides a container for the properties required to launch a Clara training session.")
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 @Accessors(prefix = "_")
-public class LaunchTrainingRequest implements Serializable {
-    @ApiModelProperty("Indicates the ID for the training session instance. This can be left blank when creating a new training session instance, and can provide the ID value when queuing a training session for launch.")
-    private String _sessionId;
-
-    @ApiModelProperty("Indicates the username of the user launching the training session instance.")
-    private String _username;
+public class LaunchTrainingRequestData extends ProcessingOperationRequestData implements Serializable {
+    @Builder
+    public LaunchTrainingRequestData(final String label, final String sessionId, final String modelId, final String configurationId, final long collectionId, final String processingId, final String username, final Map<String, String> parameters) {
+        super(processingId, username, parameters);
+        setLabel(label);
+        setSessionId(sessionId);
+        setModelId(modelId);
+        setConfigurationId(configurationId);
+        setCollectionId(collectionId);
+    }
 
     @ApiModelProperty("Provides a label for the training session instance. If no value is provided, a label is generated automatically.")
+    @NonNull
     private String _label;
 
+    @ApiModelProperty("Indicates the ID for the training session instance. This can be left blank when creating a new training session instance, and can provide the ID value when queuing a training session for launch.")
+    @NonNull
+    private String _sessionId;
+
     @ApiModelProperty(value = "Indicates the model to use for the training session.", required = true)
+    @NonNull
     private String _modelId;
 
     @ApiModelProperty(value = "Indicates the training configuration to use for the training session.", required = true)
+    @NonNull
     private String _configurationId;
 
     @ApiModelProperty(value = "Indicates the data collection to use for the training session.", required = true)
+    @NonNull
     private long _collectionId;
-
-    @ApiModelProperty("Provides the parameters for the training session. The keys in the map are JSON paths indicating particular items in the training configuration template, while the values in the map indicate the value to be set for the corresponding item.")
-    private Map<String, String> _parameters;
 }

@@ -11,6 +11,7 @@ package org.nrg.xnatx.plugins.clara.services;
 
 import java.util.Map;
 import javax.annotation.Nonnull;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xft.security.UserI;
@@ -74,7 +75,7 @@ public interface ClaraModelService {
      * @return The IDs and labels for the Clara model for the indicated project.
      */
     @Nonnull
-    Map<String, String> retrieveClaraModels(final UserI user, final String project) throws NotFoundException;
+    Map<String, String> retrieveClaraModels(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Gets the model associated with the indicated project with the specified ID or

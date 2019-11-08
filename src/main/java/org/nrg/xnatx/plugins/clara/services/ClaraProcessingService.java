@@ -9,8 +9,10 @@
 
 package org.nrg.xnatx.plugins.clara.services;
 
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nonnull;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.model.ClaraModelI;
@@ -105,6 +107,18 @@ public interface ClaraProcessingService {
     String getSessionStatus(final UserI user, final String sessionId) throws NotFoundException;
 
     /**
+     * Gets the status of the training session indicated by the ID.
+     *
+     * @param user      The user requesting the training session status.
+     * @param project   The ID of the project containing the training session object.
+     * @param idOrLabel The ID or label of the training session within the specified project.
+     *
+     * @return The status of the specified training session.
+     */
+    @Nonnull
+    String getSessionStatus(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
+
+    /**
      * Sets the status of the training session indicated by the ID.
      *
      * @param user      The user updating the training session status.
@@ -117,6 +131,42 @@ public interface ClaraProcessingService {
     String setSessionStatus(final UserI user, final String sessionId, final String status) throws NotFoundException;
 
     /**
+     * Sets the status of the training session indicated by the ID.
+     *
+     * @param user      The user updating the training session status.
+     * @param project   The ID of the project containing the training session object.
+     * @param idOrLabel The ID or label of the training session within the specified project.
+     * @param status    The status to set for the training session.
+     *
+     * @return The status of the specified training session.
+     */
+    @Nonnull
+    String setSessionStatus(final UserI user, final String project, final String idOrLabel, final String status) throws NotFoundException;
+
+    /**
+     * Gets the annotation of the training session indicated by the ID.
+     *
+     * @param user      The user requesting the training session annotation.
+     * @param sessionId The ID of the training session.
+     *
+     * @return The annotation of the specified training session.
+     */
+    @Nonnull
+    String getSessionAnnotation(final UserI user, final String sessionId) throws NotFoundException;
+
+    /**
+     * Gets the annotation of the training session indicated by the ID.
+     *
+     * @param user      The user requesting the training session annotation.
+     * @param project   The ID of the project containing the training session object.
+     * @param idOrLabel The ID or label of the training session within the specified project.
+     *
+     * @return The annotation of the specified training session.
+     */
+    @Nonnull
+    String getSessionAnnotation(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
+
+    /**
      * Updates the notes on the training session indicated by the ID.
      *
      * @param user      The user updating the training session notes.
@@ -127,6 +177,43 @@ public interface ClaraProcessingService {
      */
     @Nonnull
     String annotateSession(final UserI user, final String sessionId, final String notes) throws NotFoundException;
+
+    /**
+     * Updates the notes on the training session indicated by the ID.
+     *
+     * @param user      The user updating the training session notes.
+     * @param project   The ID of the project containing the training session object.
+     * @param idOrLabel The ID or label of the training session within the specified project.
+     * @param notes     The notes to add to the training session.
+     *
+     * @return The status of the specified training session.
+     */
+    @Nonnull
+    String annotateSession(final UserI user, final String project, final String idOrLabel, final String notes) throws NotFoundException;
+
+    /**
+     * Returns all training sessions in the specified project that match the specified status or statuses.
+     *
+     * @param user     The user requesting the sessions.
+     * @param project  The ID of the project containing the training session objects.
+     * @param statuses The status or statuses to search for.
+     *
+     * @return A map, organized by status, of the IDs of all sessions in the project with the specified status or statuses.
+     */
+    @Nonnull
+    Map<String, Map<String, String>> findSessionsByStatus(final UserI user, final String project, final String... statuses) throws NotFoundException, InsufficientPrivilegesException;
+
+    /**
+     * Returns all training sessions in the specified project that match the specified status or statuses.
+     *
+     * @param user     The user requesting the sessions.
+     * @param project  The ID of the project containing the training session objects.
+     * @param statuses The status or statuses to search for.
+     *
+     * @return A map, organized by status, of the IDs of all sessions in the project with the specified status or statuses.
+     */
+    @Nonnull
+    Map<String, Map<String, String>> findSessionsByStatus(final UserI user, final String project, final List<String> statuses) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Creates a new Clara training session.
@@ -173,7 +260,7 @@ public interface ClaraProcessingService {
      * @return The IDs and labels for the Clara training session for the indicated project.
      */
     @Nonnull
-    Map<String, String> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException;
+    Map<String, String> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Retrieves an existing Clara training session.

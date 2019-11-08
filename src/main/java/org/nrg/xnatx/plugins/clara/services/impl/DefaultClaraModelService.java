@@ -18,6 +18,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.services.SerializerService;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xft.event.EventUtils;
@@ -86,9 +87,9 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
      */
     @Nonnull
     @Override
-    public Map<String, String> retrieveClaraModels(final UserI user, final String project) {
+    public Map<String, String> retrieveClaraModels(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException {
         // TODO: No permissions checks here
-        return getObjectsInProject(project);
+        return getObjectsInProject(user, project);
     }
 
     /**

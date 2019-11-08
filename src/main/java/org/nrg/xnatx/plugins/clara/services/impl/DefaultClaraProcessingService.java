@@ -9,6 +9,8 @@
 
 package org.nrg.xnatx.plugins.clara.services.impl;
 
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toMap;
 import static lombok.AccessLevel.PRIVATE;
 import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_CREATED;
 import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_QUEUED;
@@ -16,8 +18,10 @@ import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_QUEUED;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -29,6 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.nrg.framework.services.SerializerService;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.XDAT;
@@ -47,10 +52,11 @@ import org.nrg.xdat.om.base.BaseXnatExperimentdata;
 import org.nrg.xdat.security.SecurityManager;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xft.security.UserI;
+import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequest;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.models.DataSetExperiment;
 import org.nrg.xnatx.plugins.clara.models.DataSetModel;
-import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequest;
+import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
@@ -60,6 +66,7 @@ import org.nrg.xnatx.plugins.collection.services.DataCollectionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.InputStreamSource;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -149,7 +156,17 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     public void queueTrainingSession(final UserI user, final ClaraTrainsession session) {
         session.setStatus(STATUS_QUEUED);
         saveClaraObject(user, session);
-//        XDAT.sendJmsRequest(LaunchTrainingRequest.builder().sessionId(session.getId()).username(user.getUsername()).label(session.getLabel()).modelId(session.getModel_ModelId()).configurationId(session.getTrainconfig_TrainconfigId()).collectionId((Long) session.getDataset()).parameters(session.getParameterMap()).build());
+        final LaunchTrainingRequestData data = LaunchTrainingRequestData.builder()
+                                                                        .label(session.getLabel())
+                                                                        .sessionId(session.getId())
+                                                                        .modelId(session.getModel_ModelId())
+                                                                        .configurationId(session.getTrainconfig_TrainconfigId())
+                                                                        .collectionId((Long) session.getDataset())
+                                                                        .processingId(session.getId())
+                                                                        .username(user.getUsername())
+                                                                        .parameters(session.getParameterMap())
+                                                                        .build();
+        XDAT.sendJmsRequest(ProcessingOperationRequest.wrap(data));
     }
 
     /**
@@ -159,6 +176,12 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @Override
     public String getSessionStatus(final UserI user, final String sessionId) throws NotFoundException {
         return retrieveClaraObject(user, sessionId).getStatus();
+    }
+
+    @Nonnull
+    @Override
+    public String getSessionStatus(final UserI user, final String project, final String idOrLabel) throws NotFoundException {
+        return getSessionStatus(user, resolveIdOrLabelInProject(project, idOrLabel));
     }
 
     /**
@@ -178,10 +201,66 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
+    public String setSessionStatus(final UserI user, final String project, final String idOrLabel, final String status) throws NotFoundException {
+        return setSessionStatus(user, resolveIdOrLabelInProject(project, idOrLabel), status);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public String getSessionAnnotation(final UserI user, final String sessionId) throws NotFoundException {
+        return retrieveClaraObject(user, sessionId).getNotes();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public String getSessionAnnotation(final UserI user, final String project, final String idOrLabel) throws NotFoundException {
+        return getSessionAnnotation(user, resolveIdOrLabelInProject(project, idOrLabel));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
     public String annotateSession(final UserI user, final String sessionId, final String notes) throws NotFoundException {
         final ClaraTrainsession session = retrieveClaraObject(user, sessionId);
         session.setNotes(notes);
         return session.getStatus();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public String annotateSession(final UserI user, final String project, final String idOrLabel, final String notes) throws NotFoundException {
+        return annotateSession(user, resolveIdOrLabelInProject(project, idOrLabel), notes);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public Map<String, Map<String, String>> findSessionsByStatus(final UserI user, final String project, final String... statuses) throws NotFoundException, InsufficientPrivilegesException {
+        return findSessionsByStatus(user, project, Arrays.asList(statuses));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public Map<String, Map<String, String>> findSessionsByStatus(final UserI user, final String project, final List<String> statuses) throws NotFoundException, InsufficientPrivilegesException {
+        verifyUserProjectAccess(user, project);
+        return getTemplate().queryForList(QUERY_SESSIONS_IN_PROJECT_BY_STATUS, new MapSqlParameterSource("project", project).addValue("statuses", statuses)).stream()
+                            .collect(groupingBy(session -> (String) session.get("status"), toMap(session -> (String) session.get("id"), session -> (String) session.get("label"))));
     }
 
     /**
@@ -238,8 +317,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public Map<String, String> retrieveTrainingSessions(final UserI user, final String project) {
-        return getObjectsInProject(project);
+    public Map<String, String> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException {
+        return getObjectsInProject(user, project);
     }
 
     /**
@@ -363,6 +442,19 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         }
         return "";
     }
+
+    private static final String QUERY_SESSIONS_IN_PROJECT_BY_STATUS = "SELECT "
+                                                                      + "    status, "
+                                                                      + "    id, "
+                                                                      + "    coalesce(s.label, e.label) AS label "
+                                                                      + "FROM "
+                                                                      + "    xnat_experimentdata e "
+                                                                      + "    LEFT JOIN xnat_experimentdata_share s ON e.id = s.sharing_share_xnat_experimentda_id AND s.project = :project "
+                                                                      + "    LEFT JOIN xdat_meta_element m ON e.extension = m.xdat_meta_element_id "
+                                                                      + "WHERE "
+                                                                      + "    m.element_name = '" + ClaraTrainsession.SCHEMA_ELEMENT_NAME + "' AND "
+                                                                      + "    (e.project = :project OR s.project = :project) AND "
+                                                                      + "    status IN (:statuses)";
 
     private final ClaraModelService         _models;
     private final ClaraConfigurationService _configurations;

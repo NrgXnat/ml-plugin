@@ -29,6 +29,7 @@ import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.annotations.XapiRestController;
 import org.nrg.xapi.exceptions.DataFormatException;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.model.CatCatalogI;
@@ -75,7 +76,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{project}", produces = APPLICATION_JSON_VALUE, method = GET, restrictTo = AccessLevel.Read)
     @ResponseBody
-    public Map<String, String> getModels(final @PathVariable String project) throws NotFoundException {
+    public Map<String, String> getModels(final @PathVariable String project) throws NotFoundException, InsufficientPrivilegesException {
         return getService().retrieveClaraModels(getSessionUser(), project);
     }
 
@@ -127,7 +128,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
         return getService().retrieveClaraModel(getSessionUser(), project, idOrLabel);
     }
 
-    @ApiOperation(value = "Get model with the indicated ID.", response = StreamingResponseBody.class)
+    @ApiOperation(value = "Get data for the model with the indicated ID.", response = StreamingResponseBody.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -140,7 +141,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
         return getStreamingModelData(model);
     }
 
-    @ApiOperation(value = "Get model with the specified ID in the project.", response = StreamingResponseBody.class)
+    @ApiOperation(value = "Get data for the model with the specified ID in the project.", response = StreamingResponseBody.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -158,6 +159,19 @@ public class ClaraModelsApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "model/{modelId}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraModel updateModel(final @PathVariable String modelId, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
+        validateExperimentId(modelId, model);
+        return getService().updateClaraModel(getSessionUser(), model);
+    }
+
+    @ApiOperation(value = "Update model.", response = ClaraModel.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced model."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{project}/{label}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String label, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
@@ -165,7 +179,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
         return getService().updateClaraModel(getSessionUser(), model);
     }
 
-    @ApiOperation(value = "Update model.", response = ClaraModel.class)
+    @ApiOperation(value = "Update data for the specified model.", response = ClaraModel.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -177,7 +191,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
         return getService().updateClaraModel(getSessionUser(), modelId, getSourcesForMultipartFiles(modelFiles));
     }
 
-    @ApiOperation(value = "Update model.", response = ClaraModel.class)
+    @ApiOperation(value = "Update data for the specified model.", response = ClaraModel.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),

@@ -26,6 +26,7 @@ import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.services.SerializerService;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.om.ClaraTrainconfig;
@@ -117,8 +118,8 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Nonnull
     @Override
-    public Map<String, String> retrieveTrainingConfigurations(final UserI user, final String project) {
-        return getObjectsInProject(project);
+    public Map<String, String> retrieveTrainingConfigurations(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException {
+        return getObjectsInProject(user, project);
     }
 
     @Nonnull

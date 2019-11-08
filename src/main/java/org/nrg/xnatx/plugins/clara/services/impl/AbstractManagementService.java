@@ -24,9 +24,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringSubstitutor;
 import org.nrg.action.ClientException;
 import org.nrg.framework.generics.AbstractParameterizedWorker;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.om.XnatExperimentdata;
+import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.security.UserI;
@@ -35,6 +37,7 @@ import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.restlet.data.Status;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
@@ -111,8 +114,26 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
         }
     }
 
-    protected Map<String, String> getObjectsInProject(final String project) {
+    protected Map<String, String> getObjectsInProject(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException {
+        verifyUserProjectAccess(user, project);
         return _template.queryForList(_queryObjectsOfTypeInProject, new MapSqlParameterSource(PROJECT_PARAMETER, project)).stream().collect(Collectors.toMap(config -> (String) config.get(ID_PARAMETER), config -> (String) config.get(LABEL_PARAMETER)));
+    }
+
+    protected void verifyUserProjectAccess(final UserI user, String project) throws NotFoundException, InsufficientPrivilegesException {
+        verifyProjectExists(project);
+        verifyUserCanReadProject(user, project);
+    }
+
+    protected void verifyProjectExists(final String project) throws NotFoundException {
+        if (!Permissions.verifyProjectExists(getTemplate(), project)) {
+            throw new NotFoundException("The requested project " + project + " does not exist");
+        }
+    }
+
+    protected void verifyUserCanReadProject(final UserI user, final String project) throws InsufficientPrivilegesException {
+        if (!Permissions.canReadProject(((JdbcTemplate) getTemplate().getJdbcOperations()), user, project)) {
+            throw new InsufficientPrivilegesException("The user " + user.getUsername() + " does not have permission to read the requested project " + project);
+        }
     }
 
     protected boolean checkAnyObjectExistsById(final String objectId) {

@@ -26,15 +26,17 @@ import java.util.Map;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.annotations.XapiRestController;
 import org.nrg.xapi.exceptions.DataFormatException;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
-import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequest;
+import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -74,8 +76,20 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, String> getTrainingSessions(final @PathVariable String project) throws NotFoundException {
+    public Map<String, String> getTrainingSessions(final @PathVariable String project) throws NotFoundException, InsufficientPrivilegesException {
         return getService().retrieveTrainingSessions(getSessionUser(), project);
+    }
+
+    @ApiOperation(value = "Get map of training sessions organized by status for the specified project.", notes = "The value for status can include multiple statuses separated by commas, e.g. \".../status/failed,successful\".", response = String.class, responseContainer = "Map")
+    @ApiResponses({@ApiResponse(code = 200, message = "List of training sessions successfully retrieved."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find specified project."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/status/{statuses}", produces = APPLICATION_JSON_VALUE, method = GET)
+    @ResponseBody
+    public Map<String, Map<String, String>> getTrainingSessions(final @PathVariable String project, final @PathVariable String statuses) throws NotFoundException, InsufficientPrivilegesException {
+        return getService().findSessionsByStatus(getSessionUser(), project, StringUtils.split(statuses, ","));
     }
 
     @ApiOperation(value = "Launch training session.", notes = "This call returns the ID of the training session instance. That ID can be used to retrieve the status of the training session.", response = String.class)
@@ -86,7 +100,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "launch", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = POST)
     @ResponseBody
-    public String launchTraining(final @RequestBody LaunchTrainingRequest launchModel) throws NotFoundException, ResourceAlreadyExistsException {
+    public String launchTraining(final @RequestBody LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException {
         return getService().launchTrainingSession(getSessionUser(), launchModel.getLabel(), launchModel.getModelId(), launchModel.getConfigurationId(), launchModel.getCollectionId(), launchModel.getParameters()).getId();
     }
 
@@ -96,7 +110,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "queue/{sessionId}", method = POST)
+    @XapiRequestMapping(value = "{sessionId}/queue", method = POST)
     @ResponseBody
     public void queueTraining(final @PathVariable String sessionId) throws NotFoundException {
         getService().queueTrainingSession(getSessionUser(), sessionId);
@@ -108,7 +122,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "queue/{project}/{idOrLabel", method = POST)
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/queue", method = POST)
     @ResponseBody
     public void queueTraining(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
         getService().queueTrainingSession(getSessionUser(), project, idOrLabel);
@@ -120,7 +134,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "status/{sessionId}", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "{sessionId}/status", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public String getTrainingSessionStatus(final @PathVariable String sessionId) throws NotFoundException {
         return getService().getSessionStatus(getSessionUser(), sessionId);
@@ -132,9 +146,9 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "status/{sessionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "{sessionId}/status", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public String getTrainingSessionStatus(final @PathVariable String sessionId, final @RequestBody String status) throws NotFoundException {
+    public String setTrainingSessionStatus(final @PathVariable String sessionId, final @RequestBody String status) throws NotFoundException {
         return getService().setSessionStatus(getSessionUser(), sessionId, status);
     }
 
@@ -144,10 +158,70 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "annotate/{sessionId}", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "{sessionId}/annotate", produces = APPLICATION_JSON_VALUE, method = GET)
+    @ResponseBody
+    public String getTrainingSessionAnnotation(final @PathVariable String sessionId) throws NotFoundException {
+        return getService().getSessionAnnotation(getSessionUser(), sessionId);
+    }
+
+    @ApiOperation(value = "Annotate training session.", response = String.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully annotated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "{sessionId}/annotate", produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public String annotateTrainingSession(final @PathVariable String sessionId, final @RequestBody String notes) throws NotFoundException {
         return getService().annotateSession(getSessionUser(), sessionId, notes);
+    }
+
+    @ApiOperation(value = "Get training session status.", response = String.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session status successfully retrieved."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/status", produces = APPLICATION_JSON_VALUE, method = GET)
+    @ResponseBody
+    public String getTrainingSessionStatus(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().getSessionStatus(getSessionUser(), project, idOrLabel);
+    }
+
+    @ApiOperation(value = "Update training session status.", response = String.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session status successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/status", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
+    @ResponseBody
+    public String setTrainingSessionStatus(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody String status) throws NotFoundException {
+        return getService().setSessionStatus(getSessionUser(), project, idOrLabel, status);
+    }
+
+    @ApiOperation(value = "Annotate training session.", response = String.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully annotated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/annotate", produces = APPLICATION_JSON_VALUE, method = GET)
+    @ResponseBody
+    public String getTrainingSessionAnnotation(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().getSessionAnnotation(getSessionUser(), project, idOrLabel);
+    }
+
+    @ApiOperation(value = "Annotate training session.", response = String.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully annotated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/annotate", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @ResponseBody
+    public String annotateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody String notes) throws NotFoundException {
+        return getService().annotateSession(getSessionUser(), project, idOrLabel, notes);
     }
 
     @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based ClaraTrainsession object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)

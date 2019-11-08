@@ -31,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.annotations.XapiRestController;
 import org.nrg.xapi.exceptions.DataFormatException;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xapi.rest.XapiRequestMapping;
@@ -77,7 +78,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, String> getTrainingConfigurations(final @PathVariable String project) throws NotFoundException {
+    public Map<String, String> getTrainingConfigurations(final @PathVariable String project) throws NotFoundException, InsufficientPrivilegesException {
         return getService().retrieveTrainingConfigurations(getSessionUser(), project);
     }
 

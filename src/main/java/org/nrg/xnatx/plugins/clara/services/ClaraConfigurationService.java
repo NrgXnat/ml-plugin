@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nonnull;
+import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.om.ClaraTrainconfig;
@@ -106,7 +107,7 @@ public interface ClaraConfigurationService {
      * @return The IDs and labels for the Clara training configuration for the indicated project.
      */
     @Nonnull
-    Map<String, String> retrieveTrainingConfigurations(final UserI user, final String project) throws NotFoundException;
+    Map<String, String> retrieveTrainingConfigurations(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Gets the training configuration associated with the indicated project with the specified ID or
