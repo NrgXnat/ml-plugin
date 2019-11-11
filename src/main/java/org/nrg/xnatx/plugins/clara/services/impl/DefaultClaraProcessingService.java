@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +31,7 @@ import javax.annotation.Nonnull;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.nrg.framework.services.SerializerService;
@@ -94,7 +96,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public ClaraTrainsession launchTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException {
+    public ClaraTrainsession launchTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> submitted) throws ResourceAlreadyExistsException {
+        final Map<String, String> parameters = ObjectUtils.defaultIfNull(submitted, Collections.emptyMap());
         final ClaraTrainsession saved = createTrainingSession(user, label, model, configuration, collection, parameters);
         try {
             final JsonNode                       node      = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);

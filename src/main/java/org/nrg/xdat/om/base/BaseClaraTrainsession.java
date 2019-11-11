@@ -125,7 +125,8 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
      */
     public Map<String, String> getParameterMap() {
         try {
-            return _serializer.deserializeJsonToMapOfStrings(getParameters());
+            final String parameters = getParameters();
+            return StringUtils.isBlank(parameters) ? Collections.emptyMap() : _serializer.deserializeJsonToMapOfStrings(parameters);
         } catch (IOException e) {
             log.warn("An error occurred trying to deserialize a JSON parameter map", e);
             return Collections.emptyMap();
@@ -141,7 +142,7 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
      */
     public void setParameterMap(final Map<String, String> parameters) {
         try {
-            setParameters(_serializer.toJson(parameters));
+            setParameters(_serializer.toJson(parameters == null || parameters.isEmpty() ? Collections.emptyMap() : parameters));
         } catch (IOException e) {
             log.warn("An error occurred trying to serialize a parameter map to JSON", e);
         }

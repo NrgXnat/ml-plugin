@@ -1,0 +1,69 @@
+### Test call and auth to server
+GET https://xnatdev.xnat.org/xapi/clara/models/model/XNAT_E00050
+Authorization: Basic admin admin
+
+### Upload large model files
+PUT https://xnatdev.xnat.org/xapi/clara/models/model/XNAT_E00050
+Authorization: Basic admin admin
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name=modelFiles; filename=checkpoint
+Content-Type: content-type: application/octet-stream
+
+< /Users/rherrick/Downloads/orig-model/checkpoint
+--WebAppBoundary
+Content-Disposition: form-data; name=modelFiles; filename=model.ckpt.data-00000-of-00001
+Content-Type: content-type: application/octet-stream
+
+< /Users/rherrick/Downloads/orig-model/model.ckpt.data-00000-of-00001
+--WebAppBoundary
+Content-Disposition: form-data; name=modelFiles; filename=model.ckpt.index
+Content-Type: content-type: application/octet-stream
+
+< /Users/rherrick/Downloads/orig-model/model.ckpt.index
+--WebAppBoundary
+Content-Disposition: form-data; name=modelFiles; filename=model.ckpt.meta
+Content-Type: content-type: application/octet-stream
+
+< /Users/rherrick/Downloads/orig-model/model.ckpt.meta
+--WebAppBoundary
+Content-Disposition: form-data; name=modelFiles; filename=model.ckpt.meta
+Content-Type: content-type: application/octet-stream
+
+< /Users/rherrick/Downloads/orig-model/model.ckpt.meta
+--WebAppBoundary
+Content-Disposition: form-data; name=modelFiles; filename=model.trt.pb
+Content-Type: content-type: application/octet-stream
+
+< /Users/rherrick/Downloads/orig-model/model.trt.pb
+
+###
+
+GET https://xnatdev.xnat.org/xapi/clara/train/XNAT_E00051/status
+Authorization: Basic admin admin
+
+###
+
+GET https://xnatdev.xnat.org/xapi/clara/train/project/prostate/prostate-training-2
+Authorization: Basic admin admin
+
+###
+
+POST https://xnatdev.xnat.org/xapi/clara/train/launch
+Authorization: Basic admin admin
+Content-Type: application/json
+
+{
+  "label": "prostate-training-2",
+  "modelId": "XNAT_E00050",
+  "configurationId": "XNAT_E00049",
+  "collectionId": 1,
+  "parameters": {
+    "epochs": "50",
+    "learning_rate": "0.5",
+    "multi_gpu": "true"
+  }
+}
+
+###
