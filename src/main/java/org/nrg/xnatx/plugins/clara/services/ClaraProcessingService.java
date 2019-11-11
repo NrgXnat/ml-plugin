@@ -11,6 +11,7 @@ package org.nrg.xnatx.plugins.clara.services;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
@@ -75,8 +76,10 @@ public interface ClaraProcessingService {
      *
      * @param user      The user requesting training session execution.
      * @param sessionId The ID of the training session object to be queued.
+     *
+     * @return The updated training session object.
      */
-    void queueTrainingSession(final UserI user, final String sessionId) throws NotFoundException;
+    ClaraTrainsession queueTrainingSession(final UserI user, final String sessionId) throws NotFoundException;
 
     /**
      * Queues the training session for execution.
@@ -84,16 +87,20 @@ public interface ClaraProcessingService {
      * @param user      The user requesting training session execution.
      * @param project   The ID of the project containing the training session object to be queued.
      * @param idOrLabel The ID or label of the training session within the specified project.
+     *
+     * @return The updated training session object.
      */
-    void queueTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
+    ClaraTrainsession queueTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
 
     /**
      * Queues the training session for execution.
      *
      * @param user    The user requesting training session execution.
      * @param session The training session object to be queued.
+     *
+     * @return The updated training session object.
      */
-    void queueTrainingSession(final UserI user, final ClaraTrainsession session);
+    ClaraTrainsession queueTrainingSession(final UserI user, final ClaraTrainsession session);
 
     /**
      * Gets the status of the training session indicated by the ID.
@@ -223,8 +230,9 @@ public interface ClaraProcessingService {
      *
      * @return The newly created training session object.
      */
+    @SuppressWarnings("unchecked")
     @Nonnull
-    ClaraTrainsession createTrainingSession(final UserI user, final ClaraTrainsession session) throws ResourceAlreadyExistsException;
+    ClaraTrainsession createTrainingSession(final UserI user, final ClaraTrainsession session, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException;
 
     /**
      * Creates a new Clara training session.
@@ -238,8 +246,9 @@ public interface ClaraProcessingService {
      *
      * @return The newly created training session object.
      */
+    @SuppressWarnings("unchecked")
     @Nonnull
-    ClaraTrainsession createTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
+    ClaraTrainsession createTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException;
 
     /**
      * Gets the project, ID, and label of all training sessions accessible to the user.

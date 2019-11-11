@@ -60,7 +60,7 @@ Content-Type: application/json
   "configurationId": "XNAT_E00049",
   "collectionId": 1,
   "parameters": {
-    "epochs": "50",
+    "epochs": "500",
     "learning_rate": "0.5",
     "multi_gpu": "true"
   }

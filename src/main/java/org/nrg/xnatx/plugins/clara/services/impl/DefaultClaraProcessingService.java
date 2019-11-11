@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nonnull;
@@ -33,7 +34,6 @@ import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.jetbrains.annotations.NotNull;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
@@ -97,20 +97,19 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @Override
     public ClaraTrainsession launchTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> submitted) throws ResourceAlreadyExistsException {
         final Map<String, String> parameters = ObjectUtils.defaultIfNull(submitted, Collections.emptyMap());
-        final ClaraTrainsession saved = createTrainingSession(user, label, model, configuration, collection, parameters);
-        try {
-            final JsonNode                       node      = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
-            final DataSetModel                   dataset   = getDataset(user, collection);
-            final Map<String, InputStreamSource> resources = new HashMap<>();
-            resources.put("config_train.json", new ByteArrayResource(node.toString().getBytes()));
-            resources.put("dataset.json", new ByteArrayResource(_serializer.toJson(dataset).getBytes()));
-            saved.setSessionData(user, resources);
-        } catch (NotFoundException | IOException ignored) {
-            // Won't happen because we already have the configuration.
-        }
-
-        queueTrainingSession(user, saved);
-        return saved;
+        final ClaraTrainsession saved = createTrainingSession(user, label, model, configuration, collection, parameters, session -> {
+            try {
+                final JsonNode                       node      = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
+                final DataSetModel                   dataset   = getDataset(user, collection);
+                final Map<String, InputStreamSource> resources = new HashMap<>();
+                resources.put("config_train.json", new ByteArrayResource(node.toString().getBytes()));
+                resources.put("dataset.json", new ByteArrayResource(_serializer.toJson(dataset).getBytes()));
+                session.setSessionData(user, resources);
+            } catch (NotFoundException | IOException ignored) {
+                // Won't happen because we already have the configuration.
+            }
+        });
+        return queueTrainingSession(user, saved);
     }
 
     /**
@@ -139,36 +138,38 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      * {@inheritDoc}
      */
     @Override
-    public void queueTrainingSession(final UserI user, final String sessionId) throws NotFoundException {
-        queueTrainingSession(user, retrieveTrainingSession(user, sessionId));
+    public ClaraTrainsession queueTrainingSession(final UserI user, final String sessionId) throws NotFoundException {
+        return queueTrainingSession(user, retrieveTrainingSession(user, sessionId));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void queueTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException {
-        queueTrainingSession(user, retrieveTrainingSession(user, resolveIdOrLabelInProject(project, idOrLabel)));
+    public ClaraTrainsession queueTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException {
+        return queueTrainingSession(user, retrieveTrainingSession(user, resolveIdOrLabelInProject(project, idOrLabel)));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void queueTrainingSession(final UserI user, final ClaraTrainsession session) {
+    public ClaraTrainsession queueTrainingSession(final UserI user, final ClaraTrainsession session) {
         session.setStatus(STATUS_QUEUED);
         saveClaraObject(user, session);
+        final String sessionId = session.getId();
         final LaunchTrainingRequestData data = LaunchTrainingRequestData.builder()
                                                                         .label(session.getLabel())
-                                                                        .sessionId(session.getId())
+                                                                        .sessionId(sessionId)
                                                                         .modelId(session.getModel_ModelId())
                                                                         .configurationId(session.getTrainconfig_TrainconfigId())
                                                                         .collectionId((Long) session.getDataset())
-                                                                        .processingId(session.getId())
+                                                                        .processingId(sessionId)
                                                                         .username(user.getUsername())
                                                                         .parameters(session.getParameterMap())
                                                                         .build();
         XDAT.sendJmsRequest(ProcessingOperationRequest.wrap(data));
+        return ClaraTrainsession.getClaraTrainsessionsById(sessionId, user, false);
     }
 
     /**
@@ -268,20 +269,29 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     /**
      * {@inheritDoc}
      */
+    @SafeVarargs
     @Nonnull
     @Override
-    public ClaraTrainsession createTrainingSession(final UserI user, final ClaraTrainsession session) throws ResourceAlreadyExistsException {
-        final ClaraTrainsession saved = createClaraObject(user, session);
-        saved.createSessionResults(user);
-        return saved;
+    public final ClaraTrainsession createTrainingSession(final UserI user, final ClaraTrainsession session, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException {
+        final ClaraTrainsession created = createClaraObject(user, session);
+
+        Arrays.stream(presaves).forEach(presave -> presave.accept(created));
+        created.createSessionResults(user);
+
+        final ClaraTrainsession resourced = ClaraTrainsession.getClaraTrainsessionsById(created.getId(), user, false);
+        if (resourced == null) {
+            throw new ClaraException("Tried to save the Clara training session with ID " + created.getId() + " but trying to retrieve the saved object resulted in null");
+        }
+        return resourced;
     }
 
     /**
      * {@inheritDoc}
      */
-    @NotNull
+    @SafeVarargs
+    @Nonnull
     @Override
-    public ClaraTrainsession createTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException {
+    public final ClaraTrainsession createTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException {
         final String project = model.getProject();
         if (Stream.of(project, configuration.getProject(), collection.getProjectId()).distinct().count() != 1) {
             throw new ClaraException(getMessage("processing.messages.mismatchedProjects", project, configuration.getProject(), collection.getProjectId()));
@@ -302,7 +312,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             throw new ClaraException(user, e, getMessage("processing.messages.error"));
         }
 
-        return createTrainingSession(user, session);
+        return createTrainingSession(user, session, presaves);
     }
 
     /**
