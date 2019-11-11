@@ -45,7 +45,6 @@ import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.model.ClaraTrainconfigI;
 import org.nrg.xdat.model.XnatImagescandataI;
-import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.om.XnatImagescandata;
 import org.nrg.xdat.om.XnatImagesessiondata;
@@ -312,7 +311,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @Nonnull
     @Override
     public Map<String, Map<String, String>> retrieveTrainingSessions(final UserI user) {
-        return Permissions.getAllAccessibleExperimentsOfType(getTemplate(), user, ClaraTrainconfig.SCHEMA_ELEMENT_NAME, SecurityManager.READ);
+        return Permissions.getAllAccessibleExperimentsOfType(getTemplate(), user, ClaraTrainsession.SCHEMA_ELEMENT_NAME, SecurityManager.READ);
     }
 
     /**
