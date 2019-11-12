@@ -20,6 +20,9 @@ $page.setTitle("Clara Training Dashboard")
             <li class="tab" data-tab="project-clara-training-config-tab">
                 <a title="Training Configs" href="#project-clara-training-config-tab">Training Configs <span class="config-count"></span></a>
             </li>
+            <li class="tab" data-tab="project-clara-training-runs-tab">
+                <a title="Training Runs" href="#project-clara-training-runs-tab">Training Runs <span class="runs-count"></span></a>
+            </li>
         </ul>
     </div>
 
@@ -28,7 +31,7 @@ $page.setTitle("Clara Training Dashboard")
         <div class="tab-pane active" data-name="projectClaraModelTab" data-tab="project-clara-model-tab">
             <div class="panel panel-default" style="" id="project-clara-model-panel">
                 <div class="panel-heading">
-                    <h3 class="panel-title">Installed Models <span class="model-count"></span></h3>
+                    <h3 class="panel-title">Installed Models</h3>
                 </div>
                 <div class="panel-body" style="">
                     <div class="message">This panel lists all installed models associated with this project, and allows you to install new ones.</div>
@@ -50,19 +53,12 @@ $page.setTitle("Clara Training Dashboard")
         <div class="tab-pane" data-name="projectClaraDataCollectionTab" data-tab="project-clara-data-collection-tab">
             <div class="panel panel-default" style="" id="project-clara-data-collection-panel">
                 <div class="panel-heading">
-                    <h3 class="panel-title">Data Collections <span class="collection-count"></span></h3>
+                    <h3 class="panel-title">Data Collections</h3>
                 </div>
                 <div class="panel-body" style="">
                     <div class="message">This panel shows all defined data collections for this project. At least one collection is required to launch a training run.</div>
                     <div id="proj-data-collection-list-container">
                         <p>No data collections have been installed.</p>
-                    </div>
-                    <div id="proj-data-collection-template" class="html-template">
-                        <div class="panel panel-default" style="" id="proj-clara-data-collection-viewer">
-                            <div class="hidden"></div>
-                            <div class="panel-body" style=""></div>
-                            <div class="hidden"></div>
-                        </div>
                     </div>
                 </div>
                 <div class="panel-footer"></div>
@@ -72,7 +68,7 @@ $page.setTitle("Clara Training Dashboard")
         <div class="tab-pane" data-name="projectClaraTrainingConfigTab" data-tab="project-clara-training-config-tab">
             <div class="panel panel-default" style="" id="project-clara-training-config-panel">
                 <div class="panel-heading">
-                    <h3 class="panel-title">Training Configurations <span class="config-count"></span></h3>
+                    <h3 class="panel-title">Training Configurations</h3>
                 </div>
                 <div class="panel-body" style="">
                     <div class="message">This panel shows all defined training configurations. There is no enforced 1:1 relationship or validation between models and configs. It is assumed that you have the appropriate JSON configuration to apply training to a given model.</div>
@@ -89,6 +85,18 @@ $page.setTitle("Clara Training Dashboard")
                 </div>
                 <div class="panel-footer"></div>
                 <div class="hidden"></div>
+            </div>
+        </div>
+        <div class="tab-pane" data-name="projectClaraTrainingRunsTab" data-tab="project-clara-training-runs-tab">
+            <div class="panel panel-default" style="" id="project-clara-data-collection-panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Training Runs</h3>
+                </div>
+                <div class="panel-body" style="">
+                    <div id="proj-clara-training-runs-container">
+                        <p>No training runs have been launched in this project.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

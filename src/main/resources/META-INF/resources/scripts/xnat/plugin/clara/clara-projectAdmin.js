@@ -11,7 +11,7 @@
  * Site-wide Admin UI functions for Clara UI
  */
 
-console.log('clara-siteAdmin.js');
+console.log('clara-projectAdmin.js');
 
 var XNAT = getObject(XNAT || {});
 XNAT.plugin = getObject(XNAT.plugin || {});
@@ -37,7 +37,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         projectId = XNAT.data.context.project;
         rootUrl = XNAT.url.rootUrl,
         restUrl = XNAT.url.restUrl,
-        csrfUrl = XNAT.url.csrfUrl;
+        csrfUrl = XNAT.url.csrfUrl,
+        xml2json = new X2JS();
 
     function spacer(width) {
         return spawn('i.spacer', {
@@ -46,6 +47,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 width: width + 'px'
             }
         })
+    }
+
+    function unCamelCase(string){
+        string = string.replace(/([A-Z])/g, " $1"); // insert a space before all capital letters
+        return string.charAt(0).toUpperCase() + string.slice(1); // capitalize the first letter to title case the string
     }
 
     function errorHandler(e, title, closeAll) {
@@ -88,7 +94,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return rootUrl("/xapi/clara/models/"+projectId);
     };
     var getModelResourcesUrl = function(id,label){
-        return rootUrl("/data/experiments/"+id+"/resources/"+label+"/files?format=json")
+        // return rootUrl("/data/experiments/"+id+"/resources/"+label+"/files?format=json")
+        return rootUrl("/data/experiments/"+id+"/resources/Model/files?format=json")
     };
 
     // create data table
@@ -108,7 +115,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         pmTable.tr()
             .th({addClass: 'left', html: '<b>Model Name</b>'})
             .th('<b>Model Files</b>')
-            .th('<b>Training Runs on Model</b>')
+            // .th('<b>Training Runs on Model</b>')
             .th('<b>Status</b>')
             .th('<b>Actions</b>');
 
@@ -151,7 +158,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         pmTable.tr({ id: model.id, data: {"model" : model.label }})
                             .td(model.label)
                             .td({ addClass: "model-files" }, files.join(', '))
-                            .td("0")
+                            // .td("0")
                             .td("Unpublished")
                             .td([['div.center', [
                                 launchOnThisModel(model),
@@ -220,9 +227,13 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         var $footer = $modelList.parents('.panel').find('.panel-footer');
         var newModel = spawn('button.new-model.btn.btn-sm.submit', {
             html: 'Install New Model',
-            // onclick: function(){
-            //     XNAT.plugin.collections.collectionCreator.open();
-            // }
+            onclick: function(){
+                // XNAT.plugin.collections.collectionCreator.open();
+                XNAT.dialog.message({
+                    title: 'Feature Not Supported',
+                    content: 'Currently, models can only be installed by bash script. See a site admin for help.'
+                })
+            }
         });
 
         // add the 'add new' button to the panel footer
@@ -356,15 +367,25 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     function showCounts(item){
         var cssClass="."+item+"-count";
-        if (item === "model"){
-            if (projectModels.installedModels.length) {
-                $(document).find(cssClass).append(" ("+projectModels.installedModels.length+")")
-            }
-        }
-        else if (item === "config"){
-            if (projectTrainingConfigs.installedConfigs.length) {
-                $(document).find(cssClass).append(" ("+projectTrainingConfigs.installedConfigs.length+")")
-            }
+        switch(item){
+            case "model":
+                if (projectModels.installedModels.length) {
+                    $(document).find(cssClass).append(" ("+projectModels.installedModels.length+")")
+                }
+                break;
+            case "config":
+                if (projectTrainingConfigs.installedConfigs.length) {
+                    $(document).find(cssClass).append(" ("+projectTrainingConfigs.installedConfigs.length+")")
+                }
+                break;
+            case "runs":
+                if (projectTrainingRuns.list.length) {
+                    $(document).find(cssClass).append(" ("+projectTrainingRuns.list.length+")")
+                }
+                break;
+            default:
+                console.log("Error: can't show counts for unrecognized object "+item);
+                break;
         }
     }
 
@@ -391,6 +412,207 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     try {
         projectTrainingConfigs.init();
         // projectTrainingConfigs.showParams();
+    } catch(e) {
+        errorHandler(e);
+    }
+
+    /* ================================ *
+     * DISPLAY TRAINING SESSIONS / RUNS *
+     * ================================ */
+
+    var projectTrainingRuns;
+
+    XNAT.plugin.clara.projectTrainingRuns = projectTrainingRuns =
+        getObject(XNAT.plugin.clara.projectTrainingRuns || {});
+
+    projectTrainingRuns.list = [];
+
+    var getTrainingRunsUrl = function(){
+        return rootUrl("/xapi/clara/train/project/"+projectId);
+    };
+    var getTrainingRunUrl = function(id){
+        return rootUrl("/xapi/clara/train/project/"+projectId+"/"+id);
+    };
+
+    // create data table
+    projectTrainingRuns.table = function(container, callback) {
+
+        // initialize the table - we'll add to it below
+        var ptrTable = XNAT.table({
+            className: 'clara-project-training-runs xnat-table',
+            style: {
+                width: '100%',
+                marginTop: '15px',
+                marginBottom: '15px'
+            }
+        });
+
+        // add table header row
+        ptrTable.tr()
+            .th({addClass: 'left', html: '<b>Training Run</b>'})
+            .th('<b>Parameters</b>')
+            .th('<b>Launch Date</b>')
+            .th('<b>Status</b>')
+            .th('<b>Actions</b>');
+
+        function viewTrainingRunButton(id,label){
+            return spawn('button.btn.btn-sm.view-training-xml-button',{
+                html: "View XML",
+                data: { "runid":id },
+                onclick: function(){
+                    XNAT.plugin.clara.projectTrainingRuns.viewTrainingRunXml(id,{"readonly":true,"label":label})
+                }
+            });
+        }
+        function viewTensorBoardButton(id){
+            return spawn('button.btn.btn-sm.disabled.view-training-board-button',{
+                html: "View Tensor Board",
+                onclick: function(){
+                    // do something
+                }
+            })
+        }
+
+        // get training runs for this project
+        XNAT.xhr.getJSON({
+            url: getTrainingRunsUrl(),
+            fail: function(e){ errorHandler(e,"Could not retrieve training runs for "+projectId)},
+            success: function(data){
+                var sessionIndex = Object.keys(data);
+                sessionIndex.forEach(function(k){
+                    projectTrainingRuns.list.push({ "id": k, "label":data[k] });
+                });
+
+                if(projectTrainingRuns.list.length){
+                    projectTrainingRuns.list.forEach(function(run){
+                        ptrTable.tr({ id: run.id, data: {"training-run" : run.label }})
+                            .td({ style: { 'word-break':'break-all', 'max-width':'360px'}},run.label)
+                            .td({ addClass: 'training-run-params'})
+                            .td({ addClass: 'training-run-date' })
+                            .td({ addClass: 'training-run-status' })
+                            .td([[ 'div.center', [viewTensorBoardButton(run.id),spacer(6),viewTrainingRunButton(run.id,run.label)]]])
+                    });
+                }
+                else {
+                    ptrTable.tr()
+                        .td({ colspan: 5, html: 'No training runs have been launched in this project.'});
+                }
+                if (container){
+                    $$(container).append(ptrTable.table);
+                }
+
+                if (isFunction(callback)) {
+                    callback(ptrTable.table);
+                }
+            }
+        })
+    };
+
+    projectTrainingRuns.viewTrainingRunXml = function(id, opts){
+        // var readonly = (opts) ? opts.readonly : false;
+        var readonly = true;
+        XNAT.xhr.ajax({
+            method: 'GET',
+            contentType: 'application/xml',
+            url: getTrainingRunUrl(id),
+            fail: function(e){ errorHandler(e,"Could not retrieve configuration for "+id)},
+            success: function(data){
+                var xmlData = new XMLSerializer().serializeToString(data);
+                _source = spawn ('textarea', xmlData);
+
+                _editor = XNAT.app.codeEditor.init(_source, {
+                    language: 'xml'
+                });
+
+                _editor.openEditor({
+                    title: 'View Training Run Experiment: ' + opts.label,
+                    classes: 'plugin-xml',
+                    buttons: {
+                        ok: {
+                            label: 'OK',
+                            isDefault: true,
+                            close: true
+                        },
+                        cancel: {
+                            label: 'Cancel',
+                            close: true
+                        }
+                    },
+                    height: 680,
+                    afterShow: function(dialog, obj){
+                        obj.aceEditor.setReadOnly(readonly);
+                    }
+                });
+            }
+        })
+    };
+
+    function objToArray(obj){
+        var array = [], keys = Object.keys(obj);
+        keys.forEach(function(key){ array.push(key + ": "+obj[key]) });
+        return array;
+    }
+
+    projectTrainingRuns.showXmlAttributes = function(table){
+        // Training experiment data is returned as XML by default. This must be parsed.
+
+        var $table = $(table);
+        // Params
+        if(projectTrainingRuns.list.length){
+            projectTrainingRuns.list.forEach(function(run){
+                XNAT.xhr.ajax({
+                    method: 'GET',
+                    contentType: 'application/xml',
+                    url: getTrainingRunUrl(run.id),
+                    fail: function(e){ errorHandler(e,"Could not retrieve config "+run.label+" for project "+projectId); },
+                    success: function(data){
+                        var jsonData = xml2json.xml2json(data),
+                            $tr = $table.find('tr#'+run.id);
+
+                        // show params
+                        var paramsObj = JSON.parse(jsonData.TrainSession.parameters.toString());
+                        var paramsList = objToArray(paramsObj);
+                        $tr.find('.training-run-params').append(paramsList.join('<br>'));
+                        run.params = paramsObj;
+
+                        // show timestamp
+                        var launchDate = jsonData.TrainSession.launchTime.toString().replace('T',' ').replace('Z',' ');
+                        $tr.find('.training-run-date').append(launchDate);
+
+                        // show status
+                        var status = jsonData.TrainSession.status.toString();
+                        $tr.find('.training-run-status').append(unCamelCase(status));
+                    }
+                })
+            });
+        }
+
+        // also show training run counts
+        showCounts("runs")
+    };
+
+    projectTrainingRuns.init = function(){
+        var $trList = $('div#proj-clara-training-runs-container');
+        $trList.empty();
+        projectTrainingRuns.table($trList,projectTrainingRuns.showXmlAttributes);
+
+        var $footer = $trList.parents('.panel').find('.panel-footer');
+        var newConfig = spawn('button.new-config.btn.btn-sm.submit', {
+            html: 'Launch Training',
+            onclick: function(){
+                XNAT.plugin.clara.claraTrain.openDialog();
+            }
+        });
+
+        // add the 'add new' button to the panel footer
+        $footer.append(spawn('div.pull-right', [
+            newConfig
+        ]));
+        $footer.append(spawn('div.clear.clearFix'));
+    };
+
+    try {
+        projectTrainingRuns.init();
     } catch(e) {
         errorHandler(e);
     }
