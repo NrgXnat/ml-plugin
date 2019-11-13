@@ -9,26 +9,7 @@
 
 package org.nrg.xnatx.plugins.clara.services.impl;
 
-import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toMap;
-import static lombok.AccessLevel.PRIVATE;
-import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_CREATED;
-import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_QUEUED;
-
 import com.fasterxml.jackson.databind.JsonNode;
-import java.io.IOException;
-import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nonnull;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -70,6 +51,26 @@ import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Nonnull;
+import java.io.IOException;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toMap;
+import static lombok.AccessLevel.PRIVATE;
+import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_CREATED;
+import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_QUEUED;
 
 @Service
 @Getter(PRIVATE)
@@ -158,6 +159,10 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         session.setStatus(STATUS_QUEUED);
         saveClaraObject(user, session);
         final String sessionId = session.getId();
+        Map<String, String> parameterMap = session.getParameterMap();
+        parameterMap.put("session", session.getId());
+        parameterMap.put("model", session.getModel_ModelId());
+        parameterMap.put("project", session.getProject());
         final LaunchTrainingRequestData data = LaunchTrainingRequestData.builder()
                                                                         .label(session.getLabel())
                                                                         .sessionId(sessionId)
@@ -166,7 +171,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
                                                                         .collectionId((Long) session.getDataset())
                                                                         .processingId(sessionId)
                                                                         .username(user.getUsername())
-                                                                        .parameters(session.getParameterMap())
+                                                                        .parameters(parameterMap)
                                                                         .build();
         XDAT.sendJmsRequest(ProcessingOperationRequest.wrap(data));
         return ClaraTrainsession.getClaraTrainsessionsById(sessionId, user, false);
