@@ -14,6 +14,7 @@ import org.nrg.framework.annotations.XnatDataModel;
 import org.nrg.framework.annotations.XnatPlugin;
 import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xdat.om.ClaraTrainconfig;
+import org.nrg.xdat.om.ClaraTrainsession;
 import org.springframework.context.annotation.ComponentScan;
 
 @XnatPlugin(value = "claraPlugin", name = "XNAT Clara Development Plugin",
@@ -21,6 +22,10 @@ import org.springframework.context.annotation.ComponentScan;
                                          singular = "Training Configuration",
                                          plural = "Training Configurations",
                                          code = "CTC"),
+                          @XnatDataModel(value = ClaraTrainsession.SCHEMA_ELEMENT_NAME,
+                                         singular = "Clara Training Run",
+                                         plural = "Clara Training Runs",
+                                         code = "CTR"),
                           @XnatDataModel(value = ClaraModel.SCHEMA_ELEMENT_NAME,
                                          singular = "Clara Model",
                                          plural = "Clara Models",
