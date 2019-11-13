@@ -34,8 +34,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
      * ================ */
 
     var undefined,
-        projectId = XNAT.data.context.project;
-    rootUrl = XNAT.url.rootUrl,
+        projectId = XNAT.data.context.project,
+        rootUrl = XNAT.url.rootUrl,
         restUrl = XNAT.url.restUrl,
         csrfUrl = XNAT.url.csrfUrl;
 
@@ -86,6 +86,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return XNAT.plugin.clara.projectTrainingConfigs.installedConfigs.filter(function(config){ return config.id === id });
     }
 
+    claraTrain.commands = [];
+
     claraTrain.openDialog = function(presets){
         presets = presets || {};
         // check for valid prerequisites for launch
@@ -129,6 +131,29 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             return options;
         }
 
+        function commandSelector(){
+            var selector;
+            var options = [spawn('option', {disabled: "disabled", selected: true}, "Select Command")];
+            claraTrain.commands.forEach(function (command) {
+                if (command.enabled) {
+                    options.push(
+                        spawn('option', {value: command['wrapper-id']}, command['command-name'])
+                    );
+                }
+            });
+            if (options.length > 1) {
+                selector = spawn('select', {name: "processingId", addClass: "train-command-selector"}, options);
+            }
+            else {
+                selector = spawn('p',"Error: No commands available.");
+            }
+            return XNAT.ui.panel.element({
+                label: "Select Processing Command",
+                name: "processingId",
+                html: selector
+            }).spawned;
+        }
+
         XNAT.dialog.open({
             title: 'Launch Training Run',
             width: 600,
@@ -150,29 +175,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     }).spawned
                 ]));
                 inputArea.append(spawn('hr'));
-                inputArea.append(spawn('!'), [
-                    XNAT.ui.panel.input({
-                        name: "epochs",
-                        label: "Epochs",
-                        addClass: "required params"
-                    }),
-                    XNAT.ui.panel.input.hidden({
-                        name: "multi_gpu",
-                        value: "false",
-                        addClass: "params"
-                    }),
-                    XNAT.ui.panel.input({
-                        name: "num_training_epoch_per_valid",
-                        label: "Training Epochs / Validation",
-                        addClass: "params"
-                    }),
-                    XNAT.ui.panel.input({
-                        name: "learning_rate",
-                        label: "Learning Rate",
-                        description: "A decimal value between 0 and 1",
-                        addClass: "required params"
-                    })
-                ])
+                inputArea.append(commandSelector());
+                inputArea.append(spawn('hr'));
+                inputArea.append(spawn('div.configurableParams'));
             },
             afterShow: function(obj){
                 var inputArea = obj.$modal.find('.trainingRunParams').find('.panel');
@@ -194,6 +199,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         trainingObj.collectionId = obj.$modal.find('select[name=collection]').find('option:selected').val();
                         trainingObj.configurationId = obj.$modal.find('select[name=config]').find('option:selected').val();
                         trainingObj.modelId = obj.$modal.find('select[name=model]').find('option:selected').val();
+                        trainingObj.processingId = obj.$modal.find('select[name=processingId]').find('option:selected').val();
                         trainingObj.label = obj.$modal.find('select[name=model]').find('option:selected').html() + "_"
                             + obj.$modal.find('select[name=config]').find('option:selected').html() + "_"
                             + Date.now();
@@ -202,6 +208,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             var key = $(this).prop('name');
                             trainingObj.parameters[key] = $(this).val();
                         });
+                        xmodal.loading.open({
+                            title: 'Preparing to launch training'
+                        });
                         XNAT.xhr.ajax({
                             method: 'POST',
                             contentType: 'application/json',
@@ -209,6 +218,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             url: csrfUrl('/xapi/clara/train/launch'),
                             data: JSON.stringify( trainingObj ),
                             fail: function(e){
+                                xmodal.loading.close();
                                 if (e.status === 200) {
                                     XNAT.dialog.closeAll();
                                     XNAT.dialog.message({
@@ -223,6 +233,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 }
                             },
                             success: function(data){
+                                xmodal.loading.close();
                                 XNAT.dialog.closeAll();
                                 XNAT.dialog.message({
                                     title: "Training Launched",
@@ -281,6 +292,32 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     };
 
+    claraTrain.renderConfigParams = function(event,select){
+        var $inputArea = $(select).parents('form.trainingRunParams').find('.configurableParams');
+        $inputArea.empty();
+
+        var config, configId = $(select).find('option:selected').val();
+        config = getConfig(configId)[0];
+        var params = Object.keys(config.params);
+        if (params.length){
+            params.forEach(function(param){
+                var label = config.params[param].display,
+                    value = config.params[param].default;
+                $inputArea.append(spawn('!',[
+                    XNAT.ui.panel.input({
+                        name: param,
+                        label: label,
+                        value: value || ''
+                    })
+                ]));
+            });
+        }
+        else {
+            $inputArea.append(spawn('p','No settable parameters for this config.'))
+        }
+
+    };
+
     claraTrain.setConfigParams = function(event,select){
         var configId = $(select).find('option:selected').val();
         var config = getConfig(configId)[0];
@@ -300,7 +337,26 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     $(document).on('change','.train-config-selector',function(e){
         console.log(e,this);
-        claraTrain.setConfigParams(e,this);
+        claraTrain.renderConfigParams(e,this);
+        // claraTrain.setConfigParams(e,this);
     });
+
+    // init -- find containers that can be run in training
+    // requires container service
+    claraTrain.init = function(){
+        XNAT.xhr.getJSON({
+            url: rootUrl('/xapi/commands/available?project='+projectId+'&xsiType=clara:trainSession'),
+            fail: function(e){ errorHandler(e,"Could not retrieve clara:trainSession commands for project "+projectId) },
+            success: function(data){
+                if (data.length) {
+                    claraTrain.commands = [].concat(data);
+                }
+            }
+        })
+    }
+
+    $(document).ready(function(){
+        XNAT.plugin.clara.claraTrain.init();
+    })
 
 }));

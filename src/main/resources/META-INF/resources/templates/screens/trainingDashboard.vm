@@ -102,11 +102,6 @@ $page.setTitle("Clara Training Dashboard")
     </div>
 </div>
 
-<div id="training-dashboard-model-results" style="margin: 2em 0;">
-    <h3>Training Experiments for Selected Model</h3>
-    <p>No model selected. No experiments to show.</p>
-</div>
-
 <script src="$content.getURI("/scripts/xnat/plugin/clara/clara-projectAdmin.js")"></script>
 <script src="$content.getURI("/scripts/xnat/plugin/collections/collection-projectAdmin.js")"></script>
 <script src="$content.getURI("/scripts/xnat/plugin/collections/create-collection.js")"></script>
