@@ -238,7 +238,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 XNAT.dialog.message({
                                     title: "Training Launched",
                                     content: "New training experiment "+data+" created."
-                                })
+                                });
+                                XNAT.plugin.clara.projectTrainingRuns.refresh(true);
                             }
                         })
                     }
@@ -307,6 +308,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     XNAT.ui.panel.input({
                         name: param,
                         label: label,
+                        addClass: 'params',
                         value: value || ''
                     })
                 ]));

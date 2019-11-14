@@ -367,6 +367,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     function showCounts(item){
         var cssClass="."+item+"-count";
+        $(document).find(cssClass).empty();
         switch(item){
             case "model":
                 if (projectModels.installedModels.length) {
@@ -434,6 +435,33 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return rootUrl("/xapi/clara/train/project/"+projectId+"/"+id);
     };
 
+    function viewTrainingRunButton(id,label){
+        return spawn('button.btn.btn-sm.view-training-xml-button',{
+            html: "View XML",
+            data: { "runid":id },
+            onclick: function(){
+                XNAT.plugin.clara.projectTrainingRuns.viewTrainingRunXml(id,{"readonly":true,"label":label})
+            }
+        });
+    }
+    function viewTensorBoardButton(id){
+        return spawn('button.btn.btn-sm.disabled.view-training-board-button',{
+            html: "View",
+            onclick: function(){
+                // do something
+            }
+        })
+    }
+    function downloadResultsButton(id,resourceName){
+        return spawn('button.btn.btn-sm.download-training-run-button',{
+            html: "Download Results",
+            data: { "runid":id },
+            onclick: function(){
+                window.location.assign(rootUrl('/data/experiments/'+id+'/resources/'+resourceName+'/files?format=zip'));
+            }
+        });
+    }
+
     // create data table
     projectTrainingRuns.table = function(container, callback) {
 
@@ -455,29 +483,14 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             .th('<b>Status</b>')
             .th('<b>Actions</b>');
 
-        function viewTrainingRunButton(id,label){
-            return spawn('button.btn.btn-sm.view-training-xml-button',{
-                html: "View XML",
-                data: { "runid":id },
-                onclick: function(){
-                    XNAT.plugin.clara.projectTrainingRuns.viewTrainingRunXml(id,{"readonly":true,"label":label})
-                }
-            });
-        }
-        function viewTensorBoardButton(id){
-            return spawn('button.btn.btn-sm.disabled.view-training-board-button',{
-                html: "View Tensor Board",
-                onclick: function(){
-                    // do something
-                }
-            })
-        }
-
         // get training runs for this project
         XNAT.xhr.getJSON({
             url: getTrainingRunsUrl(),
             fail: function(e){ errorHandler(e,"Could not retrieve training runs for "+projectId)},
             success: function(data){
+
+                // reset and rebuild cached list
+                projectTrainingRuns.list = [];
                 var sessionIndex = Object.keys(data);
                 sessionIndex.forEach(function(k){
                     projectTrainingRuns.list.push({ "id": k, "label":data[k] });
@@ -490,7 +503,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             .td({ addClass: 'training-run-params'})
                             .td({ addClass: 'training-run-date' })
                             .td({ addClass: 'training-run-status' })
-                            .td([[ 'div.center', [viewTensorBoardButton(run.id),spacer(6),viewTrainingRunButton(run.id,run.label)]]])
+                            .td([[ 'div.center.training-run-actions', [viewTensorBoardButton(run.id)]]])
                     });
                 }
                 else {
@@ -581,7 +594,23 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                         // show status
                         var status = jsonData.TrainSession.status.toString();
+
+                        // show download if resource files exist
+                        var resources = (typeof jsonData.TrainSession.resources !== "undefined") ? jsonData.TrainSession.resources.resource : null;
+                        if (isArray(resources)){
+                            var results = resources.filter(function(r){ return r['_label'] === 'Results' });
+                            if (results.length) {
+                                $tr.find('.training-run-actions').append(spawn('!',[
+                                    spacer(6),
+                                    downloadResultsButton(run.id,'Results')
+                                ]));
+                                // manually set status
+                                status = 'complete';
+                            }
+                        }
+
                         $tr.find('.training-run-status').append(unCamelCase(status));
+
                     }
                 })
             });
@@ -591,24 +620,26 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         showCounts("runs")
     };
 
-    projectTrainingRuns.init = function(){
+    projectTrainingRuns.init = projectTrainingRuns.refresh = function(refresh){
         var $trList = $('div#proj-clara-training-runs-container');
         $trList.empty();
         projectTrainingRuns.table($trList,projectTrainingRuns.showXmlAttributes);
 
-        var $footer = $trList.parents('.panel').find('.panel-footer');
-        var newConfig = spawn('button.new-config.btn.btn-sm.submit', {
-            html: 'Launch Training',
-            onclick: function(){
-                XNAT.plugin.clara.claraTrain.openDialog();
-            }
-        });
+        if (!refresh) {
+            var $footer = $trList.parents('.panel').find('.panel-footer');
+            var newConfig = spawn('button.new-config.btn.btn-sm.submit', {
+                html: 'Launch Training',
+                onclick: function(){
+                    XNAT.plugin.clara.claraTrain.openDialog();
+                }
+            });
 
-        // add the 'add new' button to the panel footer
-        $footer.append(spawn('div.pull-right', [
-            newConfig
-        ]));
-        $footer.append(spawn('div.clear.clearFix'));
+            // add the 'add new' button to the panel footer
+            $footer.append(spawn('div.pull-right', [
+                newConfig
+            ]));
+            $footer.append(spawn('div.clear.clearFix'));
+        }
     };
 
     try {
