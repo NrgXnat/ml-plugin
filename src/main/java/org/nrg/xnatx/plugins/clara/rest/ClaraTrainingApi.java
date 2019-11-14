@@ -44,6 +44,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
+import org.nrg.xdat.model.XnatAbstractresourceI;
+import java.util.HashMap;
+import java.util.List;
+import org.springframework.core.io.InputStreamSource;
 
 @Api("Clara Training Management API")
 @XapiRestController
@@ -53,9 +58,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Slf4j
 public class ClaraTrainingApi extends AbstractClaraRestController {
     @Autowired
-    protected ClaraTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraProcessingService service) {
+    protected ClaraTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraProcessingService service, final ClaraModelService modelService) {
         super(userManagementService, roleHolder);
         _service = service;
+        _modelService = modelService;
     }
 
     @ApiOperation(value = "Get list of all training sessions accessible to the current user.", response = String.class, responseContainer = "Map")
@@ -314,5 +320,25 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         getService().deleteTrainingSession(getSessionUser(), project, idOrLabel);
     }
 
+    @ApiOperation(value = "Create a new model from an existing training session.")
+    @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully created."),
+            @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+            @ApiResponse(code = 403, message = "Not authorized to access this function."),
+            @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+            @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "{sessionId}/createModel/{project}/{label}", method = POST)
+    @ResponseBody
+    public String createModel(final @PathVariable String sessionId, final @PathVariable String project, final @PathVariable String label) throws NotFoundException {
+        ClaraTrainsession existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
+        final Map<String, InputStreamSource> sources = new HashMap<>();
+        List<XnatAbstractresourceI> results = existingSession.getSessionResults();
+
+           // sources.put(file.getOriginalFilename(), file);
+
+
+        return _modelService.createClaraModel(getSessionUser(), project, label, sources).getId();
+    }
+
     private final ClaraProcessingService _service;
+    private final ClaraModelService _modelService;
 }

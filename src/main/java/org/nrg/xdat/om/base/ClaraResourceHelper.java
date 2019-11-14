@@ -129,7 +129,7 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
         }
     }
 
-    private List<XnatAbstractresourceI> getResources() {
+    public List<XnatAbstractresourceI> getResources() {
         return _experiment.getResources_resource();
     }
 

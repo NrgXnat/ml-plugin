@@ -31,6 +31,7 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xnat.services.archive.CatalogService;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.springframework.core.io.InputStreamSource;
+import org.nrg.xdat.model.XnatAbstractresourceI;
 
 /**
  * Override of generated implementation of this class to provide JSON conversion methods.
@@ -175,8 +176,8 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
         _helper.setClaraResourceData(user, CONFIGURATION_RESOURCE_NAME, CONFIGURATION_RESOURCE_FORMAT, CONFIGURATION_RESOURCE_CONTENT, references);
     }
 
-    public Path getSessionResults() {
-        return _helper.getClaraResourceData();
+    public List<XnatAbstractresourceI> getSessionResults() {
+        return _helper.getResources();
     }
 
     /**
