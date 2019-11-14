@@ -2,6 +2,10 @@
 GET https://xnatdev.xnat.org/xapi/clara/models/model/XNAT_E00050
 Authorization: Basic admin admin
 
+### Get searchable attributes for the clara:trainSession data type
+GET https://xnatdev.xnat.org/data/search/elements/clara:trainSession?format=json
+Authorization: Basic admin admin
+
 ### Upload large model files
 PUT https://xnatdev.xnat.org/xapi/clara/models/model/XNAT_E00050
 Authorization: Basic admin admin
