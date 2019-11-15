@@ -21,6 +21,7 @@ import org.nrg.xdat.model.ClaraTrainconfigI;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xft.security.UserI;
+import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.collection.entities.DataCollection;
 
 @SuppressWarnings("unused")
@@ -28,7 +29,19 @@ public interface ClaraProcessingService {
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.
      *
+     * @param user        The user requesting the training session launch.
+     * @param launchModel Contains info required to launch training session.
+     *
+     * @return The newly created training session object.
+     */
+    @Nonnull
+    ClaraTrainsession launchTrainingSession(final UserI user, final LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException;
+
+    /**
+     * Launches a session of the specified {@link ClaraTrainconfig training configuration}.
+     *
      * @param user          The user requesting the training session launch.
+     * @param processingId  The ID for the processing entry to handle the training session.
      * @param label         A label for this particular training session.
      * @param model         The model to use with the launch.
      * @param configuration The configuration to use with the launch.
@@ -38,12 +51,13 @@ public interface ClaraProcessingService {
      * @return The newly created training session object.
      */
     @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
+    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
 
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.
      *
      * @param user            The user requesting the training session launch.
+     * @param processingId    The ID for the processing entry to handle the training session.
      * @param label           A label for this particular training session.
      * @param modelId         The ID of the model to use with the launch.
      * @param configurationId The ID of the configuration to use with the launch.
@@ -53,7 +67,7 @@ public interface ClaraProcessingService {
      * @return The newly created training session object.
      */
     @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final String label, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
+    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
 
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.  The
@@ -61,6 +75,7 @@ public interface ClaraProcessingService {
      * the model, configuration, data collection, and the timestamp of the training session launch.
      *
      * @param user            The user requesting the training session launch.
+     * @param processingId    The ID for the processing entry to handle the training session.
      * @param modelId         The ID of the model to use with the launch.
      * @param configurationId The ID of the configuration to use with the launch.
      * @param collectionId    The ID of the collection to use with the launch.
@@ -69,7 +84,7 @@ public interface ClaraProcessingService {
      * @return The newly created training session object.
      */
     @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
+    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
 
     /**
      * Queues the training session for execution.
@@ -238,6 +253,7 @@ public interface ClaraProcessingService {
      * Creates a new Clara training session.
      *
      * @param user          The user creating the training session.
+     * @param processingId  The ID for the processing entry to handle the training session.
      * @param label         The label for the training session.
      * @param model         The model to be trained.
      * @param configuration The training configuration to use.
@@ -248,7 +264,7 @@ public interface ClaraProcessingService {
      */
     @SuppressWarnings("unchecked")
     @Nonnull
-    ClaraTrainsession createTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException;
+    ClaraTrainsession createTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException;
 
     /**
      * Gets the project, ID, and label of all training sessions accessible to the user.

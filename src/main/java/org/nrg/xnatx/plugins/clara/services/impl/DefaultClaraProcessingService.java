@@ -96,9 +96,24 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public ClaraTrainsession launchTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> submitted) throws ResourceAlreadyExistsException {
+    public ClaraTrainsession launchTrainingSession(final UserI user, final LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException {
+        return launchTrainingSession(user,
+                                     launchModel.getProcessingId(),
+                                     launchModel.getLabel(),
+                                     getModels().retrieveClaraModel(user, launchModel.getModelId()),
+                                     getConfigurations().retrieveTrainingConfiguration(user, launchModel.getConfigurationId()),
+                                     getCollections().retrieve(launchModel.getCollectionId()),
+                                     launchModel.getParameters());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Nonnull
+    @Override
+    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> submitted) throws ResourceAlreadyExistsException {
         final Map<String, String> parameters = ObjectUtils.defaultIfNull(submitted, Collections.emptyMap());
-        final ClaraTrainsession saved = createTrainingSession(user, label, model, configuration, collection, parameters, session -> {
+        final ClaraTrainsession saved = createTrainingSession(user, processingId, label, model, configuration, collection, parameters, session -> {
             try {
                 final JsonNode                       node      = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
                 final DataSetModel                   dataset   = getDataset(user, collection);
@@ -118,9 +133,9 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public ClaraTrainsession launchTrainingSession(final UserI user, final String label, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException {
+    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException {
         try {
-            return launchTrainingSession(user, label, _models.retrieveClaraModel(user, modelId), _configurations.retrieveTrainingConfiguration(user, configurationId), _collections.get(collectionId), parameters);
+            return launchTrainingSession(user, processingId, label, _models.retrieveClaraModel(user, modelId), _configurations.retrieveTrainingConfiguration(user, configurationId), _collections.get(collectionId), parameters);
         } catch (org.nrg.framework.exceptions.NotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -131,8 +146,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public ClaraTrainsession launchTrainingSession(final UserI user, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException {
-        return launchTrainingSession(user, null, modelId, configurationId, collectionId, parameters);
+    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException {
+        return launchTrainingSession(user, processingId, null, modelId, configurationId, collectionId, parameters);
     }
 
     /**
@@ -159,17 +174,19 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         session.setStatus(STATUS_QUEUED);
         saveClaraObject(user, session);
         final String sessionId = session.getId();
-        Map<String, String> parameterMap = session.getParameterMap();
-        parameterMap.put("session", session.getId());
+
+        final Map<String, String> parameterMap = session.getParameterMap();
+        parameterMap.put("session", sessionId);
         parameterMap.put("model", session.getModel_ModelId());
         parameterMap.put("project", session.getProject());
+
         final LaunchTrainingRequestData data = LaunchTrainingRequestData.builder()
+                                                                        .processingId(session.getProcessingId())
                                                                         .label(session.getLabel())
                                                                         .sessionId(sessionId)
                                                                         .modelId(session.getModel_ModelId())
                                                                         .configurationId(session.getTrainconfig_TrainconfigId())
                                                                         .collectionId((Long) session.getDataset())
-                                                                        .processingId(sessionId)
                                                                         .username(user.getUsername())
                                                                         .parameters(parameterMap)
                                                                         .build();
@@ -296,7 +313,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @SafeVarargs
     @Nonnull
     @Override
-    public final ClaraTrainsession createTrainingSession(final UserI user, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException {
+    public final ClaraTrainsession createTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException {
         final String project = model.getProject();
         if (Stream.of(project, configuration.getProject(), collection.getProjectId()).distinct().count() != 1) {
             throw new ClaraException(getMessage("processing.messages.mismatchedProjects", project, configuration.getProject(), collection.getProjectId()));
@@ -305,6 +322,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         final ClaraTrainsession session = new ClaraTrainsession(user);
         try {
             final Date launchTime = new Date();
+            session.setProcessingId(processingId);
             session.setLaunchtime(launchTime);
             session.setLabel(StringUtils.isNotBlank(label) ? label : generateTrainingSessionLabel(model, configuration, collection, launchTime));
             session.setProject(project);

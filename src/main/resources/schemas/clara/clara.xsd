@@ -8,7 +8,7 @@
   -->
 
 <!--suppress XmlPathReference -->
-<xs:schema targetNamespace="http://nrg.wustl.edu/clara" xmlns:clara="http://nrg.wustl.edu/clara" xmlns:xnat="http://nrg.wustl.edu/xnat" xmlns:xdat="http://nrg.wustl.edu/xdat" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+<xs:schema targetNamespace="http://nrg.wustl.edu/clara" xmlns:clara="http://nrg.wustl.edu/clara" xmlns:xnat="http://nrg.wustl.edu/xnat" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
     <xs:import namespace="http://nrg.wustl.edu/xdat" schemaLocation="../xdat/xdat.xsd"/>
     <xs:import namespace="http://nrg.wustl.edu/xnat" schemaLocation="../xnat/xnat.xsd"/>
 
@@ -131,13 +131,14 @@
                     </xs:element>
                     <xs:element name="launchTime" type="xs:dateTime" minOccurs="0"/>
                     <xs:element name="completionTime" type="xs:dateTime" minOccurs="0"/>
-                    <xs:element name="status" type="xs:string" minOccurs="0"/>
                     <xs:element name="notes" type="xs:string" minOccurs="0">
                         <xs:annotation>
                             <xs:documentation>User notes on training session results.</xs:documentation>
                         </xs:annotation>
                     </xs:element>
                 </xs:sequence>
+                <xs:attribute name="processing_id" type="xs:string"/>
+                <xs:attribute name="status" type="xs:string"/>
             </xs:extension>
         </xs:complexContent>
     </xs:complexType>

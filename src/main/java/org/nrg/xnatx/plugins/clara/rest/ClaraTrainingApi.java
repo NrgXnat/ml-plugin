@@ -101,7 +101,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "launch", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = POST)
     @ResponseBody
     public String launchTraining(final @RequestBody LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException {
-        return getService().launchTrainingSession(getSessionUser(), launchModel.getLabel(), launchModel.getModelId(), launchModel.getConfigurationId(), launchModel.getCollectionId(), launchModel.getParameters()).getId();
+        return getService().launchTrainingSession(getSessionUser(), launchModel).getId();
     }
 
     @ApiOperation(value = "Queue an existing training session for execution.")
@@ -110,10 +110,10 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "{sessionId}/queue", method = POST)
+    @XapiRequestMapping(value = "{sessionId}/queue", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public void queueTraining(final @PathVariable String sessionId) throws NotFoundException {
-        getService().queueTrainingSession(getSessionUser(), sessionId);
+    public ClaraTrainsession queueTraining(final @PathVariable String sessionId) throws NotFoundException {
+        return getService().queueTrainingSession(getSessionUser(), sessionId);
     }
 
     @ApiOperation(value = "Queue an existing training session for execution.")
@@ -122,10 +122,10 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/queue", method = POST)
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/queue", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public void queueTraining(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        getService().queueTrainingSession(getSessionUser(), project, idOrLabel);
+    public ClaraTrainsession queueTraining(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().queueTrainingSession(getSessionUser(), project, idOrLabel);
     }
 
     @ApiOperation(value = "Get training session status.", response = String.class)
