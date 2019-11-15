@@ -435,6 +435,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return rootUrl("/xapi/clara/train/project/"+projectId+"/"+id);
     };
 
+    function viewTrainingExperimentLink(run){
+        return spawn('a',{ href: rootUrl('/data/experiments/'+run.id+'?format=html') },run.label );
+    }
     function viewTrainingRunButton(id,label){
         return spawn('button.btn.btn-sm.view-training-xml-button',{
             html: "View XML",
@@ -480,7 +483,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             .th({addClass: 'left', html: '<b>Training Run</b>'})
             .th('<b>Parameters</b>')
             .th('<b>Launch Date</b>')
-            .th('<b>Status</b>')
+            // .th('<b>Status</b>')
             .th('<b>Actions</b>');
 
         // get training runs for this project
@@ -499,10 +502,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 if(projectTrainingRuns.list.length){
                     projectTrainingRuns.list.forEach(function(run){
                         ptrTable.tr({ id: run.id, data: {"training-run" : run.label }})
-                            .td({ style: { 'word-break':'break-all', 'max-width':'360px'}},run.label)
+                            .td({ style: { 'word-break':'break-all', 'max-width':'360px'}},viewTrainingExperimentLink(run))
                             .td({ addClass: 'training-run-params'})
                             .td({ addClass: 'training-run-date' })
-                            .td({ addClass: 'training-run-status' })
+                            // .td({ addClass: 'training-run-status' })
                             .td([[ 'div.center.training-run-actions', [viewTensorBoardButton(run.id)]]])
                     });
                 }
@@ -593,7 +596,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         $tr.find('.training-run-date').append(launchDate);
 
                         // show status
-                        var status = jsonData.TrainSession.status.toString();
+                        // var status = jsonData.TrainSession.status.toString();
 
                         // show download if resource files exist
                         var resources = (typeof jsonData.TrainSession.resources !== "undefined") ? jsonData.TrainSession.resources.resource : null;
@@ -605,11 +608,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     downloadResultsButton(run.id,'Results')
                                 ]));
                                 // manually set status
-                                status = 'complete';
+                                // status = 'complete';
                             }
                         }
 
-                        $tr.find('.training-run-status').append(unCamelCase(status));
+                        // $tr.find('.training-run-status').append(unCamelCase(status));
 
                     }
                 })
