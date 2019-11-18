@@ -22,8 +22,10 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -100,7 +102,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{project}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public String createModel(final @PathVariable String project, final @PathVariable String label, final @RequestParam("modelFiles") MultipartFile[] modelFiles) {
+    public String createModel(final @PathVariable String project, final @PathVariable String label, final @RequestParam("modelFile") MultipartFile[] modelFiles) {
         return getService().createClaraModel(getSessionUser(), project, label, getSourcesForMultipartFiles(modelFiles)).getId();
     }
 
@@ -187,7 +189,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{modelId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraModel updateModel(final @PathVariable String modelId, final @RequestParam("modelFiles") MultipartFile[] modelFiles) throws NotFoundException {
+    public ClaraModel updateModel(final @PathVariable String modelId, final @RequestParam("modelFile") MultipartFile[] modelFiles) throws NotFoundException {
         return getService().updateClaraModel(getSessionUser(), modelId, getSourcesForMultipartFiles(modelFiles));
     }
 
@@ -199,7 +201,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam("modelFiles") MultipartFile[] modelFiles) throws NotFoundException {
+    public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam("modelFile") MultipartFile[] modelFiles) throws NotFoundException {
         return getService().updateClaraModel(getSessionUser(), project, idOrLabel, getSourcesForMultipartFiles(modelFiles));
     }
 
@@ -225,15 +227,8 @@ public class ClaraModelsApi extends AbstractClaraRestController {
         getService().deleteClaraModel(getSessionUser(), project, idOrLabel);
     }
 
-    private Map<String, ? extends InputStreamSource> getSourcesForMultipartFiles(final MultipartFile[] files) {
-        // TODO: I don't understand why these don't work.
-        // return Arrays.stream(files).collect(Collectors.toMap(MultipartFile::getOriginalFilename, Functions.identity()));
-        // return Arrays.asList(files).stream().collect(Collectors.toMap(MultipartFile::getOriginalFilename, Functions.identity()));
-        final Map<String, InputStreamSource> sources = new HashMap<>();
-        for (final MultipartFile file : files) {
-            sources.put(file.getOriginalFilename(), file);
-        }
-        return sources;
+    private Map<String, ? extends InputStreamSource> getSourcesForMultipartFiles(final MultipartFile... files) {
+        return Arrays.stream(files).collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
     }
 
     private ResponseEntity<StreamingResponseBody> getStreamingModelData(final ClaraModel model) throws NotFoundException {

@@ -56,6 +56,5 @@ public class LaunchTrainingRequestData extends ProcessingOperationRequestData im
     private String _configurationId;
 
     @ApiModelProperty(value = "Indicates the data collection to use for the training session.", required = true)
-    @NonNull
     private long _collectionId;
 }
