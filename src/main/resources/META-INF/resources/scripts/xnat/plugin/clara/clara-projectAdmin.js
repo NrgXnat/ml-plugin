@@ -98,6 +98,34 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return rootUrl("/data/experiments/"+id+"/resources/Model/files?format=json")
     };
 
+    function launchOnThisModel(model){
+        var presets = JSON.stringify({ "model": model.id });
+        return spawn('button.btn.btn-sm.primary.launchModel', {
+            onclick: function(e){
+                e.preventDefault();
+                XNAT.plugin.clara.claraTrain.openDialog(presets);
+            }
+        }, 'Launch Training');
+    }
+    function viewModelReportButton(model){
+        var id = model.id;
+        return spawn('button.btn.btn-sm.viewModel', {
+            style: { 'margin-right': '6px' },
+            onclick: function(e){
+                e.preventDefault();
+                window.location.assign(rootUrl('/data/experiments/'+id+'?format=html'));
+            }
+        }, 'View Model');
+    }
+    function publishModelButton(model){
+        // does nothing for now
+        return spawn('button.btn.btn-sm.disabled',{
+            onclick: function(e){
+                e.preventDefault();
+            }
+        }, 'Publish');
+    }
+
     // create data table
     projectModels.table = function(container, callback) {
 
@@ -118,24 +146,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             // .th('<b>Training Runs on Model</b>')
             .th('<b>Status</b>')
             .th('<b>Actions</b>');
-
-        function launchOnThisModel(model){
-            var presets = JSON.stringify({ "model": model.id });
-            return spawn('button.btn.btn-sm.primary.launchModel', {
-                onclick: function(e){
-                    e.preventDefault();
-                    XNAT.plugin.clara.claraTrain.openDialog(presets);
-                }
-            }, 'Launch Training');
-        }
-        function publishModelButton(model){
-            // does nothing for now
-            return spawn('button.btn.btn-sm.disabled',{
-                onclick: function(e){
-                    e.preventDefault();
-                }
-            }, 'Publish');
-        }
 
         // get project models
         XNAT.xhr.getJSON({
@@ -219,10 +229,48 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         showCounts("model")
     }
 
-    projectModels.init = function(){
+    projectModels.buildList = function(container, callback){
+        XNAT.xhr.getJSON({
+            url: getModelsUrl(),
+            fail: function (e) {
+                errorHandler(e, "Could not retrieve models for " + projectId)
+            },
+            success: function (data) {
+                var modelIndex = Object.keys(data);
+                modelIndex.forEach(function (k) {
+                    projectModels.installedModels.push({"id": k, "label": data[k], "files": [], "training": []});
+                });
+                console.log(data, projectModels.installedModels);
+
+                if (projectModels.installedModels.length){
+                    projectModels.installedModels.forEach(function(model){
+                        container.append(spawn('div.modelContainer',[
+                            spawn('h3.modelTitle',[
+                                model.label,
+                                spawn('span.pull-right',[
+                                    launchOnThisModel(model)
+                                ]),
+                                spacer(6),
+                                spawn('span.pull-right',[
+                                    viewModelReportButton(model)
+                                ])
+                            ]),
+                            spawn('div.clearfix.clear'),
+                            spawn('div.modelTrainingList',{ id: model.id+'-training', html: 'No training runs yet.' })
+                        ]))
+                    })
+                }
+            }
+        });
+
+        if (isFunction(callback)) callback();
+    };
+
+    projectModels.init = function(callback){
         var $modelList = $('div#proj-clara-model-list-container');
         $modelList.empty();
-        projectModels.table($modelList,projectModels.showFiles);
+        // projectModels.table($modelList,projectModels.showFiles);
+        projectModels.buildList($modelList, projectTrainingRuns.init);
 
         var $footer = $modelList.parents('.panel').find('.panel-footer');
         var newModel = spawn('button.new-model.btn.btn-sm.submit', {
@@ -241,13 +289,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             newModel
         ]));
         $footer.append(spawn('div.clear.clearFix'));
-    };
 
-    try {
-        projectModels.init();
-    } catch(e) {
-        errorHandler(e);
-    }
+        if (isFunction(callback)) callback();
+    };
 
     /* ========================= *
      * DISPLAY INSTALLED CONFIGS *
@@ -299,7 +343,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             });
         }
 
-        // get project models
+        // get project configs
         XNAT.xhr.getJSON({
             url: getConfigsUrl(),
             fail: function(e){ errorHandler(e,"Could not retrieve models for "+projectId)},
@@ -466,7 +510,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     }
 
     // create data table
-    projectTrainingRuns.table = function(container, callback) {
+    projectTrainingRuns.table = function(container, model, callback) {
 
         // initialize the table - we'll add to it below
         var ptrTable = XNAT.table({
@@ -486,42 +530,31 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             // .th('<b>Status</b>')
             .th('<b>Actions</b>');
 
-        // get training runs for this project
-        XNAT.xhr.getJSON({
-            url: getTrainingRunsUrl(),
-            fail: function(e){ errorHandler(e,"Could not retrieve training runs for "+projectId)},
-            success: function(data){
+        var modelTrainingList = model.training.sort(function(a,b){ return (a.id < b.id) ? -1 : 1 });
 
-                // reset and rebuild cached list
-                projectTrainingRuns.list = [];
-                var sessionIndex = Object.keys(data);
-                sessionIndex.forEach(function(k){
-                    projectTrainingRuns.list.push({ "id": k, "label":data[k] });
-                });
+        if(modelTrainingList.length){
+            modelTrainingList.forEach(function(run){
+                ptrTable.tr({ id: run.id, data: {"training-run" : run.label }})
+                    .td({ style: { 'word-break':'break-all', 'max-width':'360px'}},viewTrainingExperimentLink(run))
+                    .td({ addClass: 'training-run-params'})
+                    .td({ addClass: 'training-run-date' })
+                    // .td({ addClass: 'training-run-status' })
+                    .td([[ 'div.center.training-run-actions', [viewTensorBoardButton(run.id), spacer(6), publishModelButton(run) ]]])
+            });
+        }
+        else {
+            ptrTable.tr()
+                .td({ colspan: 5, html: 'No training runs have been launched in this project.'});
+        }
+        if (container){
+            $$(container).empty();
+            $$(container).append(ptrTable.table);
+        }
 
-                if(projectTrainingRuns.list.length){
-                    projectTrainingRuns.list.forEach(function(run){
-                        ptrTable.tr({ id: run.id, data: {"training-run" : run.label }})
-                            .td({ style: { 'word-break':'break-all', 'max-width':'360px'}},viewTrainingExperimentLink(run))
-                            .td({ addClass: 'training-run-params'})
-                            .td({ addClass: 'training-run-date' })
-                            // .td({ addClass: 'training-run-status' })
-                            .td([[ 'div.center.training-run-actions', [viewTensorBoardButton(run.id)]]])
-                    });
-                }
-                else {
-                    ptrTable.tr()
-                        .td({ colspan: 5, html: 'No training runs have been launched in this project.'});
-                }
-                if (container){
-                    $$(container).append(ptrTable.table);
-                }
+        if (isFunction(callback)) {
+            callback(ptrTable.table);
+        }
 
-                if (isFunction(callback)) {
-                    callback(ptrTable.table);
-                }
-            }
-        })
     };
 
     projectTrainingRuns.viewTrainingRunXml = function(id, opts){
@@ -623,30 +656,48 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         showCounts("runs")
     };
 
-    projectTrainingRuns.init = projectTrainingRuns.refresh = function(refresh){
-        var $trList = $('div#proj-clara-training-runs-container');
-        $trList.empty();
-        projectTrainingRuns.table($trList,projectTrainingRuns.showXmlAttributes);
+    projectTrainingRuns.init = projectTrainingRuns.refresh = function(){
 
-        if (!refresh) {
-            var $footer = $trList.parents('.panel').find('.panel-footer');
-            var newConfig = spawn('button.new-config.btn.btn-sm.submit', {
-                html: 'Launch Training',
-                onclick: function(){
-                    XNAT.plugin.clara.claraTrain.openDialog();
-                }
-            });
+        // get training runs for this project, then sort by model.
+        XNAT.xhr.getJSON({
+            url: getTrainingRunsUrl(),
+            fail: function (e) {
+                errorHandler(e, "Could not retrieve training runs for " + projectId)
+            },
+            success: function (data) {
 
-            // add the 'add new' button to the panel footer
-            $footer.append(spawn('div.pull-right', [
-                newConfig
-            ]));
-            $footer.append(spawn('div.clear.clearFix'));
-        }
+                // reset and rebuild cached list
+                projectTrainingRuns.list = [];
+                var sessionIndex = Object.keys(data);
+                sessionIndex.forEach(function (k) {
+                    projectTrainingRuns.list.push({"id": k, "label": data[k] });
+                });
+
+                // if no model ID is stored in training run object, use a name match to associate runs with models
+                var modelNames = [];
+                projectModels.installedModels.forEach(function(model){ modelNames.push(model.label)});
+                projectTrainingRuns.list.forEach(function(run){
+                    modelNames.forEach(function(name){
+                        if (run.label.indexOf(name) >= 0) {
+                            projectModels.installedModels.filter(function(model){ return model.label === name})[0].training.push(run);
+                        }
+                    })
+                });
+
+                // iterate over every model and render a table of training runs for each
+                projectModels.installedModels.forEach(function(model){
+                    var $modelTrainingList = $(document).find('#'+model.id+'-training');
+                    projectTrainingRuns.table($modelTrainingList,model,projectTrainingRuns.showXmlAttributes)
+                });
+
+            }
+        });
+
     };
 
+
     try {
-        projectTrainingRuns.init();
+        projectModels.init();
     } catch(e) {
         errorHandler(e);
     }
