@@ -76,7 +76,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, String> getTrainingSessions(final @PathVariable String project) throws NotFoundException, InsufficientPrivilegesException {
+    public Map<String, Map<String, String>> getTrainingSessions(final @PathVariable String project) throws NotFoundException, InsufficientPrivilegesException {
         return getService().retrieveTrainingSessions(getSessionUser(), project);
     }
 
@@ -88,7 +88,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/status/{statuses}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, Map<String, String>> getTrainingSessions(final @PathVariable String project, final @PathVariable String statuses) throws NotFoundException, InsufficientPrivilegesException {
+    public Map<String, Map<String, Map<String, String>>> getTrainingSessions(final @PathVariable String project, final @PathVariable String statuses) throws NotFoundException, InsufficientPrivilegesException {
         return getService().findSessionsByStatus(getSessionUser(), project, StringUtils.split(statuses, ","));
     }
 

@@ -9,7 +9,29 @@
 
 package org.nrg.xnatx.plugins.clara.services.impl;
 
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toMap;
+import static lombok.AccessLevel.PRIVATE;
+import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_CREATED;
+import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_QUEUED;
+
 import com.fasterxml.jackson.databind.JsonNode;
+import java.io.IOException;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.annotation.Nonnull;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -51,26 +73,6 @@ import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
-
-import javax.annotation.Nonnull;
-import java.io.IOException;
-import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toMap;
-import static lombok.AccessLevel.PRIVATE;
-import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_CREATED;
-import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_QUEUED;
 
 @Service
 @Getter(PRIVATE)
@@ -273,7 +275,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public Map<String, Map<String, String>> findSessionsByStatus(final UserI user, final String project, final String... statuses) throws NotFoundException, InsufficientPrivilegesException {
+    public Map<String, Map<String, Map<String, String>>> findSessionsByStatus(final UserI user, final String project, final String... statuses) throws NotFoundException, InsufficientPrivilegesException {
         return findSessionsByStatus(user, project, Arrays.asList(statuses));
     }
 
@@ -282,10 +284,12 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public Map<String, Map<String, String>> findSessionsByStatus(final UserI user, final String project, final List<String> statuses) throws NotFoundException, InsufficientPrivilegesException {
+    public Map<String, Map<String, Map<String, String>>> findSessionsByStatus(final UserI user, final String project, final List<String> statuses) throws NotFoundException, InsufficientPrivilegesException {
         verifyUserProjectAccess(user, project);
         return getTemplate().queryForList(QUERY_SESSIONS_IN_PROJECT_BY_STATUS, new MapSqlParameterSource("project", project).addValue("statuses", statuses)).stream()
-                            .collect(groupingBy(session -> (String) session.get("status"), toMap(session -> (String) session.get("id"), session -> (String) session.get("label"))));
+                            .collect(groupingBy(session -> (String) session.get("status"),
+                                                mapping(session -> getSessionModel(user, (String) session.get("id")),
+                                                        toMap(session -> (String) session.get("id"), Function.identity()))));
     }
 
     /**
@@ -352,8 +356,9 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public Map<String, String> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException {
-        return getObjectsInProject(user, project);
+    public Map<String, Map<String, String>> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException {
+        final Set<String> sessionIds = getObjectsInProject(user, project).keySet();
+        return getSessionModels(user, sessionIds);
     }
 
     /**
@@ -476,6 +481,30 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             throw new ClaraException(e);
         }
         return "";
+    }
+
+    @Nonnull
+    private Map<String, Map<String, String>> getSessionModels(final UserI user, final Set<String> sessionIds) {
+        return sessionIds.stream().collect(toMap(Function.identity(), sessionId -> getSessionModel(user, sessionId)));
+    }
+
+    @Nonnull
+    private Map<String, String> getSessionModel(final UserI user, final String sessionId) {
+        final Map<String, String> attributes = new HashMap<>();
+        try {
+            final ClaraTrainsession session = retrieveTrainingSession(user, sessionId);
+            attributes.put("id", session.getId());
+            attributes.put("label", session.getLabel());
+            attributes.put("modelId", session.getModel_ModelId());
+            attributes.put("collectionId", Long.toString((Long) ObjectUtils.defaultIfNull(session.getDataset(), 0L)));
+            attributes.put("configId", session.getTrainconfig_TrainconfigId());
+            attributes.put("status", session.getStatus());
+            attributes.put("processingId", session.getProcessingId());
+            attributes.put("parameters", session.getParameters());
+        } catch (NotFoundException e) {
+            log.warn("Got not found for session ID {}", sessionId);
+        }
+        return attributes;
     }
 
     private static final String QUERY_SESSIONS_IN_PROJECT_BY_STATUS = "SELECT "

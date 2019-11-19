@@ -223,7 +223,7 @@ public interface ClaraProcessingService {
      * @return A map, organized by status, of the IDs of all sessions in the project with the specified status or statuses.
      */
     @Nonnull
-    Map<String, Map<String, String>> findSessionsByStatus(final UserI user, final String project, final String... statuses) throws NotFoundException, InsufficientPrivilegesException;
+    Map<String, Map<String, Map<String, String>>> findSessionsByStatus(final UserI user, final String project, final String... statuses) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Returns all training sessions in the specified project that match the specified status or statuses.
@@ -235,7 +235,7 @@ public interface ClaraProcessingService {
      * @return A map, organized by status, of the IDs of all sessions in the project with the specified status or statuses.
      */
     @Nonnull
-    Map<String, Map<String, String>> findSessionsByStatus(final UserI user, final String project, final List<String> statuses) throws NotFoundException, InsufficientPrivilegesException;
+    Map<String, Map<String, Map<String, String>>> findSessionsByStatus(final UserI user, final String project, final List<String> statuses) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Creates a new Clara training session.
@@ -285,7 +285,7 @@ public interface ClaraProcessingService {
      * @return The IDs and labels for the Clara training session for the indicated project.
      */
     @Nonnull
-    Map<String, String> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException;
+    Map<String, Map<String, String>> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Retrieves an existing Clara training session.
