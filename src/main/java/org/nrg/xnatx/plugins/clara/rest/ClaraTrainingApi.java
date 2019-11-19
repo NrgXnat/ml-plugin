@@ -36,6 +36,7 @@ import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
+import org.nrg.xnatx.plugins.clara.models.DataSetModel;
 import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,6 +103,23 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @ResponseBody
     public String launchTraining(final @RequestBody LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException {
         return getService().launchTrainingSession(getSessionUser(), launchModel).getId();
+    }
+
+    @ApiOperation(value = "Render collection in Clara dataset format.", notes = "This call returns the collection with the submitted ID, formatted as a Clara dataset JSON file.", response = DataSetModel.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Dataset retrieved and rendered."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced data collection."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "dataset/{collectionId}", produces = APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public DataSetModel renderDataSet(final @PathVariable long collectionId) throws NotFoundException {
+        try {
+            return getService().renderDataSet(getSessionUser(), collectionId);
+        } catch (InsufficientPrivilegesException e) {
+            log.warn("User {} tried to render collection with ID {} in project {}, but doesn't have read permissions on that project.", e.getUsername(), e.getResource(), e.getProject());
+            throw new NotFoundException("No collection with ID " + collectionId + " found.");
+        }
     }
 
     @ApiOperation(value = "Queue an existing training session for execution.")

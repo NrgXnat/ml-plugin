@@ -152,6 +152,20 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         return launchTrainingSession(user, processingId, null, modelId, configurationId, collectionId, parameters);
     }
 
+    @Nonnull
+    @Override
+    public DataSetModel renderDataSet(final UserI user, final long collectionId) throws NotFoundException, InsufficientPrivilegesException {
+        try {
+            final DataCollection collection = _collections.get(collectionId);
+            if (!Permissions.canReadProject(getJdbcTemplate(), user, collection.getProjectId())) {
+                throw new InsufficientPrivilegesException(user.getUsername(), collection.getProjectId(), Collections.singletonList(Long.toString(collectionId)));
+            }
+            return getDataset(user, collection);
+        } catch (org.nrg.framework.exceptions.NotFoundException e) {
+            throw new NotFoundException("No collection with ID " + collectionId + " found.");
+        }
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -423,8 +437,10 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         model.setDescription(collection.getDescription());
         final String imagesTag = collection.getImagesSeriesDescription();
         final String labelsTag = collection.getLabelsSeriesDescription();
-        model.getTrainingExperiments().addAll(collection.getTrainingExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
-        model.getTestExperiments().addAll(collection.getTestExperiments().stream().map(experiment -> getResource(user, experiment, imagesTag)).collect(Collectors.toList()));
+
+        model.getTraining().addAll(collection.getTrainingExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
+        model.getValidation().addAll(collection.getValidationExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
+        model.getTest().addAll(collection.getTestExperiments().stream().map(experiment -> getResource(user, experiment, imagesTag)).collect(Collectors.toList()));
 
         // TODO: I presume all of the settings below will need to be configuration at some point.
         model.setReference("https://www.med.upenn.edu/sbia/brats2017.html");

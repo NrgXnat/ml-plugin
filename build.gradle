@@ -9,8 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.6-SNAPSHOT"
-        vXnatDev = "1.7.6-rsnademo-SNAPSHOT"
+        vXnat = "1.7.6-rsnademo-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -21,14 +20,14 @@ buildscript {
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
     }
     dependencies {
-        classpath "org.nrg.xnat.build:xnat-data-builder:${vXnatDev}"
+        classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
         classpath "io.franzbecker:gradle-lombok:3.2.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.8.RELEASE"
     }
 }
 
 group "org.nrg.xnatx.plugins"
-version vXnatDev
+version vXnat
 
 apply plugin: "jacoco"
 apply plugin: "java"
@@ -61,11 +60,15 @@ configurations {
         exclude group: "javax.transaction", module: "jta"
         exclude group: "org.nrg", module: "pipelineXNAT"
         exclude group: "org.codehaus.jackson"
+        exclude group: "org.slf4j", module: "slf4j-log4j12"
+        exclude group: "org.slf4j", module: "slf4j-simple"
+        exclude group: "xalan"
+        exclude group: "xerces"
     }
 }
 
 dependencyManagement.imports {
-    mavenBom "org.nrg:parent:${vXnatDev}"
+    mavenBom "org.nrg:parent:${vXnat}"
 }
 
 dependencies {
@@ -77,6 +80,9 @@ dependencies {
     implementation "io.springfox:springfox-swagger2"
     implementation "io.springfox:springfox-swagger-ui"
     implementation "com.jayway.jsonpath:json-path"
+
+    testImplementation "org.springframework:spring-test"
+    testImplementation "org.assertj:assertj-core"
 }
 
 lombok {

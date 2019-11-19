@@ -58,6 +58,11 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
     }
 
     @Nonnull
+    protected JdbcTemplate getJdbcTemplate() {
+        return (JdbcTemplate) getTemplate().getJdbcOperations();
+    }
+
+    @Nonnull
     protected T createClaraObject(final UserI user, final T claraObject) throws ResourceAlreadyExistsException {
         final String id = claraObject.getId();
         if (StringUtils.isBlank(id)) {

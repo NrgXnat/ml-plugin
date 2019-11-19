@@ -21,6 +21,7 @@ import org.nrg.xdat.model.ClaraTrainconfigI;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xft.security.UserI;
+import org.nrg.xnatx.plugins.clara.models.DataSetModel;
 import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.collection.entities.DataCollection;
 
@@ -85,6 +86,19 @@ public interface ClaraProcessingService {
      */
     @Nonnull
     ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
+
+    /**
+     * Renders the JSON for a specified data collection in Clara dataset format.
+     *
+     * @param user         The user requesting the data collection.
+     * @param collectionId The The ID of the collection to render.
+     *
+     * @return The Clara dataset rendition of the specified data collection.
+     *
+     * @throws NotFoundException When a data collection with the specified ID can't be found.
+     */
+    @Nonnull
+    DataSetModel renderDataSet(final UserI user, final long collectionId) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Queues the training session for execution.

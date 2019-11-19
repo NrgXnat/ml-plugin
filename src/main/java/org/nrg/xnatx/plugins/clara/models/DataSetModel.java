@@ -23,11 +23,11 @@ import lombok.experimental.Accessors;
 @Accessors(prefix = "_")
 public class DataSetModel {
     public int getNumTraining() {
-        return _trainingExperiments.size();
+        return _training.size();
     }
 
     public int getNumTest() {
-        return _testExperiments.size();
+        return _test.size();
     }
 
     private       String                  _name;
@@ -36,8 +36,9 @@ public class DataSetModel {
     private       String                  _licence;
     private       String                  _release;
     private       String                  _tensorImageSize;
-    private final Map<String, String>     _modality            = new HashMap<>();
-    private final Map<String, String>     _labels              = new HashMap<>();
-    private final List<DataSetExperiment> _trainingExperiments = new ArrayList<>();
-    private final List<String>            _testExperiments     = new ArrayList<>();
+    private final Map<String, String>     _modality   = new HashMap<>();
+    private final Map<String, String>     _labels     = new HashMap<>();
+    private final List<DataSetExperiment> _training   = new ArrayList<>();
+    private final List<DataSetExperiment> _validation = new ArrayList<>();
+    private final List<String>            _test       = new ArrayList<>();
 }
