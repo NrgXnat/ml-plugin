@@ -670,18 +670,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 projectTrainingRuns.list = [];
                 var sessionIndex = Object.keys(data);
                 sessionIndex.forEach(function (k) {
-                    projectTrainingRuns.list.push({"id": k, "label": data[k] });
+                    projectTrainingRuns.list.push( data[k] );
                 });
 
-                // if no model ID is stored in training run object, use a name match to associate runs with models
-                var modelNames = [];
-                projectModels.installedModels.forEach(function(model){ modelNames.push(model.label)});
                 projectTrainingRuns.list.forEach(function(run){
-                    modelNames.forEach(function(name){
-                        if (run.label.indexOf(name) >= 0) {
-                            projectModels.installedModels.filter(function(model){ return model.label === name})[0].training.push(run);
-                        }
-                    })
+                    projectModels.installedModels.filter(function(model){ return model.id === run.modelId})[0].training.push(run)
                 });
 
                 // iterate over every model and render a table of training runs for each

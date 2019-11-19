@@ -3,7 +3,6 @@ $page.setTitle("Clara Training Dashboard")
 
 
 <h2 class="edit_header1">
-    <span class="pull-right"><button class="btn btn-primary launch-training">New Training Run</button></span>
     Training Dashboard for $project.getId()
 </h2>
 
