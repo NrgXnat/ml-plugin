@@ -22,45 +22,44 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.annotations.XapiRestController;
+import org.nrg.io.xnat.XnatCatalogURIIterator;
 import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xapi.rest.XapiRequestMapping;
+import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.ClaraTrainsession;
-import org.nrg.xdat.om.ClaraModel;
+import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
+import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.models.DataSetModel;
-import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
+import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
-import org.nrg.xdat.model.XnatAbstractresourceI;
-import org.nrg.io.xnat.XnatCatalogURIIterator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.ArrayList;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.nio.file.Paths;
-import java.nio.file.Path;
-import java.nio.file.Files;
-import java.net.URI;
-import org.springframework.core.io.InputStreamResource;
-import org.springframework.core.io.InputStreamSource;
+import org.xml.sax.SAXException;
 
 @Api("Clara Training Management API")
 @XapiRestController
@@ -70,10 +69,10 @@ import org.springframework.core.io.InputStreamSource;
 @Slf4j
 public class ClaraTrainingApi extends AbstractClaraRestController {
     @Autowired
-    protected ClaraTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraProcessingService service, final ClaraModelService modelService) {
+    protected ClaraTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraProcessingService service, final ClaraModelService models) {
         super(userManagementService, roleHolder);
         _service = service;
-        _modelService = modelService;
+        _models = models;
     }
 
     @ApiOperation(value = "Get list of all training sessions accessible to the current user.", response = String.class, responseContainer = "Map")
@@ -334,54 +333,45 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
 
     @ApiOperation(value = "Create a new model from an existing training session.")
     @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully created."),
-            @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
-            @ApiResponse(code = 403, message = "Not authorized to access this function."),
-            @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
-            @ApiResponse(code = 500, message = "Unexpected error")})
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}/createModel/{project}/{label}", method = POST)
     @ResponseBody
-    public String createModel(final @PathVariable String sessionId, final @PathVariable String project, final @PathVariable String label) throws Exception {
-        ClaraTrainsession existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
-        final Map<String, InputStreamSource> sources = new HashMap<>();
-        List<XnatAbstractresourceI> results = existingSession.getSessionResults();
-//        String modelCatalogUri = existingSession.getModel().getModelResource(getSessionUser()).getResource().getUri();
-//        File modelCatalogFile = new File(modelCatalogUri);
-//        //CatCatalogBean modelCat = CatalogUtils.getCatalog(modelCatalogFile);
-//        XnatCatalogURIIterator iterator = new XnatCatalogURIIterator(modelCatalogFile);
-//        while(iterator.hasNext()){
-//            URI nextUri = (URI)iterator.next();
-//            String path = nextUri.getPath();
-//        }
-        ArrayList<String> urisToCopy = new ArrayList<>();
-        String resultsUri = ((XnatResourcecatalog)results.get(1)).getUri();
-        File resultsFile = new File(resultsUri);
-        XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
-        while(resultFilesIterator.hasNext()){
-            URI nextUri = (URI)resultFilesIterator.next();
-            String filename = getLastBitFromUri(nextUri.getPath());
-
-            if(filename.startsWith("model_final")){
-                urisToCopy.add(filename);
+    public String createModel(final @PathVariable String sessionId, final @PathVariable String project, final @PathVariable String label) throws NotFoundException {
+        final ClaraTrainsession           existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
+        final List<XnatAbstractresourceI> results         = existingSession.getSessionResults();
+        final List<String>                urisToCopy      = new ArrayList<>();
+        final String                      resultsUri      = ((XnatResourcecatalog) results.get(1)).getUri();
+        final File                        resultsFile     = new File(resultsUri);
+        try {
+            final XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
+            while (resultFilesIterator.hasNext()) {
+                final String filename = getLastBitFromUri(resultFilesIterator.next().getPath());
+                if (StringUtils.startsWith(filename, "model_final")) {
+                    urisToCopy.add(filename);
+                }
             }
+            final String catalogDirectory = resultsUri.substring(0, resultsUri.length() - getLastBitFromUri(resultsUri).length());
+            return _models.createClaraModel(getSessionUser(), project, label, urisToCopy.stream().collect(Collectors.toMap(filename -> filename.replace("model_final", "model"), filename -> getFileSource(catalogDirectory, filename)))).getId();
+        } catch (IOException | SAXException e) {
+            throw new ClaraException(e);
         }
-        String catalogFilename = getLastBitFromUri(resultsUri);
-        String catalogDirectory = resultsUri.substring(0,resultsUri.length()-catalogFilename.length());
-        for(String filename:urisToCopy) {
-            String stringPathToCopy = Paths.get(catalogDirectory, filename).toString();
-            File fileToCopy = new File(stringPathToCopy);
-            String newFileName = filename.replace("model_final","model");
-            sources.put(newFileName, new InputStreamResource(new FileInputStream(fileToCopy)));
-        }
-
-        ClaraModel newClaraModel = _modelService.createClaraModel(getSessionUser(), project, label, sources);
-
-        return newClaraModel.getId();
     }
 
-    private static String getLastBitFromUri(final String url){
+    private InputStreamSource getFileSource(final String directory, final String filename) {
+        try {
+            return new InputStreamResource(new FileInputStream(new File(Paths.get(directory, filename).toString())));
+        } catch (FileNotFoundException e) {
+            throw new ClaraException(e);
+        }
+    }
+
+    private static String getLastBitFromUri(final String url) {
         return url.replaceFirst(".*/([^/?]+).*", "$1");
     }
 
     private final ClaraProcessingService _service;
-    private final ClaraModelService _modelService;
+    private final ClaraModelService      _models;
 }

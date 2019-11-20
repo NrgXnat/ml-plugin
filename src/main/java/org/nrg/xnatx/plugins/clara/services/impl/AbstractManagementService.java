@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.text.StringSubstitutor;
 import org.nrg.action.ClientException;
 import org.nrg.framework.generics.AbstractParameterizedWorker;
@@ -157,6 +158,15 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
         return _template.queryForObject(QUERY_EXISTS_OBJECT_IN_PROJECT_BY_ID_OR_LABEL, new MapSqlParameterSource(PROJECT_PARAMETER, project).addValue(ID_OR_LABEL_PARAMETER, idOrLabel), Boolean.class);
     }
 
+    protected Pair<String, String> resolveProjectAndLabelForId(final String objectId) throws NotFoundException {
+        try {
+            final Map<String, Object> map = _template.queryForMap(_queryObjectById, new MapSqlParameterSource(ID_PARAMETER, objectId));
+            return Pair.of((String) map.get("project"), (String) map.get("label"));
+        } catch (EmptyResultDataAccessException e) {
+            throw new NotFoundException(getNotFoundMessage(objectId));
+        }
+    }
+
     protected String resolveIdOrLabelInProject(final String project, final String idOrLabel) throws NotFoundException {
         final boolean hasProject = StringUtils.isNotBlank(project);
         if (hasProject) {
@@ -252,7 +262,9 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
                                                                                        + "    m.element_name = '${dataType}' AND "
                                                                                        + "    (e.project = :project OR s.project = :project)";
     private static final String QUERY_OBJECT_BY_ID                                   = "SELECT "
-                                                                                       + "    e.id "
+                                                                                       + "    e.id, "
+                                                                                       + "    e.label, "
+                                                                                       + "    e.project "
                                                                                        + "FROM "
                                                                                        + "    xnat_experimentdata e "
                                                                                        + "    LEFT JOIN xdat_meta_element m ON e.extension = m.xdat_meta_element_id "

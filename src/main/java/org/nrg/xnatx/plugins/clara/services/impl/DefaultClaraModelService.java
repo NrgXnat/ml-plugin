@@ -21,6 +21,7 @@ import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraModel;
+import org.nrg.xdat.services.cache.UserDataCache;
 import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.SaveItemHelper;
@@ -39,9 +40,10 @@ import org.springframework.stereotype.Service;
 @Accessors(prefix = "_")
 @Slf4j
 public class DefaultClaraModelService extends AbstractManagementService<ClaraModel> implements ClaraModelService {
-    public DefaultClaraModelService(final SerializerService serializer, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
+    public DefaultClaraModelService(final SerializerService serializer, final UserDataCache cache, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
         super(template, resources);
         _serializer = serializer;
+        _cache = cache;
     }
 
     /**
@@ -189,5 +191,6 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
         return model;
     }
 
-    private final SerializerService      _serializer;
+    private final SerializerService _serializer;
+    private final UserDataCache     _cache;
 }
