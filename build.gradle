@@ -23,6 +23,7 @@ buildscript {
         classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
         classpath "io.franzbecker:gradle-lombok:3.2.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.8.RELEASE"
+        classpath "org.nrg.xnat:xnat-data-models:${vXnatDev}"
     }
 }
 
@@ -80,7 +81,7 @@ dependencies {
     implementation "io.springfox:springfox-swagger2"
     implementation "io.springfox:springfox-swagger-ui"
     implementation "com.jayway.jsonpath:json-path"
-
+    implementation "org.nrg:dicom-xnat-mx"
     testImplementation "org.springframework:spring-test"
     testImplementation "org.assertj:assertj-core"
 }

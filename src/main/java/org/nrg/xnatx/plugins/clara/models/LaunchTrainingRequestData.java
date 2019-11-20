@@ -25,7 +25,6 @@ import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequestData
 @ApiModel(description = "Provides a container for the properties required to launch a Clara training session.")
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @Accessors(prefix = "_")
 public class LaunchTrainingRequestData extends ProcessingOperationRequestData implements Serializable {

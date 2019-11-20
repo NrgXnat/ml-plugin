@@ -34,9 +34,11 @@ import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.om.ClaraTrainsession;
+import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
 import org.nrg.xnatx.plugins.clara.models.DataSetModel;
+import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,8 +48,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.nrg.xdat.model.XnatAbstractresourceI;
+import org.nrg.io.xnat.XnatCatalogURIIterator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.ArrayList;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.nio.file.Paths;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.net.URI;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.InputStreamSource;
 
 @Api("Clara Training Management API")
@@ -328,15 +340,46 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
             @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}/createModel/{project}/{label}", method = POST)
     @ResponseBody
-    public String createModel(final @PathVariable String sessionId, final @PathVariable String project, final @PathVariable String label) throws NotFoundException {
+    public String createModel(final @PathVariable String sessionId, final @PathVariable String project, final @PathVariable String label) throws Exception {
         ClaraTrainsession existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
         final Map<String, InputStreamSource> sources = new HashMap<>();
         List<XnatAbstractresourceI> results = existingSession.getSessionResults();
+//        String modelCatalogUri = existingSession.getModel().getModelResource(getSessionUser()).getResource().getUri();
+//        File modelCatalogFile = new File(modelCatalogUri);
+//        //CatCatalogBean modelCat = CatalogUtils.getCatalog(modelCatalogFile);
+//        XnatCatalogURIIterator iterator = new XnatCatalogURIIterator(modelCatalogFile);
+//        while(iterator.hasNext()){
+//            URI nextUri = (URI)iterator.next();
+//            String path = nextUri.getPath();
+//        }
+        ArrayList<String> urisToCopy = new ArrayList<>();
+        String resultsUri = ((XnatResourcecatalog)results.get(1)).getUri();
+        File resultsFile = new File(resultsUri);
+        XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
+        while(resultFilesIterator.hasNext()){
+            URI nextUri = (URI)resultFilesIterator.next();
+            String filename = getLastBitFromUri(nextUri.getPath());
 
-           // sources.put(file.getOriginalFilename(), file);
+            if(filename.startsWith("model_final")){
+                urisToCopy.add(filename);
+            }
+        }
+        String catalogFilename = getLastBitFromUri(resultsUri);
+        String catalogDirectory = resultsUri.substring(0,resultsUri.length()-catalogFilename.length());
+        for(String filename:urisToCopy) {
+            String stringPathToCopy = Paths.get(catalogDirectory, filename).toString();
+            File fileToCopy = new File(stringPathToCopy);
+            String newFileName = filename.replace("model_final","model");
+            sources.put(newFileName, new InputStreamResource(new FileInputStream(fileToCopy)));
+        }
 
+        ClaraModel newClaraModel = _modelService.createClaraModel(getSessionUser(), project, label, sources);
 
-        return _modelService.createClaraModel(getSessionUser(), project, label, sources).getId();
+        return newClaraModel.getId();
+    }
+
+    private static String getLastBitFromUri(final String url){
+        return url.replaceFirst(".*/([^/?]+).*", "$1");
     }
 
     private final ClaraProcessingService _service;
