@@ -123,7 +123,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             onclick: function(e){
                 e.preventDefault();
             }
-        }, 'Publish');
+        }, [ spawn('i.fa.fa-cloud-upload', {title: 'Upload Model to Cloud'}) ]);
     }
 
     // create data table
@@ -156,7 +156,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 modelIndex.forEach(function(k){
                     projectModels.installedModels.push({ "id": k, "label":data[k], "files":[] });
                 });
-                console.log(data,projectModels.installedModels);
 
                 if(projectModels.installedModels.length){
                     projectModels.installedModels.forEach(function(model){
@@ -236,11 +235,13 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 errorHandler(e, "Could not retrieve models for " + projectId)
             },
             success: function (data) {
+                // empty array if it was previously populated
+                projectModels.installedModels = [];
+
                 var modelIndex = Object.keys(data);
                 modelIndex.forEach(function (k) {
                     projectModels.installedModels.push({"id": k, "label": data[k], "files": [], "training": []});
                 });
-                console.log(data, projectModels.installedModels);
 
                 if (projectModels.installedModels.length){
                     projectModels.installedModels.forEach(function(model){
@@ -266,31 +267,32 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         if (isFunction(callback)) callback();
     };
 
-    projectModels.init = function(callback){
+    projectModels.init = projectModels.refresh = function(refresh){
+        refresh = refresh || false;
         var $modelList = $('div#proj-clara-model-list-container');
         $modelList.empty();
         // projectModels.table($modelList,projectModels.showFiles);
         projectModels.buildList($modelList, projectTrainingRuns.init);
 
-        var $footer = $modelList.parents('.panel').find('.panel-footer');
-        var newModel = spawn('button.new-model.btn.btn-sm.submit', {
-            html: 'Install New Model',
-            onclick: function(){
-                // XNAT.plugin.collections.collectionCreator.open();
-                XNAT.dialog.message({
-                    title: 'Feature Not Supported',
-                    content: 'Currently, models can only be installed by bash script. See a site admin for help.'
-                })
-            }
-        });
+        if (!refresh){
+            var $footer = $modelList.parents('.panel').find('.panel-footer');
+            var newModel = spawn('button.new-model.btn.btn-sm.submit', {
+                html: 'Install New Model',
+                onclick: function(){
+                    // XNAT.plugin.collections.collectionCreator.open();
+                    XNAT.dialog.message({
+                        title: 'Feature Not Supported',
+                        content: 'Currently, models can only be installed by bash script. See a site admin for help.'
+                    })
+                }
+            });
 
-        // add the 'add new' button to the panel footer
-        $footer.append(spawn('div.pull-right', [
-            newModel
-        ]));
-        $footer.append(spawn('div.clear.clearFix'));
-
-        if (isFunction(callback)) callback();
+            // add the 'add new' button to the panel footer
+            $footer.append(spawn('div.pull-right', [
+                newModel
+            ]));
+            $footer.append(spawn('div.clear.clearFix'));
+        }
     };
 
     /* ========================= *
@@ -482,31 +484,35 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     function viewTrainingExperimentLink(run){
         return spawn('a',{ href: rootUrl('/data/experiments/'+run.id+'?format=html') },run.label );
     }
-    function viewTrainingRunButton(id,label){
-        return spawn('button.btn.btn-sm.view-training-xml-button',{
-            html: "View XML",
-            data: { "runid":id },
-            onclick: function(){
-                XNAT.plugin.clara.projectTrainingRuns.viewTrainingRunXml(id,{"readonly":true,"label":label})
-            }
-        });
-    }
     function viewTensorBoardButton(id){
         return spawn('button.btn.btn-sm.disabled.view-training-board-button',{
-            html: "View",
             onclick: function(){
                 // do something
             }
-        })
+        }, [
+            spawn('i.fa.fa-bar-chart',{ title: 'View Tensor Board' })
+        ])
     }
     function downloadResultsButton(id,resourceName){
         return spawn('button.btn.btn-sm.download-training-run-button',{
-            html: "Download Results",
             data: { "runid":id },
             onclick: function(){
                 window.location.assign(rootUrl('/data/experiments/'+id+'/resources/'+resourceName+'/files?format=zip'));
             }
-        });
+        }, [
+            spawn('i.fa.fa-download',{ title: 'Download Results' })
+        ]);
+    }
+    function promoteModelButton(modelId,sessionId){
+        return spawn('button.btn.btn-sm.promote-model-button',{
+            data: { 'sessionid': sessionId, 'modelid': modelId },
+            onclick: function(){
+                // XNAT.plugin.clara.projectTrainingRuns.verifyTrainingFiles(id,projectTrainingRuns.promoteModel)
+                XNAT.plugin.clara.projectTrainingRuns.promoteModel(modelId,sessionId)
+            }
+        },[
+            spawn('i.fa.fa-hand-o-up',{ title: 'Promote Training Results to New Model' })
+        ])
     }
 
     // create data table
@@ -539,7 +545,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     .td({ addClass: 'training-run-params'})
                     .td({ addClass: 'training-run-date' })
                     // .td({ addClass: 'training-run-status' })
-                    .td([[ 'div.center.training-run-actions', [viewTensorBoardButton(run.id), spacer(6), publishModelButton(run) ]]])
+                    .td([[ 'div.center.training-run-actions', [viewTensorBoardButton(run.id) ]]])
             });
         }
         else {
@@ -596,6 +602,109 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         })
     };
 
+    projectTrainingRuns.verifyTrainingFiles = function(id,callback){
+        // verifies that this training run has resource files that could be used in future training or publishing
+
+        XNAT.xhr.get({
+            url: rootUrl('/data/experiments/'+id+'/resources/Results'),
+            fail: function(e){ errorHandler(e,"Could not retrieve Results resource for "+id)},
+            success: function(xmlData){
+                var jsonData = xml2json.xml2json(xmlData);
+                try {
+                    var resourceFilesFound = jsonData.Catalog.entries.entry;
+                    if (resourceFilesFound.length) {
+                        if (isFunction(callback)) callback(id,resourceFilesFound);
+                    }
+                    else {
+                        errorHandler({
+                            status: '400',
+                            statusText: 'No Resources Found',
+                            responseText: 'Cannot proceed, no results files were found in this Training Run.'
+                        });
+                    }
+                }
+                catch(e){
+                    errorHandler(e,"Could not retrieve resource files, process cannot continue.");
+                    console.log("verifyTrainingFiles:", e);
+                }
+
+            }
+        })
+    };
+
+    projectTrainingRuns.promoteModel = function(modelId,sessionId){
+        // open a modal that allows user to set parameters for model promotion / publishing
+        var model = projectModels.installedModels.filter(function(model){ return model.id === modelId})[0];
+
+        XNAT.dialog.open({
+            title: 'Convert Training Results To Model',
+            width: 600,
+            content: spawn('form.promoteTrainingResults', [spawn('div.panel')]),
+            beforeShow: function (obj) {
+                var inputArea = obj.$modal.find('.promoteTrainingResults').find('.panel');
+                inputArea.append(spawn('!',[
+                    spawn('div.message',{style: {'margin-bottom':'1em'}},'This function allows you to take the resulting files from a Training Run and promote them to a new model. This algorithm takes the "Final" version of the checkpoint file.'),
+                    XNAT.ui.input.hidden({
+                        name: 'sessionId',
+                        value: sessionId
+                    }).spawned,
+                    XNAT.ui.input.hidden({
+                        name: 'project',
+                        value: projectId
+                    }).spawned,
+                    XNAT.ui.panel.input({
+                        name: 'label',
+                        label: 'Model Name',
+                        value: model.label,
+                        data: { 'modelname': model.label }
+                    })
+                ]));
+            },
+            afterShow: function(obj){
+                var inputArea = obj.$modal.find('.promoteTrainingResults').find('.panel');
+            },
+            buttons: [
+                {
+                    label: 'OK',
+                    isDefault: true,
+                    close: false,
+                    action: function(obj){
+                        // pull form values
+                        var formInputs = convertFormToObject(obj.$modal.find('form').serializeArray());
+
+                        // ensure that model names are not duplicated
+                        // validate()
+
+                        XNAT.xhr.ajax({
+                            method: 'POST',
+                            url: csrfUrl('/xapi/clara/train/'+formInputs.sessionId+'/createModel/'+formInputs.project+'/'+formInputs.label),
+                            fail: function(e){
+                                errorHandler(e,"Could Not Create New Model")
+                            },
+                            success: function(data){
+                                xmodal.message({ content: "New model created: "+data, okAction: function(){ xmodal.closeAll()} });
+                                XNAT.plugin.clara.projectModels.refresh(true);
+                            }
+                        })
+                    }
+                },
+                {
+                    label: 'Cancel',
+                    isDefault: false,
+                    close: true
+                }
+            ]
+        })
+    };
+
+    function convertFormToObject(formInputs){
+        var formData = {};
+        formInputs.forEach(function(input){
+            formData[input.name] = input.value
+        });
+        return formData;
+    }
+
     function objToArray(obj){
         var array = [], keys = Object.keys(obj);
         keys.forEach(function(key){ array.push(key + ": "+obj[key]) });
@@ -638,7 +747,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             if (results.length) {
                                 $tr.find('.training-run-actions').append(spawn('!',[
                                     spacer(6),
-                                    downloadResultsButton(run.id,'Results')
+                                    downloadResultsButton(run.id,'Results'),
+                                    spacer(6),
+                                    promoteModelButton(run.modelId, run.id),
+                                    spacer(6),
+                                    publishModelButton(run)
                                 ]));
                                 // manually set status
                                 // status = 'complete';
@@ -665,9 +778,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 errorHandler(e, "Could not retrieve training runs for " + projectId)
             },
             success: function (data) {
-
                 // reset and rebuild cached list
                 projectTrainingRuns.list = [];
+
                 var sessionIndex = Object.keys(data);
                 sessionIndex.forEach(function (k) {
                     projectTrainingRuns.list.push( data[k] );
