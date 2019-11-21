@@ -473,7 +473,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         final XnatImagescandata scan = (XnatImagescandata) found.get();
         try {
             final Optional<XnatResourcecatalog> tryCatalog = scan.getFile().stream()
-                                                                 .filter(resource -> resource instanceof XnatResourcecatalog && StringUtils.equals("NIFTI", ((XnatResourcecatalog) resource).getFormat()) && StringUtils.equals(tag, ((XnatResourcecatalog) resource).getContent()))
+                                                                 .filter(resource -> resource instanceof XnatResourcecatalog && StringUtils.equalsAny("NIFTI", resource.getLabel(), ((XnatResourcecatalog) resource).getFormat()))
                                                                  .map(XnatResourcecatalog.class::cast)
                                                                  .findAny();
             if (tryCatalog.isPresent()) {
