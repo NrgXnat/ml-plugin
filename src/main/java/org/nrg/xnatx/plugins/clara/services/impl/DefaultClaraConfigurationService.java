@@ -19,12 +19,15 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
@@ -50,6 +53,51 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
     public DefaultClaraConfigurationService(final SerializerService serializer, final NamedParameterJdbcTemplate template, final ClaraResources resources) {
         super(template, resources);
         _serializer = serializer;
+    }
+
+    public static JsonNode getParameterizedJson(final SerializerService serializer, final JsonContext context, final Map<String, String> parameters) throws IOException {
+        for (final String key : parameters.keySet()) {
+            final JsonPath path = JsonPath.compile(key);
+            try {
+                final Object currentValue = context.read(path);
+                final Object renderValue  = convertValue(parameters.get(key));
+                // TODO: Set up validation to confirm that current and render values are compatible types, should be set, etc.
+                log.debug("Setting path {}:\n\n * Current value: {}\n\nRender value: {} ({})", key, currentValue, renderValue, renderValue.getClass().getName());
+                context.set(path, renderValue);
+            } catch (PathNotFoundException e) {
+                throw new PathNotFoundException(key, e);
+            }
+        }
+        try {
+            return serializer.deserializeJson(context.jsonString());
+        } catch (IOException e) {
+            throw new IOException(context.jsonString(), e);
+        }
+    }
+
+    /**
+     * Provided to detect object type of a value and convert to an instance of the appropriate class.
+     * For example, a string like "3" is converted to an integer, "2.1" or "1e-4" is converted to a
+     * double, "true" is converted to a boolean, and anything else is returned back as a string.
+     *
+     * @param value The value to be converted.
+     *
+     * @return An object containing the value in an instance of the appropriate class.
+     */
+    public static Object convertValue(final String value) {
+        if (StringUtils.isBlank(value)) {
+            return "";
+        }
+        if (isBoolean(value)) {
+            return BooleanUtils.toBooleanObject(value);
+        }
+        if (isInteger(value)) {
+            return NumberUtils.createInteger(value);
+        }
+        if (isDecimal(value)) {
+            return NumberUtils.createDouble(value);
+        }
+        return value.trim();
     }
 
     /**
@@ -245,27 +293,16 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
         if (parameters.isEmpty()) {
             return configuration.getJsonConfiguration();
         }
-        final JsonContext context = (JsonContext) configuration.getDocumentContext();
-        for (final String key : parameters.keySet()) {
-            if (configuration.getParameterPaths().contains(key)) {
-                final JsonPath path = JsonPath.compile(key);
-                try {
-                    final Object currentValue = context.read(path);
-                    final String renderValue  = parameters.get(key);
-                    // TODO: Set up validation to confirm that current and render values are compatible types, should be set, etc.
-                    log.debug("Setting path {}:\n\n * Current value: {}\n\nRender value: {}", key, currentValue, renderValue);
-                    context.set(path, renderValue);
-                } catch (PathNotFoundException e) {
-                    log.info("User {} requested a JSON path that doesn't exist in the training configuration {}: {}", user.getUsername(), configId, key);
-                }
-            } else {
-                log.warn("User {} tried to set the value for a JSON path that's not configured as parameterizable in the training configuration {}: {}", user.getUsername(), configId, key);
-            }
+        final List<String> parameterPaths = configuration.getParameterPaths();
+        if (!parameterPaths.containsAll(parameters.keySet())) {
+            throw new ClaraException("User " + user.getUsername() + " tried to set the value for a JSON path that's not configured as parameterizable in the training configuration " + configId + ": " + parameters.keySet().stream().filter(parameter -> !parameterPaths.contains(parameter)).collect(Collectors.joining(", ")));
         }
         try {
-            return getSerializer().deserializeJson(context.jsonString());
+            return getParameterizedJson(getSerializer(), (JsonContext) configuration.getDocumentContext(), parameters);
+        } catch (PathNotFoundException e) {
+            throw new ClaraException(user, e.getCause(), "Requested a JSON path that doesn't exist in the training configuration " + configId + ": " + e.getMessage());
         } catch (IOException e) {
-            throw new ClaraException(user, e, "An error occurred trying to convert the JSON text to a node object: " + context.jsonString());
+            throw new ClaraException(user, e.getCause(), "An error occurred trying to convert the JSON text to a node object:\n\n" + e.getMessage());
         }
     }
 
@@ -302,7 +339,25 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
             throw new NotFoundException("Could not find Clara training configuration with ID " + id);
         }
         return claraTrainconfig;
+
     }
+
+    private static boolean isDecimal(final String value) {
+        return value.matches(IS_DECIMAL) || value.matches(IS_EXPONENTIAL);
+    }
+
+    private static boolean isInteger(final String value) {
+        return value.matches(IS_INTEGER);
+    }
+
+    private static boolean isBoolean(final String value) {
+        return value.matches(IS_BOOLEAN);
+    }
+
+    private static final String IS_EXPONENTIAL = "^[-+]?[0-9]+[Ee][+-][0-9]+$";
+    private static final String IS_DECIMAL     = "^[-+]?[0-9]*\\.[0-9]+$";
+    private static final String IS_INTEGER     = "^[-+]?[0-9]+$";
+    private static final String IS_BOOLEAN     = "^(true|TRUE|false|FALSE)$";
 
     private final SerializerService _serializer;
 }

@@ -1,0 +1,240 @@
+{
+  "epochs": 500,
+  "multi_gpu": true,
+  "num_training_epoch_per_valid": 20,
+  "learning_rate": 1e-4,
+  "train": {
+    "loss": {
+      "name": "Dice"
+    },
+    "optimizer": {
+      "name": "Adam",
+      "args": {
+        "epsilon": 1e-4
+      }
+    },
+    "lr_policy": {
+      "name": "DecayLRonStep",
+      "args": {
+        "decay_ratio": 0.1,
+        "decay_freq": 50000
+      }
+    },
+    "model": {
+      "name": "SegmAhnet3D",
+      "args": {
+        "num_classes": 2,
+        "if_from_scratch": false,
+        "if_use_psp": false,
+        "pretrain_weight_name": "{PRETRAIN_WEIGHTS_FILE}",
+        "plane": "z",
+        "final_activation": "softmax"
+      }
+    },
+    "pre_transforms": [
+      {
+        "name": "LoadNifty",
+        "args": {
+          "fields": [
+            "image",
+            "label"
+          ]
+        }
+      },
+      {
+        "name": "NPRandomFlip3D",
+        "args": {
+          "applied_keys": [
+            "image",
+            "label"
+          ]
+        }
+      },
+      {
+        "name": "NPRandomZoom3D",
+        "args": {
+          "applied_keys": [
+            "image",
+            "label"
+          ],
+          "lower_limits": [
+            0.8, 0.8, 0.8
+          ],
+          "upper_limits": [
+            1.2, 1.2, 1.2
+          ]
+        }
+      },
+      {
+        "name": "VolumeTo4DArray",
+        "args": {
+          "fields": [
+            "image",
+            "label"
+          ]
+        }
+      },
+      {
+        "name": "ScaleIntensityRange",
+        "args": {
+          "field": "image",
+          "a_min": -1024,
+          "a_max": 1024,
+          "b_min": -1.0,
+          "b_max": 1.0,
+          "clip": true
+        }
+      },
+      {
+        "name": "ScaleIntensityOscillation",
+        "args": {
+          "field": "image",
+          "magnitude": 0.2
+        }
+      },
+      {
+        "name": "CropForegroundObject",
+        "args": {
+          "size": [
+            128,
+            128,
+            128
+          ],
+          "image_field": "image",
+          "label_field": "label",
+          "pad": 20,
+          "foreground_only": true
+        }
+      },
+      {
+        "name": "NPRandomRot90XY",
+        "args": {
+          "applied_keys": [
+            "image",
+            "label"
+          ]
+        }
+      },
+      {
+        "name": "AddExtremePointsChannel",
+        "args": {
+          "image_field": "image",
+          "label_field": "label",
+          "sigma": 3,
+          "pert": 3
+        }
+      }
+    ],
+    "image_pipeline": {
+      "name": "ImagePipeline",
+      "args": {
+        "task": "segmentation",
+        "data_list_file_path": "{DATASET_JSON}",
+        "data_file_base_dir": "{DATA_ROOT}",
+        "data_list_key": "training",
+        "crop_size": [
+          128,
+          128,
+          128
+        ],
+        "data_format": "channels_first",
+        "batch_size": 2,
+        "num_channels": 2,
+        "num_workers": 8,
+        "prefetch_size": 10
+      }
+    }
+  },
+  "validate": {
+    "metrics": [
+      {
+        "name": "MetricAverageFromArrayDice",
+        "args": {
+          "name": "mean_dice",
+          "stopping_metric": true,
+          "applied_key": "model",
+          "label_key": "label"
+        }
+      }
+    ],
+    "pre_transforms": [
+      {
+        "name": "LoadNifty",
+        "args": {
+          "fields": [
+            "image",
+            "label"
+          ]
+        }
+      },
+      {
+        "name": "VolumeTo4DArray",
+        "args": {
+          "fields": [
+            "image",
+            "label"
+          ]
+        }
+      },
+      {
+        "name": "ScaleIntensityRange",
+        "args": {
+          "field": "image",
+          "a_min": -1024,
+          "a_max": 1024,
+          "b_min": -1.0,
+          "b_max": 1.0,
+          "clip": true
+        }
+      },
+      {
+        "name": "CropForegroundObject",
+        "args": {
+          "size": [
+            128,
+            128,
+            128
+          ],
+          "image_field": "image",
+          "label_field": "label",
+          "pad": 20,
+          "foreground_only": true
+        }
+      },
+      {
+        "name": "AddExtremePointsChannel",
+        "args": {
+          "image_field": "image",
+          "label_field": "label",
+          "sigma": 3,
+          "pert": 0
+        }
+      }
+    ],
+    "image_pipeline": {
+      "name": "ImagePipeline",
+      "args": {
+        "task": "segmentation",
+        "data_list_file_path": "{DATASET_JSON}",
+        "data_file_base_dir": "{DATA_ROOT}",
+        "data_list_key": "validation",
+        "crop_size": [
+          128,
+          128,
+          128
+        ],
+        "data_format": "channels_first",
+        "batch_size": 1,
+        "num_channels": 2,
+        "num_workers": 4,
+        "prefetch_size": 1
+      }
+    },
+    "inferer": {
+      "name": "ScanWindowInferer",
+      "args": {
+        "is_channels_first": true
+      }
+    }
+  }
+}
