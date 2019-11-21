@@ -276,7 +276,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         save: {
                             label: 'Save',
                             isDefault: true,
-                            close: true
+                            close: true,
+                            action: function(){
+                                var editorContent = _editor.getValue().code;
+
+                            }
                         },
                         cancel: {
                             label: 'Cancel',
