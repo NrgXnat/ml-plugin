@@ -128,7 +128,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced data collection."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "dataset/{collectionId}", produces = APPLICATION_JSON_VALUE)
+    @XapiRequestMapping(value = "dataset/{collectionId}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public DataSetModel renderDataSet(final @PathVariable long collectionId) throws NotFoundException {
         try {
