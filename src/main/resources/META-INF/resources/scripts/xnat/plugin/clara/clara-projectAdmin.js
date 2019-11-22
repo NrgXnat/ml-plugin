@@ -563,6 +563,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         name: 'label',
                         label: 'Model Name',
                         value: model.label,
+                        size: 50,
                         data: { 'modelname': model.label }
                     }),
                     XNAT.ui.panel.element({
@@ -588,6 +589,14 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                         // ensure that model names are not duplicated
                         // validate()
+                        if  (XNAT.plugin.clara.projectModels.installedModels.filter(function(model){ return model.label === formInputs.label }).length) {
+                            obj.$modal.find('input[name=label]').addClass('invalid');
+                            XNAT.dialog.message({
+                                title: 'Error',
+                                content: 'Please specify a unique model name'
+                            });
+                            return false;
+                        }
 
                         xmodal.loading.open({
                             title: 'Preparing to convert training results'
