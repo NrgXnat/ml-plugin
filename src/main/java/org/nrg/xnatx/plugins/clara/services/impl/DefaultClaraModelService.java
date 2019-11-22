@@ -72,7 +72,11 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
     public ClaraModel createClaraModel(final UserI user, final ClaraModel model, final Map<String, ? extends InputStreamSource> references) {
         final ClaraModel claraModel = createClaraModel(user, model);
         claraModel.setModelData(user, references);
-        return claraModel;
+        try {
+            return retrieveClaraModel(user, claraModel.getId());
+        } catch (NotFoundException e) {
+            throw new ClaraException(e, "Just created a new Clara model with ID " + claraModel.getId() + " but now I'm getting not found. Weird.");
+        }
     }
 
     /**
@@ -128,8 +132,13 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
     @Nonnull
     @Override
     public ClaraModel updateClaraModel(final UserI user, final ClaraModel model, final Map<String, ? extends InputStreamSource> references) {
-        model.setModelData(user, references);
-        return saveExperiment(user, model);
+        final ClaraModel updated = saveExperiment(user, model);
+        updated.setModelData(user, references);
+        try {
+            return retrieveClaraModel(user, updated.getId());
+        } catch (NotFoundException e) {
+            throw new ClaraException(e, "Just updated an existing Clara model with ID " + updated.getId() + " but now I'm getting not found. Weird.");
+        }
     }
 
     /**
