@@ -126,104 +126,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         }, [ spawn('i.fa.fa-cloud-upload', {title: 'Upload Model to Cloud'}) ]);
     }
 
-    // create data table
-    projectModels.table = function(container, callback) {
-
-        // initialize the table - we'll add to it below
-        var pmTable = XNAT.table({
-            className: 'clara-project-models xnat-table',
-            style: {
-                width: '100%',
-                marginTop: '15px',
-                marginBottom: '15px'
-            }
-        });
-
-        // add table header row
-        pmTable.tr()
-            .th({addClass: 'left', html: '<b>Model Name</b>'})
-            .th('<b>Model Files</b>')
-            // .th('<b>Training Runs on Model</b>')
-            .th('<b>Status</b>')
-            .th('<b>Actions</b>');
-
-        // get project models
-        XNAT.xhr.getJSON({
-            url: getModelsUrl(),
-            fail: function(e){ errorHandler(e,"Could not retrieve models for "+projectId)},
-            success: function(data){
-                var modelIndex = Object.keys(data);
-                modelIndex.forEach(function(k){
-                    projectModels.installedModels.push({ "id": k, "label":data[k], "files":[] });
-                });
-
-                if(projectModels.installedModels.length){
-                    projectModels.installedModels.forEach(function(model){
-                        var files = [];
-                        if (model.files) {
-                            files = files.concat(files,model.files);
-                        }
-
-                        pmTable.tr({ id: model.id, data: {"model" : model.label }})
-                            .td(model.label)
-                            .td({ addClass: "model-files" }, files.join(', '))
-                            // .td("0")
-                            .td("Unpublished")
-                            .td([['div.center', [
-                                launchOnThisModel(model),
-                                spacer(6),
-                                publishModelButton(model)
-                            ]]])
-                    });
-                }
-                else {
-                    pmTable.tr()
-                        .td({ colspan: 5, html: 'No models have been installed in this project.'});
-                }
-                if (container){
-                    $$(container).append(pmTable.table);
-                }
-
-                if (isFunction(callback)) {
-                    callback(pmTable.table);
-                }
-            }
-        })
-    };
-
-    projectModels.showFiles = function(table){
-        var $table = $(table);
-        // populate files after individual REST calls complete
-
-        // include in callback function
-        showModelCounts();
-
-        if (projectModels.installedModels.length){
-            projectModels.installedModels.forEach(function(model,i){
-                XNAT.xhr.getJSON({
-                    url: getModelResourcesUrl(model.id,model.label),
-                    fail: function(e){ errorHandler(e,"Could not retrieve resource files from model: "+model.label); },
-                    success: function(data){
-                        // build a simple array of model filenames
-                        var filenames = [];
-                        data.ResultSet.Result.forEach(function(result){
-                            filenames.push(result.Name)
-                        });
-
-                        // append model files to table
-                        var $cell = $table.find('tr#'+model.id).find('.model-files');
-                        $cell.append(filenames.join('<br>'));
-
-                        // store filenames in context object
-                        projectModels.installedModels[i]['files'] = filenames;
-                    }
-                })
-            })
-        }
-
-
-    };
-
     function showModelCounts(){
         showCounts("model")
     }
@@ -259,7 +161,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             spawn('div.clearfix.clear'),
                             spawn('div.modelTrainingList',{ id: model.id+'-training', html: 'No training runs yet.' })
                         ]))
-                    })
+                    });
+                    showModelCounts();
                 }
             }
         });
@@ -550,7 +453,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         }
         else {
             ptrTable.tr()
-                .td({ colspan: 5, html: 'No training runs have been launched in this project.'});
+                .td({ colspan: 5, html: 'No training runs have been launched on this model.'});
         }
         if (container){
             $$(container).empty();
@@ -675,14 +578,31 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         // ensure that model names are not duplicated
                         // validate()
 
+                        xmodal.loading.open({
+                            title: 'Preparing to convert training results'
+                        });
+
                         XNAT.xhr.ajax({
                             method: 'POST',
                             url: csrfUrl('/xapi/clara/train/'+formInputs.sessionId+'/createModel/'+formInputs.project+'/'+formInputs.label),
                             fail: function(e){
+                                xmodal.loading.close();
                                 errorHandler(e,"Could Not Create New Model")
                             },
                             success: function(data){
-                                xmodal.message({ content: "New model created: "+data, okAction: function(){ xmodal.closeAll()} });
+                                xmodal.loading.close();
+                                XNAT.ui.dialog.closeAll();
+                                XNAT.ui.dialog.message({
+                                    title: "Process Complete",
+                                    content: "New model created: "+data,
+                                    buttons: [
+                                        {
+                                            label: 'OK',
+                                            isDefault: true,
+                                            close: true
+                                        }
+                                    ]
+                                });
                                 XNAT.plugin.clara.projectModels.refresh(true);
                             }
                         })

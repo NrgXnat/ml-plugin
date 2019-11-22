@@ -223,9 +223,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     XNAT.dialog.closeAll();
                                     XNAT.dialog.message({
                                         title: "Training Launched",
-                                        content: "New training experiment "+e.responseText+" created. Possible error logged. See console."
+                                        content: "New training experiment "+e.responseText+" created."
                                     });
                                     console.log(e);
+                                    XNAT.plugin.clara.projectModels.refresh(true);
                                 }
                                 else {
                                     errorHandler(e, "Could not launch training");
@@ -237,9 +238,17 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 XNAT.dialog.closeAll();
                                 XNAT.dialog.message({
                                     title: "Training Launched",
-                                    content: "New training experiment "+data+" created."
+                                    content: "New training experiment "+data+" created.",
+                                    buttons: [
+                                        {
+                                            label: 'OK',
+                                            isDefault: true,
+                                            close: true
+                                        }
+                                    ]
                                 });
-                                XNAT.plugin.clara.projectTrainingRuns.refresh(true);
+                                XNAT.plugin.clara.projectModels.refresh(true);
+
                             }
                         })
                     }
