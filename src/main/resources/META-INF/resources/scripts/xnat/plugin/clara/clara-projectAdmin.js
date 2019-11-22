@@ -144,6 +144,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 modelIndex.forEach(function (k) {
                     projectModels.installedModels.push({"id": k, "label": data[k], "files": [], "training": []});
                 });
+                projectModels.installedModels.sort(function(a,b){ return (a.id > b.id)? -1: 1 });
 
                 if (projectModels.installedModels.length){
                     projectModels.installedModels.forEach(function(model){
@@ -247,6 +248,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 }
             });
         }
+        function configLink(configId,label){
+            return spawn('a',{ href: rootUrl('/data/experiments/'+configId+'?format=html') },label);
+        }
 
         // get project configs
         XNAT.xhr.getJSON({
@@ -261,7 +265,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 if(projectTrainingConfigs.installedConfigs.length){
                     projectTrainingConfigs.installedConfigs.forEach(function(config){
                         ptcTable.tr({ id: config.id, data: {"config" : config.label }})
-                            .td(config.label)
+                            .td([[ '!', [configLink(config.id,config.label)]]])
                             .td({addClass: "config-params"})
                             .td([[ 'div.center', [editConfigButton(config.id,config.label)]]])
                     });
@@ -560,7 +564,14 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         label: 'Model Name',
                         value: model.label,
                         data: { 'modelname': model.label }
-                    })
+                    }),
+                    XNAT.ui.panel.element({
+                        label: "Select Model",
+                        html: spawn('select',{name: 'useBestModel', addClass: 'best-model-selector'}, [
+                            spawn('option',{value: 'false', selected: true }, 'Use Final Model'),
+                            spawn('option',{value: 'true'}, 'Use Best Model')
+                        ])
+                    }).spawned
                 ]));
             },
             afterShow: function(obj){
@@ -584,7 +595,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                         XNAT.xhr.ajax({
                             method: 'POST',
-                            url: csrfUrl('/xapi/clara/train/'+formInputs.sessionId+'/createModel/'+formInputs.project+'/'+formInputs.label),
+                            url: csrfUrl('/xapi/clara/train/'+formInputs.sessionId+'/createModel/'+formInputs.project+'/'+formInputs.label)+'&useBestModel='+formInputs.useBestModel,
                             fail: function(e){
                                 xmodal.loading.close();
                                 errorHandler(e,"Could Not Create New Model")
