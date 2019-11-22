@@ -385,7 +385,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             projectTrainingConfigs.installedConfigs.forEach(function(config){
                 XNAT.xhr.getJSON({
                     url: getConfigParamsUrl(config.id),
-                    fail: function(e){ errorHandler(e,"Could not retrieve config "+config.label+" for project "+projectId); },
+                    fail: function(e){ errorHandler(e,"Could not retrieve params for config "+config.label+" for project "+projectId); },
                     success: function(data){
                         // winnow out container params from model config params and store in an object to display
                         var params = [],
@@ -570,7 +570,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             method: 'GET',
             contentType: 'application/xml',
             url: getTrainingRunUrl(id),
-            fail: function(e){ errorHandler(e,"Could not retrieve configuration for "+id)},
+            fail: function(e){ errorHandler(e,"Could not retrieve XML for "+id)},
             success: function(data){
                 var xmlData = new XMLSerializer().serializeToString(data);
                 _source = spawn ('textarea', xmlData);
@@ -722,7 +722,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     method: 'GET',
                     contentType: 'application/xml',
                     url: getTrainingRunUrl(run.id),
-                    fail: function(e){ errorHandler(e,"Could not retrieve config "+run.label+" for project "+projectId); },
+                    fail: function(e){ errorHandler(e,"Could not retrieve training run "+run.label+" for project "+projectId); },
                     success: function(data){
                         var jsonData = xml2json.xml2json(data),
                             $tr = $table.find('tr#'+run.id);
