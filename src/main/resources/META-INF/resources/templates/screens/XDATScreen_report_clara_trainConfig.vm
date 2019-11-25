@@ -1,0 +1,75 @@
+#if($project)
+
+#else
+    #set($project=$om.getProject())
+#end
+#parse("/screens/reportPageActionEnablers.vm")
+
+<h2>Training Configuration: $item.getProperty("label")</h2>
+
+<div id="actions-box" class="pull-right">
+    #elementActionsBoxNoEnd($element $search_field $search_value $data.getSession().getAttribute("user") $item)
+	    #addCustomScreens("$element" "actionsBox")
+        </div>
+    </div>
+</div>
+
+<div id="experiment-summary" style="width: 70%">
+    <!-- BEGIN SET AND PARSE SUMMARY TABS -->
+    #addCustomScreens($om.getXSIType() "report/preContent")
+    #set($summary_tabs=$turbineUtils.getTemplateName("_summary_tabs","clara:trainConfig",$project.getId()))
+    #parse($turbineUtils.getTemplateName("_summary_tabs","clara:trainConfig",$project.getId()))
+    <!-- END SET AND PARSE SUMMARY TABS -->
+</div>
+<div class="clearfix clear" style="margin: 1.5em 0"></div>
+
+
+<h3>Configuration Code</h3>
+<div style="max-width: 100%; word-break: break-word;">
+    <code>
+        <pre id="config-code-container" style="white-space: pre-line">
+            $!om.getProperty("clara:trainConfig.configuration")
+        </pre>
+    </code>
+</div>
+<p><button class="btn" id="open-config-editor" onclick="window.viewConfigCode()">View Configuration Code</button></p>
+<script>
+    window.viewConfigCode = function(){
+        var jsonData = document.getElementById('config-code-container').innerHTML;
+        var _source = spawn ('textarea', jsonData);
+
+        var _editor = XNAT.app.codeEditor.init(_source, {
+            language: 'json',
+            readonly: true
+        });
+        _editor.openEditor({
+            title: 'View Training Configuration',
+            classes: 'plugin-json',
+            buttons: {
+                ok: {
+                    label: 'OK',
+                    isDefault: true,
+                    close: true
+                },
+                cancel: {
+                    label: 'Cancel',
+                    close: true
+                }
+            },
+            height: 680,
+            afterShow: function(dialog, obj){
+                obj.aceEditor.setReadOnly(true);
+            }
+        });
+    }
+</script>
+<div class="clearfix clear" style="margin: 1.5em 0"></div>
+
+
+<h3>Config Details:</h3>
+<table class="xnat-table">
+    <tr>
+        <th>Settable Parameters</th>
+        <td>$!om.getProperty("clara:trainConfig.parameterizable")</td>
+    </tr>
+</table>

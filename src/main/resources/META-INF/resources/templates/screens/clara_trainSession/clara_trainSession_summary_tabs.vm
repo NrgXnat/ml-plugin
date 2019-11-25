@@ -1,0 +1,42 @@
+<div>
+    <div id="trainSessionSummary" class="yui-navset">
+        <ul class="yui-nav">
+            <li class="selected"><a href="#tab1"><em>Details</em></a></li>
+            #foreach($tab in $tabs)
+                <li>
+                    <a href="#$tab.getProperty("divName")"><em>#escapeCleanHTML($tab.getProperty("title"))</em></a>
+                </li>
+            #end
+
+        </ul>
+        <div class="yui-content">
+            <div id="tab1" class="pad10">
+                <table>
+                    <tr>
+                        <th align="left">ID:</th>
+                        <td>$!item.getStringProperty("clara:trainSession/ID")</td>
+                    </tr>
+                    <tr>
+                        <th align="left">Date Added:</th>
+                        <td>$!item.getStringProperty("clara:trainSession.launchTime")</td>
+                    </tr>
+                    <tr>
+                        <th align="left">Status:</th>
+                        <td>$!item.getStringProperty("clara:trainSession.status")</td>
+                    </tr>
+                    <tr>
+                        <th align="left">Processing ID:</th>
+                        <td>$!item.getStringProperty("clara:trainSession.processing_id")</td>
+                    </tr>
+                </table>
+            </div>
+
+            #foreach($tab in $tabs)
+                <div id="$tab.getProperty("divName")">
+                    #set($path = "screens/xnat_projectData/tabs/${tab.getProperty('fileName')}")
+                    #parse($path)
+                </div>
+            #end
+        </div>
+    </div>
+</div>

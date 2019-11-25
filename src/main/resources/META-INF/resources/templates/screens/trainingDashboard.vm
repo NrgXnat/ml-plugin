@@ -3,7 +3,7 @@ $page.setTitle("Clara Training Dashboard")
 
 
 <h2 class="edit_header1">
-    Training Dashboard for $project.getId()
+    Training Dashboard for <a href="$content.getURI("/data/projects/${project.getId()}?format=html")">$project.getId()</a>
 </h2>
 
 <div class="content-tabs xnat-tab-container" style="display: block;">
