@@ -723,7 +723,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                 var sessionIndex = Object.keys(data);
                 sessionIndex.forEach(function (k) {
-                    projectTrainingRuns.list.push( data[k] );
+                    // don't store training runs that are orphaned from deleted models
+                    if (typeof data[k].modelId !== "undefined") projectTrainingRuns.list.push( data[k] );
                 });
 
                 projectTrainingRuns.list.forEach(function(run){
