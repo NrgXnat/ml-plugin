@@ -3,6 +3,11 @@
 #else
     #set($project=$om.getProject())
 #end
+#if ($turbineUtils.GetPassedParameter("popup", $data))
+    #set ($popup = $turbineUtils.GetPassedParameter("popup", data) )
+    #set ($popup = "false")
+#end
+
 #parse("/screens/reportPageActionEnablers.vm")
 
 <h2>Training Run: $item.getProperty("label")</h2>
@@ -66,7 +71,7 @@
         <tr>
             <td><strong>$resource.getStringProperty("label"):</strong></td>
             <td>$resource.getStringProperty("content")</td>
-            <td>$resource.getStringProperty("file_count") file(s)</td>
+            <td>#if ($resource.getStringProperty("file_count")) $resource.getStringProperty("file_count") file(s) #else No files #end</td>
         </tr>
         #end
     </table>
