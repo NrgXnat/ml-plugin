@@ -391,82 +391,69 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     function viewTrainingExperimentLink(run){
         return spawn('a',{ href: rootUrl('/data/experiments/'+run.id+'?format=html') },run.label );
     }
-    function viewTensorBoardButton(sessionId){
+    function viewLiveTensorBoardButton(sessionId){
         return spawn('button.btn.btn-sm.view-training-board-button',{
+            style: { color: '#393' },
             onclick: function(){
-                // check for the existence of the tensorboard command
-                var tbCommands = XNAT.plugin.clara.claraTrain.commands
-                    .filter(function(command){ return command['wrapper-name'] === "tensorboard-session" });
+                xmodal.loading.open({title: "Launching Live TensorBoard Container"});
 
-                if (!tbCommands.length) {
-                    XNAT.dialog.message('This project needs the "tensorboard-session" command enabled.');
-                    return false;
-                }
-                else {
-                    var command = tbCommands[0];
-                    xmodal.loading.open({title: "Launching TensorBoard Container"});
+                window.setTimeout(function(){
 
+                    // check for a live running container.
                     XNAT.xhr.ajax({
-                        url: csrfUrl('/xapi/wrappers/'+command['wrapper-id']+'/launch?session='+sessionId),
-                        method: 'POST',
+                        url: window.location.origin + rootUrl('/training/'+sessionId+'-live'),
+                        method: 'GET',
                         fail: function(e){
                             xmodal.loading.close();
                             XNAT.dialog.message({
                                 title: "TensorBoard Launch Error",
-                                content: "Could not open TensorBoard for this training run. Do you already have a TensorBoard container running? If so, please stop that container and try this command again."
+                                content: "Could not open a Live TensorBoard View for this training run. Perhaps it has already completed?"
                             });
                             console.log("TensorBoard Launch Error",e);
                         },
-                        success: function(data){
-                            window.setTimeout(function(){
-                                xmodal.loading.close();
-                                var containerId = data['container-id'];
-                                XNAT.ui.dialog.iframe(
-                                    window.location.origin + rootUrl('/training/'+sessionId),
-                                    'View TensorBoard for Training Run',
-                                    800,
-                                    '85%',
-                                    {
-                                        onClose: function () {
-                                            // kill the container that runs the TensorBoard view
-                                            XNAT.xhr.ajax({
-                                                url: csrfUrl('/xapi/containers/' + containerId + '/kill'),
-                                                method: 'POST',
-                                                fail: function (e) {
-                                                    errorHandler(e, "Could not kill TensorBoard container")
-                                                },
-                                                success: function () {
-                                                    XNAT.ui.dialog.closeAll();
-                                                    console.log('TensorBoard container killed', containerId);
-                                                }
-                                            })
+                        success: function(){
+                            xmodal.loading.close();
+                            XNAT.ui.dialog.iframe(
+                                window.location.origin + rootUrl('/training/'+sessionId+'-live'),
+                                'View Live TensorBoard for Training Run',
+                                800,
+                                '85%',
+                                {
+                                    footer: {
+                                        content: "If content does not load successfully, try refreshing the window.",
+                                    },
+                                    buttons: {
+                                        close: {
+                                            label: 'Close',
+                                            isDefault: true,
+                                            close: true
                                         },
-                                        footer: {
-                                            content: "If content does not load successfully, try refreshing the window.",
-                                        },
-                                        buttons: {
-                                            close: {
-                                                label: 'Close',
-                                                isDefault: true,
-                                                close: true
-                                            },
-                                            refresh: {
-                                                label: 'Refresh',
-                                                isDefault: false,
-                                                action: function(obj){
-                                                    obj.$modal.find('iframe').prop('src',window.location.origin + rootUrl('/training/'+sessionId));
-                                                }
+                                        refresh: {
+                                            label: 'Refresh',
+                                            isDefault: false,
+                                            action: function(obj){
+                                                obj.$modal.find('iframe').prop('src',window.location.origin + rootUrl('/training/'+sessionId));
                                             }
                                         }
                                     }
-                                )
-                            }, 2000);
+                                }
+                            )
                         }
                     })
-                }
+                }, 2000);
             }
         }, [
-            spawn('i.fa.fa-bar-chart',{ title: 'View Tensor Board' })
+            spawn('i.fa.fa-bar-chart',{ title: 'View Live Tensor Board on Training In Progress' })
+        ])
+    }
+
+    function viewTensorBoardButton(sessionId){
+        return spawn('button.btn.btn-sm.view-training-board-button',{
+            onclick: function(){
+                projectTrainingRuns.viewTensorBoard(sessionId)
+            }
+        }, [
+            spawn('i.fa.fa-bar-chart',{ title: 'View Archived Tensor Board' })
         ])
     }
     function downloadResultsButton(id,resourceName){
@@ -489,6 +476,78 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         },[
             spawn('i.fa.fa-hand-o-up',{ title: 'Promote Training Results to New Model' })
         ])
+    }
+    projectTrainingRuns.viewTensorBoard = function(sessionId){
+        // check for the existence of the tensorboard command
+        var tbCommands = XNAT.plugin.clara.claraTrain.commands
+            .filter(function(command){ return command['wrapper-name'] === "tensorboard-session" });
+
+        if (!tbCommands.length) {
+            XNAT.dialog.message('This project needs the "tensorboard-session" command enabled.');
+            return false;
+        }
+        else {
+            var command = tbCommands[0];
+            xmodal.loading.open({title: "Launching TensorBoard Container"});
+
+            XNAT.xhr.ajax({
+                url: csrfUrl('/xapi/wrappers/'+command['wrapper-id']+'/launch?session='+sessionId),
+                method: 'POST',
+                fail: function(e){
+                    xmodal.loading.close();
+                    XNAT.dialog.message({
+                        title: "TensorBoard Launch Error",
+                        content: "Could not open TensorBoard for this training run. Do you already have a TensorBoard container running? If so, please stop that container and try this command again."
+                    });
+                    console.log("TensorBoard Launch Error",e);
+                },
+                success: function(data){
+                    window.setTimeout(function(){
+                        xmodal.loading.close();
+                        var containerId = data['container-id'];
+                        XNAT.ui.dialog.iframe(
+                            window.location.origin + rootUrl('/training/'+sessionId),
+                            'View TensorBoard for Training Run',
+                            800,
+                            '85%',
+                            {
+                                onClose: function () {
+                                    // kill the container that runs the TensorBoard view
+                                    XNAT.xhr.ajax({
+                                        url: csrfUrl('/xapi/containers/' + containerId + '/kill'),
+                                        method: 'POST',
+                                        fail: function (e) {
+                                            errorHandler(e, "Could not kill TensorBoard container")
+                                        },
+                                        success: function () {
+                                            XNAT.ui.dialog.closeAll();
+                                            console.log('TensorBoard container killed', containerId);
+                                        }
+                                    })
+                                },
+                                footer: {
+                                    content: "If content does not load successfully, try refreshing the window.",
+                                },
+                                buttons: {
+                                    close: {
+                                        label: 'Close',
+                                        isDefault: true,
+                                        close: true
+                                    },
+                                    refresh: {
+                                        label: 'Refresh',
+                                        isDefault: false,
+                                        action: function(obj){
+                                            obj.$modal.find('iframe').prop('src',window.location.origin + rootUrl('/training/'+sessionId));
+                                        }
+                                    }
+                                }
+                            }
+                        )
+                    }, 2000);
+                }
+            })
+        }
     }
 
     // create data table
@@ -521,7 +580,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     .td({ addClass: 'training-run-params'})
                     .td({ addClass: 'training-run-date' })
                     // .td({ addClass: 'training-run-status' })
-                    .td([[ 'div.center.training-run-actions', [viewTensorBoardButton(run.id) ]]])
+                    .td([[ 'div.center.training-run-actions', [viewLiveTensorBoardButton(run.id), spacer(6), viewTensorBoardButton(run.id) ]]])
             });
         }
         else {
