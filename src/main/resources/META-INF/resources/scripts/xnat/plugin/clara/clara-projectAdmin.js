@@ -387,6 +387,12 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     var getTrainingRunUrl = function(id){
         return rootUrl("/xapi/clara/train/project/"+projectId+"/"+id);
     };
+    var liveTrainingViewUrl = function(id){
+        return window.location.origin + rootUrl('/training/'+id+'-live')
+    };
+    var archivedTrainingViewUrl = function(id){
+        return window.location.origin + rootUrl('/training/'+id)
+    };
 
     function viewTrainingExperimentLink(run){
         return spawn('a',{ href: rootUrl('/data/experiments/'+run.id+'?format=html') },run.label );
@@ -401,7 +407,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                     // check for a live running container.
                     XNAT.xhr.ajax({
-                        url: window.location.origin + rootUrl('/training/'+sessionId+'-live'),
+                        url: liveTrainingViewUrl(sessionId),
                         method: 'GET',
                         fail: function(e){
                             xmodal.loading.close();
@@ -414,7 +420,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         success: function(){
                             xmodal.loading.close();
                             XNAT.ui.dialog.iframe(
-                                window.location.origin + rootUrl('/training/'+sessionId+'-live'),
+                                liveTrainingViewUrl(sessionId),
                                 'View Live TensorBoard for Training Run',
                                 800,
                                 '85%',
@@ -432,7 +438,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                             label: 'Refresh',
                                             isDefault: false,
                                             action: function(obj){
-                                                obj.$modal.find('iframe').prop('src',window.location.origin + rootUrl('/training/'+sessionId));
+                                                obj.$modal.find('iframe').prop('src',liveTrainingViewUrl(sessionId));
                                             }
                                         }
                                     }
@@ -506,7 +512,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         xmodal.loading.close();
                         var containerId = data['container-id'];
                         XNAT.ui.dialog.iframe(
-                            window.location.origin + rootUrl('/training/'+sessionId),
+                            archivedTrainingViewUrl(sessionId),
                             'View TensorBoard for Training Run',
                             800,
                             '85%',
@@ -514,7 +520,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 onClose: function () {
                                     // kill the container that runs the TensorBoard view
                                     XNAT.xhr.ajax({
-                                        url: csrfUrl('/xapi/containers/' + containerId + '/kill'),
+                                        url: csrfUrl('/xapi/projects/'+projectId+'/containers/' + containerId + '/kill'),
                                         method: 'POST',
                                         fail: function (e) {
                                             errorHandler(e, "Could not kill TensorBoard container")
@@ -538,7 +544,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                         label: 'Refresh',
                                         isDefault: false,
                                         action: function(obj){
-                                            obj.$modal.find('iframe').prop('src',window.location.origin + rootUrl('/training/'+sessionId));
+                                            obj.$modal.find('iframe').prop('src',archivedTrainingViewUrl(sessionId));
                                         }
                                     }
                                 }
