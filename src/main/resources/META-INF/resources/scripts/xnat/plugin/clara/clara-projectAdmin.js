@@ -388,10 +388,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return rootUrl("/xapi/clara/train/project/"+projectId+"/"+id);
     };
     var liveTrainingViewUrl = function(id){
-        return window.location.origin + rootUrl('/training/'+id+'-live')
+        return window.location.origin + rootUrl('/training/'+id+'-live'+'/')
     };
     var archivedTrainingViewUrl = function(id){
-        return window.location.origin + rootUrl('/training/'+id)
+        return window.location.origin + rootUrl('/training/'+id+'/')
     };
 
     function viewTrainingExperimentLink(run){
