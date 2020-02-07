@@ -1,6 +1,6 @@
 /*
  * xnatx-clara: build
- * XNAT http://www.xnat.org
+ * XNAT https://www.xnat.org
  * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
@@ -13,7 +13,7 @@ buildscript {
     }
     repositories {
         mavenLocal()
-        maven { url "https://plugins.gradle.org/m2/" }
+        maven { url "https://plugins.gradle.org/m2" }
         mavenCentral()
         jcenter()
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
@@ -22,7 +22,7 @@ buildscript {
     dependencies {
         classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
         classpath "io.franzbecker:gradle-lombok:3.2.0"
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.8.RELEASE"
+        classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
         classpath "org.nrg.xnat:xnat-data-models:${vXnat}"
     }
 }
@@ -32,7 +32,6 @@ version vXnat
 
 apply plugin: "jacoco"
 apply plugin: "java"
-apply plugin: "maven"
 apply plugin: "maven-publish"
 apply plugin: "xnat-data-builder"
 apply plugin: "io.franzbecker.gradle-lombok"
@@ -40,7 +39,7 @@ apply plugin: "io.spring.dependency-management"
 
 repositories {
     mavenLocal()
-    maven { url "https://www.dcm4che.org/maven2/" }
+    maven { url "https://www.dcm4che.org/maven2" }
     jcenter()
     mavenCentral()
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
@@ -145,7 +144,7 @@ publishing.publications {
 
             root.appendNode("licenses").appendNode("license").with {
                 appendNode("name", "Simplified BSD 2-Clause License")
-                appendNode("url", "http://xnat.org/about/license.php")
+                appendNode("url", "https://xnat.org/about/license.php")
                 appendNode("distribution", "repo")
             }
 
