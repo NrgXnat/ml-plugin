@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.6-rsnademo-SNAPSHOT"
+        vXnat = "1.7.7-ML-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -23,7 +23,6 @@ buildscript {
         classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
         classpath "io.franzbecker:gradle-lombok:3.2.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
-        classpath "org.nrg.xnat:xnat-data-models:${vXnat}"
     }
 }
 
