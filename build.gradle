@@ -115,6 +115,9 @@ sourceSets.main {
 task fatJar(type: Jar) {
     zip64 true
     archiveBaseName = project.name + "-all"
+    // files and folders with '-dev' in their name
+    // will not be in the compiled jar
+    exclude "META-INF/**/*-dev**"
     from {
         configurations.compileAndInclude.collect { it.isDirectory() ? it : zipTree(it) }
     } {
