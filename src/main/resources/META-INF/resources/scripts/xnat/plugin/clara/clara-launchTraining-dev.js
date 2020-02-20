@@ -335,19 +335,24 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                             isDefault: true,
                                             action: function(saveDlg){
                                                 console.log(_editor.getValue().code);
-                                                $.ajax({
-                                                    method: 'POST',
+                                                XNAT.xhr.postJSON({
                                                     url: submitConfigUrl(),
-                                                    contentType: 'application/json',
-                                                    processData: false,
-                                                    data: JSON.stringify(JSON.parse(_editor.aceEditor.getSession().getValue()))
+                                                    data: _editor.aceEditor.getSession().getValue()
                                                 }).done(function(){
-                                                    XNAT.plugin.clara.projectTrainingConfigs.init();
-                                                    XNAT.ui.banner.top(2000, 'Training config saved.', 'success');
-                                                    saveDlg.close();
-                                                    editorDlg.close();
+                                                    console.log('done?')
                                                 }).fail(function(jqXHR, textStatus, errorThrown){
-                                                    errorHandler(jqXHR);
+                                                    // errorHandler(jqXHR);
+                                                    console.warn(arguments)
+                                                }).always(function(jqXHR, textStatus, errorThrown){
+                                                    if (/ok/i.test(textStatus)) {
+                                                        XNAT.plugin.clara.projectTrainingConfigs.init();
+                                                        XNAT.ui.banner.top(2000, 'Training config saved.', 'success');
+                                                        saveDlg.close();
+                                                        editorDlg.close();
+                                                    }
+                                                    else {
+                                                        errorHandler(jqXHR);
+                                                    }
                                                 })
                                             }
                                         }
