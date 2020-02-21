@@ -342,19 +342,14 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                         XNAT.xhr.postJSON({
                             url: submitConfigUrl(),
-                            data: codeEditor.aceEditor.getSession().getValue()
-                        }).done(function(){
+                            data: codeEditor.aceEditor.getSession().getValue(),
+                            dataType: 'text' // the RESPONSE is the new experiment id for the config
+                        }).done(function(response, statusText, jqXHR){
 
-                            console.log('done?')
+                            console.log('done?');
+                            console.log(arguments);
 
-                        }).fail(function(jqXHR, textStatus, errorThrown){
-
-                            // errorHandler(jqXHR);
-                            console.warn(arguments)
-
-                        }).always(function(jqXHR, textStatus, errorThrown){
-
-                            if (/ok|success/i.test(textStatus)) {
+                            if (200 <= jqXHR.status < 300) {
 
                                 XNAT.plugin.clara.projectTrainingConfigs.init();
                                 XNAT.ui.banner.top(2000, 'Training config saved.', 'success');
@@ -365,6 +360,17 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             else {
                                 errorHandler(jqXHR);
                             }
+
+
+                        }).fail(function(response, statusText, jqXHR){
+
+                            // errorHandler(jqXHR);
+                            console.warn(arguments);
+                            errorHandler(jqXHR);
+
+                        }).always(function(response, statusText, jqXHR){
+
+                            console.log(arguments);
 
                         })
                     }
@@ -386,9 +392,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         });
 
         _editor.openEditor({
-            title: 'Edit Training Configuration For ' + opts.label,
+            title: cfgId ? 'Edit Training Configuration <b>' + opts.label + '</b>' : 'New Training Configuration',
             height: 680,
             classes: 'plugin-json',
+            footerContent: 'Save the above JSON as a new training configuration?',
             buttons: {
                 save: {
                     label: 'Save as New Config',
@@ -433,7 +440,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     // create a NEW config from scratch
     claraTrain.createConfig = function(opts){
-        return claraTrain.configEditor('', {}, opts);
+        return claraTrain.configEditor('', {}, opts || {});
     };
 
 

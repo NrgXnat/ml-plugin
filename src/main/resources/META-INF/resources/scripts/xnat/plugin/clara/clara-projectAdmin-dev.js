@@ -234,30 +234,86 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         });
 
         // add table header row
+        ptcTable.thead();
         ptcTable.tr()
             .th({addClass: 'left', html: '<b>Training Config Name</b>'})
             .th('<b>Default Params</b>')
             .th('<b>Actions</b>');
+
+        // make sure there's a <tbody>
+        ptcTable.tbody();
 
         function editConfigButton(configId,label){
             return spawn('button.btn.btn-sm.edit-config-button',{
                 html: "Edit Config",
                 data: { "configid":configId },
                 onclick: function(){
-                    XNAT.plugin.clara.claraTrain.configEditor(configId,{"readonly":false,"label":label})
+                    XNAT.plugin.clara.claraTrain.editConfig(configId, {"readonly": false, "label": label})
                 }
             });
         }
+
         function configLink(configId,label){
             return spawn('a',{ href: rootUrl('/data/experiments/'+configId+'?format=html') },label);
+        }
+
+        function renderConfigParams(config, $container) {
+            XNAT.xhr.getJSON({
+                url: getConfigParamsUrl(config.id),
+                success: function(data) {
+
+                    // winnow out container params from 
+                    // model config params and store 
+                    // in an object to display
+                    var params = [];
+                    var paramsObj = {};
+
+                    Object.keys(data).forEach(function (key) {
+                        paramsObj[key] = data[key];
+                        paramsObj[key].default = JSON.parse(data[key].default);
+                        params.push('' +
+                            // '<b>' +
+                            data[key].display +
+                            // '</b>' +
+                            // ' (' + key + ')' +
+                            '');
+                    });
+
+                    // insert config params into table cell
+                    $container.append(spawn('a|href=#!', {
+                        title: 'Click to view default params',
+                        html: params.join(', '),
+                        onclick: function(e){
+                            e.preventDefault();
+                            XNAT.dialog.message({
+                                title: 'Default Params',
+                                width: 600,
+                                maxHeight: 800,
+                                padding: 0,
+                                content: prettifyJSON(paramsObj),
+                                okLabel: 'Close'
+                            });
+                        }
+                    }));
+
+                    // container.innerHTML = keys.join(', ');
+
+                    // store config params in context object
+                    config.params = paramsObj;
+
+                },
+                failure: function (e) {
+                    errorHandler(e, "Could not retrieve params for config " + config.label + " for project " + projectId);
+                }
+            })
         }
 
         // get project configs
         XNAT.xhr.getJSON({
             url: getConfigsUrl(),
-            fail: function(e){ errorHandler(e,"Could not retrieve models for "+projectId)},
             success: function(data){
-                var configIndex = Object.keys(data);
+
+                var configIndex = Object.keys(data).sort();
 
                 projectTrainingConfigs.installedConfigs = configIndex.map(function(k, i){
                     return { "id": k, "label":data[k], "params": {} };
@@ -265,17 +321,25 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                 if(projectTrainingConfigs.installedConfigs.length){
                     projectTrainingConfigs.installedConfigs.forEach(function(config){
+
+                        var cfgParamsContainer = spawn('div.config-params');
+
                         ptcTable
                             .tr({
                                 // id: config.id,
+                                addClass: 'highlight',
                                 data: {
                                     'id': config.id,
                                     'config': config.label
                                 }
                             })
                             .td([['!', [configLink(config.id, config.label)]]])
-                            .td({addClass: "config-params"})
-                            .td([['div.center', [editConfigButton(config.id, config.label)]]])
+                            .td(null, [cfgParamsContainer])
+                            .td([['div.center', [editConfigButton(config.id, config.label)]]]);
+                        
+                        // get the config params and render them to the cell
+                        renderConfigParams(config, $(cfgParamsContainer))
+                        
                     });
                 }
                 else {
@@ -289,42 +353,43 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 if (isFunction(callback)) {
                     callback(ptcTable.table);
                 }
-            }
+            },
+            failure: function(e){ errorHandler(e,"Could not retrieve models for "+projectId)}
         })
     };
 
-    projectTrainingConfigs.showParams = function(table){
-        var $table = $(table);
-        // populateParams after individual REST calls complete
-        if(projectTrainingConfigs.installedConfigs.length){
-            projectTrainingConfigs.installedConfigs.forEach(function(config){
-                XNAT.xhr.getJSON({
-                    url: getConfigParamsUrl(config.id),
-                    fail: function(e){ errorHandler(e,"Could not retrieve params for config "+config.label+" for project "+projectId); },
-                    success: function(data){
-                        // winnow out container params from model config params and store in an object to display
-                        var params = [],
-                            paramsObj = {},
-                            keys = Object.keys(data);
-                        keys.forEach(function(key){
-                            params.push(data[key].display + ": "+data[key].default);
-                            paramsObj[key] = data[key];
-                        });
-
-                        // append config params to table
-                        var $cell = $table.find('tr#'+config.id).find('.config-params');
-                        $cell.append(params.join('<br>'));
-
-                        // store config params in context object
-                        config.params = paramsObj;
-                    }
-                })
-            });
-        }
-
-        // also show config counts
-        showCounts("config")
-    };
+    // projectTrainingConfigs.showParams = function(table){
+    //     var $table = $(table);
+    //     // populateParams after individual REST calls complete
+    //     if(projectTrainingConfigs.installedConfigs.length){
+    //         projectTrainingConfigs.installedConfigs.forEach(function(config){
+    //             XNAT.xhr.getJSON({
+    //                 url: getConfigParamsUrl(config.id),
+    //                 fail: function(e){ errorHandler(e,"Could not retrieve params for config "+config.label+" for project "+projectId); },
+    //                 success: function(data){
+    //                     // winnow out container params from model config params and store in an object to display
+    //                     var params = [],
+    //                         paramsObj = {},
+    //                         keys = Object.keys(data);
+    //                     keys.forEach(function(key){
+    //                         params.push(data[key].display + ": "+data[key].default);
+    //                         paramsObj[key] = data[key];
+    //                     });
+    //
+    //                     // append config params to table
+    //                     var $cell = $table.find('tr#'+config.id).find('.config-params');
+    //                     $cell.append(params.join('<br>'));
+    //
+    //                     // store config params in context object
+    //                     config.params = paramsObj;
+    //                 }
+    //             })
+    //         });
+    //     }
+    //
+    //     // also show config counts
+    //     showCounts("config")
+    // };
 
     function showCounts(item){
         var cssClass="."+item+"-count";
@@ -352,23 +417,26 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     }
 
     projectTrainingConfigs.init = function(){
-        var $configList = $('div#proj-clara-training-config-list-container');
-        $configList.empty();
-        projectTrainingConfigs.table($configList, projectTrainingConfigs.showParams);
+
+        var $configList = $('div#proj-clara-training-config-list-container').empty();
+
+        projectTrainingConfigs.table($configList);
 
         var $footer = $configList.closest('.panel').find('.panel-footer').empty();
-        var newConfig = spawn('button.new-config.btn.btn-sm.submit', {
-            html: 'New Training Config',
-            // onclick: function(){
-            //     XNAT.plugin.collections.collectionCreator.open();
-            // }
-        });
 
         // add the 'add new' button to the panel footer
-        $footer.append(spawn('div.pull-right', [
-            newConfig
+        $footer.append(spawn('!', [
+            ['div.pull-right', [
+                ['button.new-config.btn.btn-sm.submit', {
+                    html: 'New Training Config',
+                    onclick: function(){
+                        XNAT.plugin.clara.claraTrain.createConfig();
+                    }
+                }]
+            ]],
+            ['div.clear.clearfix']
         ]));
-        $footer.append(spawn('div.clear.clearFix'));
+
     };
 
     try {
