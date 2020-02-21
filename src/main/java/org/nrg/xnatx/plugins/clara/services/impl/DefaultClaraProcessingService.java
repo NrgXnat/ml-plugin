@@ -37,6 +37,7 @@ import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.action.ServerException;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
@@ -57,6 +58,7 @@ import org.nrg.xdat.security.SecurityManager;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequest;
+import org.nrg.xnat.utils.CatalogUtils;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.models.DataSetExperiment;
 import org.nrg.xnatx.plugins.clara.models.DataSetModel;
@@ -477,7 +479,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
                                                                  .map(XnatResourcecatalog.class::cast)
                                                                  .findAny();
             if (tryCatalog.isPresent()) {
-                final CatCatalogBean                 catalog     = tryCatalog.get().getCleanCatalog(image.getArchiveRootPath(), true, user, null);
+                final CatalogUtils.CatalogData catalogData = CatalogUtils.CatalogData.getOrCreateAndClean(image.getArchiveRootPath(), tryCatalog.get(), true, image.getProject());
+                final CatCatalogBean           catalog     = catalogData.catBean;
                 final Optional<CatCatalogMetafieldI> tryLocation = catalog.getMetafields_metafield().stream().filter(field -> StringUtils.equals("CATALOG_LOCATION", field.getName())).findAny();
                 final String                         parentPath;
                 if (tryLocation.isPresent()) {
@@ -493,7 +496,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
                     }
                 }
             }
-        } catch (BaseXnatExperimentdata.UnknownPrimaryProjectException e) {
+        } catch (BaseXnatExperimentdata.UnknownPrimaryProjectException | ServerException e) {
             throw new ClaraException(e);
         }
         return "";
