@@ -33,12 +33,12 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
      * GLOBAL FUNCTIONS *
      * ================ */
 
-    var undefined,
-        projectId = XNAT.data.context.project;
-        rootUrl = XNAT.url.rootUrl,
-        restUrl = XNAT.url.restUrl,
-        csrfUrl = XNAT.url.csrfUrl,
-        xml2json = new X2JS();
+    var undef;
+    var projectId = XNAT.data.context.project || getQueryStringValue('project');
+    var rootUrl   = XNAT.url.rootUrl;
+    var restUrl   = XNAT.url.restUrl;
+    var csrfUrl   = XNAT.url.csrfUrl;
+    var xml2json  = new X2JS();
 
     function spacer(width) {
         return spawn('i.spacer', {
@@ -57,7 +57,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     function errorHandler(e, title, closeAll) {
         console.log(e);
         title = (title) ? 'Error Found: ' + title : 'Error';
-        closeAll = (closeAll === undefined) ? true : closeAll;
+        closeAll = (closeAll === undef) ? true : closeAll;
         var errormsg = (e.statusText) ? '<p><strong>Error ' + e.status + ': ' + e.statusText + '</strong></p><p>' + e.responseText + '</p>' : e;
         XNAT.dialog.open({
             width: 450,
