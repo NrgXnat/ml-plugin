@@ -435,8 +435,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         final DataSetModel model = new DataSetModel();
         model.setName(collection.getName());
         model.setDescription(collection.getDescription());
-        final String imagesTag = collection.getImagesSeriesDescription();
-        final String labelsTag = collection.getLabelsSeriesDescription();
+        final String imagesTag = collection.getImageSeriesDescription();
+        final String labelsTag = collection.getLabelSeriesDescription();
 
         model.getTraining().addAll(collection.getTrainingExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
         model.getValidation().addAll(collection.getValidationExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
