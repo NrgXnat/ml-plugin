@@ -195,16 +195,16 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
 
         final Map<String, String> parameterMap = session.getParameterMap();
         parameterMap.put("session", sessionId);
-        parameterMap.put("model", session.getModel_ModelId());
+        parameterMap.put("model", session.getModelId());
         parameterMap.put("project", session.getProject());
 
         final LaunchTrainingRequestData data = LaunchTrainingRequestData.builder()
                                                                         .processingId(session.getProcessingId())
                                                                         .label(session.getLabel())
                                                                         .sessionId(sessionId)
-                                                                        .modelId(session.getModel_ModelId())
-                                                                        .configurationId(session.getTrainconfig_TrainconfigId())
-                                                                        .collectionId((Long) session.getDataset())
+                                                                        .modelId(session.getModelId())
+                                                                        .configurationId(session.getTrainconfigId())
+                                                                        .collectionId((Long) session.getDatasetId())
                                                                         .username(user.getUsername())
                                                                         .parameters(parameterMap)
                                                                         .build();
@@ -346,9 +346,9 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             session.setLaunchtime(launchTime);
             session.setLabel(StringUtils.isNotBlank(label) ? label : generateTrainingSessionLabel(model, configuration, collection, launchTime));
             session.setProject(project);
-            session.setTrainconfig(configuration);
-            session.setModel(model);
-            session.setDataset(collection.getId());
+            session.setTrainconfigId(configuration.getId());
+            session.setModelId(model.getId());
+            session.setDatasetId(collection.getId());
             session.setStatus(STATUS_CREATED);
             session.setParameterMap(parameters);
         } catch (Exception e) {
@@ -514,9 +514,9 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             final ClaraTrainsession session = retrieveTrainingSession(user, sessionId);
             attributes.put("id", session.getId());
             attributes.put("label", session.getLabel());
-            attributes.put("modelId", session.getModel_ModelId());
-            attributes.put("collectionId", Long.toString((Long) ObjectUtils.defaultIfNull(session.getDataset(), 0L)));
-            attributes.put("configId", session.getTrainconfig_TrainconfigId());
+            attributes.put("modelId", session.getModelId());
+            attributes.put("collectionId", Long.toString((Long) ObjectUtils.defaultIfNull(session.getDatasetId(), 0L)));
+            attributes.put("configId", session.getTrainconfigId());
             attributes.put("status", session.getStatus());
             attributes.put("processingId", session.getProcessingId());
             attributes.put("parameters", session.getParameters());
