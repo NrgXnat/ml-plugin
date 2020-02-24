@@ -8,7 +8,7 @@ $page.setTitle("Clara Training Dashboard")
 
 <div class="content-tabs xnat-tab-container" style="display: block;">
 
-    <div class="xnat-nav-tabs top">
+    <div class="xnat-nav-tabs side left pull-left">
         <ul class="nav tab-group" id="clara-ui-project-tab-group" style="display: block;">
             <li class="tab active" data-tab="project-clara-model">
                 <a title="Installed Models" href="#project-clara-model">Installed Models <span class="model-count"></span></a>
@@ -23,7 +23,7 @@ $page.setTitle("Clara Training Dashboard")
     </div>
 
 
-    <div class="xnat-tab-content bottom">
+    <div class="xnat-tab-content side right pull-right">
         <div class="tab-pane active" data-name="projectClaraModelTab" data-tab="project-clara-model">
             <div class="panel panel-default" style="" id="project-clara-model-panel">
                 <div class="panel-heading">
@@ -86,7 +86,7 @@ $page.setTitle("Clara Training Dashboard")
     </div>
 </div>
 
-<script src="$content.getURI("/scripts/xnat/plugin/clara/clara-projectAdmin-dev.js")"></script>
+<script src="$content.getURI("/scripts/xnat/plugin/clara/clara-projectAdmin.js")"></script>
 <script src="$content.getURI("/scripts/xnat/plugin/collections/collection-projectAdmin.js")"></script>
 <script src="$content.getURI("/scripts/xnat/plugin/collections/create-collection.js")"></script>
-<script src="$content.getURI("/scripts/xnat/plugin/clara/clara-launchTraining-dev.js")"></script>
+<script src="$content.getURI("/scripts/xnat/plugin/clara/clara-launchTraining.js")"></script>
