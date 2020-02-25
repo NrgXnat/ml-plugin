@@ -257,11 +257,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             return spawn('a',{ href: rootUrl('/data/experiments/'+configId+'?format=html') },label);
         }
 
-        function renderConfigParams(config, $container) {
-            XNAT.xhr.getJSON({
-                url: getConfigParamsUrl(config.id),
-                success: function(data) {
 
+        function parseConfigDefaultParams(config, data){
                     // winnow out container params from
                     // model config params and store
                     // in an object to display
@@ -279,32 +276,221 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             '');
                     });
 
+            // store config params in context object
+            config.params = paramsObj;
+            config.paramKeys = params;
+
+            return {
+                params: config.params,
+                paramKeys: config.paramKeys
+            };
+
+        }
+
+
+        function getConfigDefaultParams(config, success, failure){
+            return XNAT.xhr.getJSON(getConfigParamsUrl(config.id)).done(function(data){
+                if (success && isFunction(success)) {
+                    success.apply(this, arguments);
+                }
+            }).fail(function(e){
+                if (failure && isFunction(failure)) {
+                    failure.apply(this, arguments);
+                }
+                errorHandler(e, 'Could not retrieve params for config ' + config.label + ' for project ' + projectId);
+            });
+        }
+
+
+        function editConfigDefaultParams(id, defaults){
+
+            var paramOptions = [
+                {
+                    name: 'train_summary_recording_interval',
+                    display: "!training.attributes.train_summary_recording_interval!",
+                    description: ''
+                },
+                {
+                    name: 'multi_gpu',
+                    display: "Multi-GPU",
+                    description: ''
+                },
+                {
+                    name: 'epochs',
+                    display: 'Epochs',
+                    description: ''
+                },
+                {
+                    name: 'train',
+                    display: "!training.attributes.train!",
+                    description: ''
+                },
+                {
+                    name: 'validate',
+                    display: "!training.attributes.validate!",
+                    description: ''
+                },
+                {
+                    name: 'num_training_epoch_per_valid',
+                    display: "Validation Frequency in Epochs",
+                    description: ''
+                },
+                {
+                    name: 'learning_rate',
+                    display: "Learning Rate",
+                    description: ''
+                },
+                {
+                    name: 'use_scanning_window',
+                    display: "!training.attributes.use_scanning_window!",
+                    description: ''
+                },
+                null
+            ];
+
+
+            // define the columns here to make sure we have matching <th> and <td> cells
+            function tableColumns(param){
+                param = param || {};
+                return [
+                    {
+                        th: ['th', {
+                            style: { background: 'none' }
+                        }, [
+                            spawn('b', 'Param Name')
+                        ]],
+                        td: ['td.right.text-right', {
+                            style: { width: '50%' }
+                        }, [
+                            spawn('b', { title: param.display }, param.name)
+                        ]]
+                    },
+                    {
+                        th: ['th', { style: { background: 'none' } }, [
+                            spawn('b', 'Configurable?')
+                        ]],
+                        td: ['td.left.text-left', { style: { width: '50%' } }, [
+                            XNAT.ui.input.switchbox({
+                                value: param.name,
+                                name: param.name,
+                                title: param.display,
+                                checked: defaults.hasOwnProperty(param.name),
+                                onText: param.onText || 'Configurable',
+                                offText: param.offText || 'Not Configurable'
+                            }).get()
+                        ]]
+                    }
+                ];
+            }
+
+            XNAT.dialog.open({
+                title: 'Edit Config Defaults',
+                content: XNAT.ui.panel.init({
+                    header: false,
+                    border: false,
+                    padding: 0,
+                    body: spawn('table.xnat-table.clean', {
+                            style: { width: '100%', border: 'none' }
+                        }, [
+                            ['thead', [
+                                ['tr', tableColumns().map(function(col, i){
+                                    return spawn.apply(null, col.th)
+                                })]
+                            ]],
+                            ['tbody', paramOptions.map(function(param, i){
+                                return !param ? '' : ['tr', tableColumns(param).map(function(col, i){
+                                    return spawn.apply(null, col.td)
+                                })]
+                            })]
+                        ]
+                    ),
+                    footer: '' ||
+                        false //||
+                    // [
+                    //     ['div.pull-right.float-right.text-right', [
+                    //         ['button|type=button.btn.btn1', {
+                    //             onclick: function (e) {
+                    //                 e.preventDefault();
+                    //
+                    //             }
+                    //         }, 'Save Config Defaults']
+                    //     ]],
+                    //     ['div.clear.clearfix']
+                    // ]
+                }).get(),
+                buttons: [
+                    {
+                        label: 'Save',
+                        isDefault: true,
+                        close: false,
+                        action: function(dlg){
+                            var setDefaults = dlg.dialog$.find('input:checked').toArray().map(function(input){
+                                return input.name
+                            });
+                            console.log(setDefaults);
+                            XNAT.xhr.putJSON({
+                                url: rootUrl('/xapi/clara/config/project/' + projectId + '/' + id + '/parameters'),
+                                data: JSON.stringify(setDefaults)
+                            }).done(function(){
+                                dlg.close(100);
+                            });
+                            // XNAT.dialog.message('Saving...', 'Going to save now...', 'Save', function(msg){
+                            //     console.log('do the save');
+                            //     obj.dialog$.fadeOut(2000, function(){
+                            //         obj.destroy()
+                            //     });
+                            // })
+                        }
+                    },
+                    {
+                        label: 'Cancel',
+                        close: true
+                    }
+                ]
+            })
+        }
+
+        function renderConfigParams(config, $container){
+            getConfigDefaultParams(config).done(function(data){
+
+                var obj = parseConfigDefaultParams(config, data);
+                var noDefaults = isEmptyObject(obj.params);
+
                     // insert config params into table cell
-                    $container.append(spawn('a|href=#!', {
-                        title: 'Click to view default params',
-                        html: params.join(', '),
+                $container.append(spawn('div.center', [
+                        ['button.btn.btn-sm', {
+                            title: 'View Defaults',
+                            classes: noDefaults ? 'disabled' : '',
+                            disabled: noDefaults,
+                            html: 'View Defaults',
                         onclick: function(e){
                             e.preventDefault();
                             XNAT.dialog.message({
                                 title: 'Default Params',
                                 width: 600,
                                 maxHeight: 800,
-                                padding: 0,
-                                content: prettifyJSON(paramsObj),
+                                    // padding: 0,
+                                    content: noDefaults
+                                        ? 'No defaults specified.'
+                                        : prettifyJSON(obj.params),
                                 okLabel: 'Close'
                             });
                         }
-                    }));
-
-                    // container.innerHTML = keys.join(', ');
-
-                    // store config params in context object
-                    config.params = paramsObj;
-
-                },
-                failure: function (e) {
-                    errorHandler(e, "Could not retrieve params for config " + config.label + " for project " + projectId);
+                        }],
+                        spacer(10),
+                        ['button.btn.btn-sm', {
+                            title: 'Edit Defaults',
+                            html: 'Edit Defaults',
+                            // data: {
+                            //     params: obj.paramKeys.join(',')
+                            // },
+                            onclick: function(e){
+                                e.preventDefault();
+                                editConfigDefaultParams(config.id, obj.params)
                 }
+                        }]
+                    ])
+                );
             })
         }
 
@@ -502,7 +688,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 '85%',
                                 {
                                     footer: {
-                                        content: "If content does not load successfully, try refreshing the window.",
+                                        content: "If content does not load successfully, try refreshing the window."
                                     },
                                     buttons: {
                                         close: {
@@ -608,7 +794,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     })
                                 },
                                 footer: {
-                                    content: "If content does not load successfully, try refreshing the window.",
+                                    content: "If content does not load successfully, try refreshing the window."
                                 },
                                 buttons: {
                                     close: {
