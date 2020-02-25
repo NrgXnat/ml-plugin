@@ -37,6 +37,7 @@ import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.action.ServerException;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
@@ -57,6 +58,7 @@ import org.nrg.xdat.security.SecurityManager;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequest;
+import org.nrg.xnat.utils.CatalogUtils;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.models.DataSetExperiment;
 import org.nrg.xnatx.plugins.clara.models.DataSetModel;
@@ -193,16 +195,16 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
 
         final Map<String, String> parameterMap = session.getParameterMap();
         parameterMap.put("session", sessionId);
-        parameterMap.put("model", session.getModel_ModelId());
+        parameterMap.put("model", session.getModelId());
         parameterMap.put("project", session.getProject());
 
         final LaunchTrainingRequestData data = LaunchTrainingRequestData.builder()
                                                                         .processingId(session.getProcessingId())
                                                                         .label(session.getLabel())
                                                                         .sessionId(sessionId)
-                                                                        .modelId(session.getModel_ModelId())
-                                                                        .configurationId(session.getTrainconfig_TrainconfigId())
-                                                                        .collectionId((Long) session.getDataset())
+                                                                        .modelId(session.getModelId())
+                                                                        .configurationId(session.getTrainconfigId())
+                                                                        .collectionId((Long) session.getDatasetId())
                                                                         .username(user.getUsername())
                                                                         .parameters(parameterMap)
                                                                         .build();
@@ -344,9 +346,9 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             session.setLaunchtime(launchTime);
             session.setLabel(StringUtils.isNotBlank(label) ? label : generateTrainingSessionLabel(model, configuration, collection, launchTime));
             session.setProject(project);
-            session.setTrainconfig(configuration);
-            session.setModel(model);
-            session.setDataset(collection.getId());
+            session.setTrainconfigId(configuration.getId());
+            session.setModelId(model.getId());
+            session.setDatasetId(collection.getId());
             session.setStatus(STATUS_CREATED);
             session.setParameterMap(parameters);
         } catch (Exception e) {
@@ -477,7 +479,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
                                                                  .map(XnatResourcecatalog.class::cast)
                                                                  .findAny();
             if (tryCatalog.isPresent()) {
-                final CatCatalogBean                 catalog     = tryCatalog.get().getCleanCatalog(image.getArchiveRootPath(), true, user, null);
+                final CatalogUtils.CatalogData catalogData = CatalogUtils.CatalogData.getOrCreateAndClean(image.getArchiveRootPath(), tryCatalog.get(), true, image.getProject());
+                final CatCatalogBean           catalog     = catalogData.catBean;
                 final Optional<CatCatalogMetafieldI> tryLocation = catalog.getMetafields_metafield().stream().filter(field -> StringUtils.equals("CATALOG_LOCATION", field.getName())).findAny();
                 final String                         parentPath;
                 if (tryLocation.isPresent()) {
@@ -493,7 +496,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
                     }
                 }
             }
-        } catch (BaseXnatExperimentdata.UnknownPrimaryProjectException e) {
+        } catch (BaseXnatExperimentdata.UnknownPrimaryProjectException | ServerException e) {
             throw new ClaraException(e);
         }
         return "";
@@ -511,9 +514,9 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             final ClaraTrainsession session = retrieveTrainingSession(user, sessionId);
             attributes.put("id", session.getId());
             attributes.put("label", session.getLabel());
-            attributes.put("modelId", session.getModel_ModelId());
-            attributes.put("collectionId", Long.toString((Long) ObjectUtils.defaultIfNull(session.getDataset(), 0L)));
-            attributes.put("configId", session.getTrainconfig_TrainconfigId());
+            attributes.put("modelId", session.getModelId());
+            attributes.put("collectionId", Long.toString((Long) ObjectUtils.defaultIfNull(session.getDatasetId(), 0L)));
+            attributes.put("configId", session.getTrainconfigId());
             attributes.put("status", session.getStatus());
             attributes.put("processingId", session.getProcessingId());
             attributes.put("parameters", session.getParameters());

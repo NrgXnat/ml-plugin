@@ -168,19 +168,17 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
     }
 
     protected String resolveIdOrLabelInProject(final String project, final String idOrLabel) throws NotFoundException {
-        final boolean hasProject = StringUtils.isNotBlank(project);
-        if (hasProject) {
+        if (StringUtils.isNotBlank(project)) {
             try {
                 return _template.queryForObject(_queryObjectInProjectByIdOrLabel, new MapSqlParameterSource(PROJECT_PARAMETER, project).addValue(ID_OR_LABEL_PARAMETER, idOrLabel), String.class);
             } catch (EmptyResultDataAccessException e) {
                 throw new NotFoundException(getNotFoundMessage(project, idOrLabel));
             }
         }
-        try {
-            return _template.queryForObject(_queryObjectById, new MapSqlParameterSource(PROJECT_PARAMETER, project).addValue(ID_OR_LABEL_PARAMETER, idOrLabel), String.class);
-        } catch (EmptyResultDataAccessException e) {
-            throw new NotFoundException(getNotFoundMessage(idOrLabel));
+        if (checkAnyObjectExistsById(idOrLabel)) {
+            return idOrLabel;
         }
+        throw new NotFoundException(getNotFoundMessage(idOrLabel));
     }
 
     protected String getNotFoundMessage(final String project, final String idOrLabel) {

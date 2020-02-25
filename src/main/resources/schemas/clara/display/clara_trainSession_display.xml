@@ -84,8 +84,8 @@
             <MappingColumn schemaField="clara:trainSession.ID" queryField="expt_id"/>
         </MappingColumns>
     </DisplayField>
-    <DisplayField id="DATASET" header="dataset" visible="true" searchable="true">
-        <DisplayFieldElement name="Field1" schema-element="clara:trainSession/dataset"/>
+    <DisplayField id="DATASET_ID" header="Data Set ID" visible="true" searchable="true">
+        <DisplayFieldElement name="Field1" schema-element="clara:trainSession/dataset_id"/>
     </DisplayField>
     <DisplayField id="PARAMETERS" header="parameters" visible="true" searchable="true">
         <DisplayFieldElement name="Field1" schema-element="clara:trainSession/parameters"/>
@@ -108,7 +108,7 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET"/>
+        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
@@ -120,7 +120,7 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET"/>
+        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
@@ -132,7 +132,7 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET"/>
+        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
@@ -144,7 +144,7 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET"/>
+        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
@@ -156,7 +156,7 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET"/>
+        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
