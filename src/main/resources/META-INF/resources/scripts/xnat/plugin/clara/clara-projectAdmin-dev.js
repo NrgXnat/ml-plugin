@@ -187,12 +187,74 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             var $footer = $modelList.parents('.panel').find('.panel-footer');
             var newModel = spawn('button.new-model.btn.btn-sm.submit', {
                 html: 'Install New Model',
-                onclick: function(){
+                onclick: function(e){
+
+                    e.preventDefault();
+
                     // XNAT.plugin.collections.collectionCreator.open();
-                    XNAT.dialog.message({
-                        title: 'Feature Not Supported',
-                        content: 'Currently, models can only be installed by bash script. See a site admin for help.'
-                    })
+                    // XNAT.dialog.message({
+                    //     title: 'Feature Not Supported',
+                    //     content: 'Currently, models can only be installed by bash script. See a site admin for help.'
+                    // })
+
+                    // form with file input to render
+                    var modelNameInput = spawn('input|type=text|name=model-name|size=30|placeholder=Model Name|required');
+
+                    var fileForm$ = $.spawn('form#model-upload', {
+                        style: { padding: '10px', fontSize: '13px' }
+                    }, [
+                        ['p', ['Training Model Name: ', modelNameInput]],
+                        ['p', 'Select a Training Model to upload:'],
+                        // ['input|type=hidden|name=projectId', {
+                        //     // pick up value of selected PACS
+                        //     value: $('#select-pacs').val()
+                        // }],
+                        ['br'],
+                        ['input|type=file|name=modelFile|accept=.zip,.tgz,.tar.gz|required']
+                    ]);
+
+                    var fileForm = fileForm$[0];
+
+                    XNAT.dialog.open({
+                        title: 'Upload Training Model',
+                        width: 320,
+                        content: fileForm,
+                        beforeShow: function(obj){
+                            modelNameInput.classList.remove('error');
+                            modelNameInput.classList.remove('invalid');
+                        },
+                        okLabel: 'Upload',
+                        okClose: false,
+                        okAction: function(obj){
+                            var modelName = modelNameInput.value;
+                            if (!modelName) {
+                                XNAT.dialog.message('Error', 'The Model Name is required');
+                                modelNameInput.classList.add('error');
+                                modelNameInput.classList.add('invalid');
+                                return false;
+                            }
+                            var postModel = XNAT.xhr.post({
+                                url: rootUrl('/xapi/clara/models/model/' + projectId + '/' + modelNameInput.value),
+                                data: (new FormData(fileForm)),
+                                cache: false,
+                                contentType: false,
+                                processData: false,
+                                dataType: 'text', // what's the RESPONSE?
+                                success: function(data){
+                                    console.log(data);
+                                    var results = [];
+                                    obj.close();
+                                    XNAT.ui.banner.top(3000, 'Training Model uploaded.', 'success');
+                                },
+                                failure: function(){
+                                    console.warn('error...');
+                                    console.warn(arguments);
+                                    XNAT.dialog.message('Error', 'An error occurred uploading the Training Model.');
+                                }
+                            });
+                        }
+                    });
+
                 }
             });
 
@@ -361,20 +423,16 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 param = param || {};
                 return [
                     {
-                        th: ['th', {
-                            style: { background: 'none' }
-                        }, [
-                            spawn('b', 'Param Name')
+                        th: ['th', { style: { background: 'none' }}, [
+                            ['b', 'Param Name']
                         ]],
-                        td: ['td.right.text-right', {
-                            style: { width: '50%' }
-                        }, [
-                            spawn('b', { title: param.display }, param.name)
+                        td: ['td.right.text-right', { style: { width: '50%' }}, [
+                            ['b', { title: param.display }, param.name]
                         ]]
                     },
                     {
                         th: ['th', { style: { background: 'none' } }, [
-                            spawn('b', 'Configurable?')
+                            ['b', 'Configurable?']
                         ]],
                         td: ['td.left.text-left', { style: { width: '50%' } }, [
                             XNAT.ui.input.switchbox({
@@ -475,7 +533,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 XNAT.dialog.message({
                                     title: 'Default Params',
                                     width: 600,
-                                    maxHeight: 800,
+                                    // maxHeight: 800,
                                     // padding: 0,
                                     content: noDefaults
                                         ? 'No defaults specified.'
