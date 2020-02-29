@@ -1,12 +1,20 @@
 <!-- Sequence: 99 -->
 
+#set ($SITE_ROOT = $content.getURI(""))
+###set ($template = $data.getTemplateInfo())
+###set ($projectId = "#escapeHTML($!data.getParameters().getString('project'))")
+
 </ul>
 <ul>
     <li class="yuimenuitem">
         <a class="yuimenuitemlabel"
-           href="$link.setAction("XDATActionRouter").addPathInfo("xdataction","trainingDashboard").addPathInfo(
-               "search_element","xnat:projectData").addPathInfo("search_field","xnat:projectData.ID").addPathInfo(
-               "search_value","$!{project.getId()}").addPathInfo("popup","$!popup")">Training Dashboard</a>
+            ## eventually change link to:
+            ## /templates/screens/pages/clara/training/dashboard.vm
+            ## href="${SITE_ROOT}/app/template/Page.vm?view=clara/training/dashboard&project=$!{project.getId()}"
+            href="$link.setAction("XDATActionRouter").addPathInfo("xdataction","trainingDashboard").addPathInfo(
+                "search_element","xnat:projectData").addPathInfo("search_field","xnat:projectData.ID").addPathInfo(
+                "search_value","$!{project.getId()}").addPathInfo("popup","$!popup")"
+        >Training Dashboard</a>
     </li>
 </ul>
 <ul>
