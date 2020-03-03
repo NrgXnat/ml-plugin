@@ -1,7 +1,7 @@
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
-    <h3>NVIDIA Clara Training project readiness panel</h3>
+    <h3>Manage Machine Learning Capabilities in this Project</h3>
     <div class="message">
-        If you intend to use this project for NVIDIA training, you must have at least one model installed, one or more training configurations, a defined data collection, and an enabled command that can launch training.
+        Enable or disable dashboards for AI-assisted workflows: Model training, Validation and testing, or Inference. Each dashboard type requires associated processing commands to be enabled. <a href="javascript:void" class="open-ml-help-dialog">Need Help?</a>
     </div>
     <div class="panel-element" data-name="">
         <div class="element-label">Models Installed</div>
@@ -92,6 +92,14 @@
         $(function() {
             XNAT.plugin.clara.projectInit(XNAT.data.context.projectId);
         });
+
+        $(document).on('click','.open-ml-help-dialog',function(e){
+            e.preventDefault();
+            XNAT.dialog.open({
+                title: 'Help using the Machine Learning control panel',
+                content: '<p>Help will go here</p>'
+            })
+        })
 
     }));
 
