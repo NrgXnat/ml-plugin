@@ -306,7 +306,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         ptcTable.thead();
         ptcTable.tr()
                 .th({ addClass: 'left', html: '<b>Training Config Name</b>' })
-                .th('<b>Default Params</b>')
+                .th('<b>Configurable Params</b>')
                 .th('<b>Actions</b>');
 
         // make sure there's a <tbody>
