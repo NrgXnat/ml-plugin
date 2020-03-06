@@ -163,6 +163,7 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
         final String uri = UriParserUtils.getArchiveUri(_experiment);
         try {
             return _catalogService.createAndInsertResourceCatalog(user, uri, null, name, "Creating resource catalog \"" + name + "\" for Clara data object \"" + getLabel() + "\" in project " + getProject(), format, content);
+            //      CatalogService.createAndInsertResourceCatalog(UserI String Integer     String    String                                                                        String;Ljava/lang/String;[Ljava/lang/String;)Lorg/nrg/xdat/om/XnatResourcecatalog;
         } catch (Exception e) {
             throw new ClaraException(user, e, "An error occurred trying to create a catalog for archive location " + uri);
         }

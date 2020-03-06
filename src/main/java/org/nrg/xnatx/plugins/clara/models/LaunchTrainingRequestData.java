@@ -13,7 +13,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import java.io.Serializable;
 import java.util.Map;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -29,7 +28,7 @@ import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequestData
 @Accessors(prefix = "_")
 public class LaunchTrainingRequestData extends ProcessingOperationRequestData implements Serializable {
     @Builder
-    public LaunchTrainingRequestData(final String label, final String sessionId, final String modelId, final String configurationId, final long collectionId, final String processingId, final String username, final Map<String, String> parameters) {
+    public LaunchTrainingRequestData(final String label, final String sessionId, final String modelId, final String configurationId, final String collectionId, final String processingId, final String username, final Map<String, String> parameters) {
         super(processingId, username, parameters);
         setLabel(label);
         setSessionId(sessionId);
@@ -55,5 +54,5 @@ public class LaunchTrainingRequestData extends ProcessingOperationRequestData im
     private String _configurationId;
 
     @ApiModelProperty(value = "Indicates the data collection to use for the training session.", required = true)
-    private long _collectionId;
+    private String _collectionId;
 }

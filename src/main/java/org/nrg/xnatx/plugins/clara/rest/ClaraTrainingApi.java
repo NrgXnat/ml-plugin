@@ -16,24 +16,20 @@ import static org.springframework.web.bind.annotation.RequestMethod.DELETE;
 import static org.springframework.web.bind.annotation.RequestMethod.GET;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
 import static org.springframework.web.bind.annotation.RequestMethod.PUT;
-import org.nrg.xdat.om.ClaraModel;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.HashMap;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
-import java.net.URI;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -50,7 +46,6 @@ import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
-import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.models.DataSetModel;
 import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
@@ -61,9 +56,8 @@ import org.springframework.core.io.InputStreamSource;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.xml.sax.SAXException;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Api("Clara Training Management API")
 @XapiRestController
@@ -134,7 +128,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "dataset/{collectionId}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public DataSetModel renderDataSet(final @PathVariable long collectionId) throws NotFoundException {
+    public DataSetModel renderDataSet(final @PathVariable String collectionId) throws NotFoundException {
         try {
             return getService().renderDataSet(getSessionUser(), collectionId);
         } catch (InsufficientPrivilegesException e) {
@@ -345,20 +339,18 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @ResponseBody
     public String createModel(final @PathVariable String sessionId, final @PathVariable String project, final @PathVariable String label,
                               @ApiParam("Indicates whether the best model should be used if it is different than the final model") @RequestParam(name = "useBestModel", required = false, defaultValue = "false") final boolean useBestModel) throws Exception {
-        ClaraTrainsession existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
+        final ClaraTrainsession existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
         final Map<String, InputStreamSource> sources = new HashMap<>();
-        List<XnatAbstractresourceI> results = existingSession.getSessionResults();
+        final List<XnatAbstractresourceI> results = existingSession.getSessionResults();
 
-        ArrayList<String> urisToCopy = new ArrayList<>();
+        final List<String> urisToCopy = new ArrayList<>();
         String resultsUri = ((XnatResourcecatalog)results.get(1)).getUri();
         File resultsFile = new File(resultsUri);
 
         if(useBestModel){
-            XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
+            final XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
             while (resultFilesIterator.hasNext()) {
-                URI nextUri = (URI) resultFilesIterator.next();
-                String filename = getLastBitFromUri(nextUri.getPath());
-
+                final String filename = getLastBitFromUri(resultFilesIterator.next().getPath());
                 if (filename.startsWith("model.ckpt")) {
                     urisToCopy.add(filename);
                 }
@@ -366,19 +358,17 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         }
         if(urisToCopy.isEmpty()) {
             //Use final model files unless user requested to use the best model and best model files exist
-            XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
+            final XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
             while (resultFilesIterator.hasNext()) {
-                URI nextUri = (URI) resultFilesIterator.next();
-                String filename = getLastBitFromUri(nextUri.getPath());
-
+                final String filename = getLastBitFromUri(resultFilesIterator.next().getPath());
                 if (filename.startsWith("model_final.ckpt")) {
                     urisToCopy.add(filename);
                 }
             }
         }
-        String catalogFilename = getLastBitFromUri(resultsUri);
-        String catalogDirectory = resultsUri.substring(0,resultsUri.length()-catalogFilename.length());
-        for(String filename:urisToCopy) {
+        final String catalogFilename = getLastBitFromUri(resultsUri);
+        final String catalogDirectory = resultsUri.substring(0,resultsUri.length()-catalogFilename.length());
+        for(final String filename:urisToCopy) {
             String stringPathToCopy = Paths.get(catalogDirectory, filename).toString();
             File fileToCopy = new File(stringPathToCopy);
             //Remove the _final in the filenames if it exists
@@ -386,9 +376,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
             sources.put(newFilename, new InputStreamResource(new FileInputStream(fileToCopy)));
         }
 
-        ClaraModel newClaraModel = _models.createClaraModel(getSessionUser(), project, label, sources);
-
-        return newClaraModel.getId();
+        return _models.createClaraModel(getSessionUser(), project, label, sources).getId();
     }
 
     private static String getLastBitFromUri(final String url) {

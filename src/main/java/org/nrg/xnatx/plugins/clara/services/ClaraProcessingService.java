@@ -20,10 +20,10 @@ import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.model.ClaraTrainconfigI;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.ClaraTrainsession;
+import org.nrg.xdat.om.SetsCollection;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnatx.plugins.clara.models.DataSetModel;
 import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
-import org.nrg.xnatx.plugins.collection.entities.DataCollection;
 
 @SuppressWarnings("unused")
 public interface ClaraProcessingService {
@@ -52,7 +52,7 @@ public interface ClaraProcessingService {
      * @return The newly created training session object.
      */
     @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
+    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final SetsCollection collection, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
 
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.
@@ -68,7 +68,7 @@ public interface ClaraProcessingService {
      * @return The newly created training session object.
      */
     @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
+    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final String modelId, final String configurationId, final String collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
 
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.  The
@@ -85,7 +85,7 @@ public interface ClaraProcessingService {
      * @return The newly created training session object.
      */
     @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
+    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String modelId, final String configurationId, final String collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException;
 
     /**
      * Renders the JSON for a specified data collection in Clara dataset format.
@@ -98,7 +98,7 @@ public interface ClaraProcessingService {
      * @throws NotFoundException When a data collection with the specified ID can't be found.
      */
     @Nonnull
-    DataSetModel renderDataSet(final UserI user, final long collectionId) throws NotFoundException, InsufficientPrivilegesException;
+    DataSetModel renderDataSet(final UserI user, final String collectionId) throws NotFoundException, InsufficientPrivilegesException;
 
     /**
      * Queues the training session for execution.
@@ -278,7 +278,7 @@ public interface ClaraProcessingService {
      */
     @SuppressWarnings("unchecked")
     @Nonnull
-    ClaraTrainsession createTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException;
+    ClaraTrainsession createTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final SetsCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException;
 
     /**
      * Gets the project, ID, and label of all training sessions accessible to the user.
