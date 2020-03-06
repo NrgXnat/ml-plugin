@@ -1,22 +1,28 @@
 package org.nrg.xnat.turbine.modules.screens;
+
+import java.io.FileNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.turbine.util.RunData;
 import org.apache.velocity.context.Context;
+import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xdat.turbine.modules.screens.SecureReport;
 
+@SuppressWarnings("unused")
+@Slf4j
 public class XDATScreen_report_clara_model extends SecureReport {
-    public static org.apache.log4j.Logger logger = org.apache.log4j.Logger.getLogger(XDATScreen_report_clara_model.class);
-    /* (non-Javadoc)
-     * @see org.nrg.xdat.turbine.modules.screens.SecureReport#finalProcessing(org.apache.turbine.util.RunData, org.apache.velocity.context.Context)
-     */
-    public void finalProcessing(RunData data, Context context) {
-        try{
-            org.nrg.xdat.om.ClaraModel om = new org.nrg.xdat.om.ClaraModel(item);
-            context.put("om",om);
-            System.out.println("Loaded om object (org.nrg.xdat.om.ClaraModel) as context parameter 'om'.");
-
-            setDefaultTabs("clara_model_summary_details");
-            cacheTabs(context, "clara_model/tabs");
+    @Override
+    public void finalProcessing(final RunData data, final Context context) {
+        final ClaraModel om = new ClaraModel(item);
+        context.put("om", om);
+        log.debug("Loaded ClaraModel with ID {} as context parameter 'om'.", om.getId());
+        setDefaultTabs(DEFAULT_TABS);
+        try {
+            cacheTabs(context, CLARA_MODEL_TABS);
+        } catch (FileNotFoundException e) {
+            log.warn("An error occurred trying to cache tabs from the folder {}", CLARA_MODEL_TABS);
         }
-        catch(Exception e){}
     }
+
+    private static final String CLARA_MODEL_TABS = "clara_model/tabs";
+    private static final String DEFAULT_TABS     = "clara_model_summary_details";
 }

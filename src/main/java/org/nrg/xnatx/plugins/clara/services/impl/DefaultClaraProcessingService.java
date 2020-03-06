@@ -53,6 +53,7 @@ import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.om.XnatImagescandata;
 import org.nrg.xdat.om.XnatImagesessiondata;
 import org.nrg.xdat.om.XnatResourcecatalog;
+import org.nrg.xdat.om.SetsCollection;
 import org.nrg.xdat.om.base.BaseXnatExperimentdata;
 import org.nrg.xdat.security.SecurityManager;
 import org.nrg.xdat.security.helpers.Permissions;
@@ -67,8 +68,7 @@ import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
-import org.nrg.xnatx.plugins.collection.entities.DataCollection;
-import org.nrg.xnatx.plugins.collection.services.DataCollectionService;
+import org.nrg.xnatx.plugins.collection.services.DatasetCollectionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.InputStreamSource;
@@ -82,7 +82,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class DefaultClaraProcessingService extends AbstractManagementService<ClaraTrainsession> implements ClaraProcessingService {
     @Autowired
-    public DefaultClaraProcessingService(final ClaraModelService models, final ClaraConfigurationService configurations, final DataCollectionService collections, final NamedParameterJdbcTemplate template, final SerializerService serializer, final ClaraResources resources) {
+    public DefaultClaraProcessingService(final ClaraModelService models, final ClaraConfigurationService configurations, final DatasetCollectionService collections, final NamedParameterJdbcTemplate template, final SerializerService serializer, final ClaraResources resources) {
         super(template, resources);
         _models = models;
         _configurations = configurations;
@@ -91,8 +91,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         _nullMessage = getMessage("processing.messages.null");
     }
 
-    public static String generateTrainingSessionLabel(final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Date launchTime) {
-        return model.getLabel() + "-" + configuration.getLabel() + "-" + collection.getName() + "-" + launchTime.getTime();
+    public static String generateTrainingSessionLabel(final ClaraModelI model, final ClaraTrainconfigI configuration, final SetsCollection collection, final Date launchTime) {
+        return model.getLabel() + "-" + configuration.getLabel() + "-" + collection.getLabel() + "-" + launchTime.getTime();
     }
 
     /**
@@ -106,7 +106,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
                                      launchModel.getLabel(),
                                      getModels().retrieveClaraModel(user, launchModel.getModelId()),
                                      getConfigurations().retrieveTrainingConfiguration(user, launchModel.getConfigurationId()),
-                                     getCollections().retrieve(launchModel.getCollectionId()),
+                                     getCollections().findById(user, launchModel.getCollectionId()),
                                      launchModel.getParameters());
     }
 
@@ -115,7 +115,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> submitted) throws ResourceAlreadyExistsException {
+    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final SetsCollection collection, final Map<String, String> submitted) throws ResourceAlreadyExistsException {
         final Map<String, String> parameters = ObjectUtils.defaultIfNull(submitted, Collections.emptyMap());
         final ClaraTrainsession saved = createTrainingSession(user, processingId, label, model, configuration, collection, parameters, session -> {
             try {
@@ -137,10 +137,10 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException {
+    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final String modelId, final String configurationId, final String collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException {
         try {
-            return launchTrainingSession(user, processingId, label, _models.retrieveClaraModel(user, modelId), _configurations.retrieveTrainingConfiguration(user, configurationId), _collections.get(collectionId), parameters);
-        } catch (org.nrg.framework.exceptions.NotFoundException e) {
+            return launchTrainingSession(user, processingId, label, _models.retrieveClaraModel(user, modelId), _configurations.retrieveTrainingConfiguration(user, configurationId), _collections.findById(user, collectionId), parameters);
+        } catch (NotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
     }
@@ -150,20 +150,20 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String modelId, final String configurationId, final long collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException {
+    public ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String modelId, final String configurationId, final String collectionId, final Map<String, String> parameters) throws NotFoundException, ResourceAlreadyExistsException {
         return launchTrainingSession(user, processingId, null, modelId, configurationId, collectionId, parameters);
     }
 
     @Nonnull
     @Override
-    public DataSetModel renderDataSet(final UserI user, final long collectionId) throws NotFoundException, InsufficientPrivilegesException {
+    public DataSetModel renderDataSet(final UserI user, final String collectionId) throws NotFoundException, InsufficientPrivilegesException {
         try {
-            final DataCollection collection = _collections.get(collectionId);
-            if (!Permissions.canReadProject(getJdbcTemplate(), user, collection.getProjectId())) {
-                throw new InsufficientPrivilegesException(user.getUsername(), collection.getProjectId(), Collections.singletonList(Long.toString(collectionId)));
+            final SetsCollection collection = _collections.findById(user, collectionId);
+            if (!Permissions.canReadProject(getJdbcTemplate(), user, collection.getProject())) {
+                throw new InsufficientPrivilegesException(user.getUsername(), collection.getProject(), Collections.singletonList(collectionId));
             }
             return getDataset(user, collection);
-        } catch (org.nrg.framework.exceptions.NotFoundException e) {
+        } catch (NotFoundException e) {
             throw new NotFoundException("No collection with ID " + collectionId + " found.");
         }
     }
@@ -204,7 +204,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
                                                                         .sessionId(sessionId)
                                                                         .modelId(session.getModelId())
                                                                         .configurationId(session.getTrainconfigId())
-                                                                        .collectionId((Long) session.getDatasetId())
+                                                                        .collectionId(session.getCollectionId())
                                                                         .username(user.getUsername())
                                                                         .parameters(parameterMap)
                                                                         .build();
@@ -333,10 +333,10 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @SafeVarargs
     @Nonnull
     @Override
-    public final ClaraTrainsession createTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final DataCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException {
+    public final ClaraTrainsession createTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final SetsCollection collection, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException {
         final String project = model.getProject();
-        if (Stream.of(project, configuration.getProject(), collection.getProjectId()).distinct().count() != 1) {
-            throw new ClaraException(getMessage("processing.messages.mismatchedProjects", project, configuration.getProject(), collection.getProjectId()));
+        if (Stream.of(project, configuration.getProject(), collection.getProject()).distinct().count() != 1) {
+            throw new ClaraException(getMessage("processing.messages.mismatchedProjects", project, configuration.getProject(), collection.getProject()));
         }
 
         final ClaraTrainsession session = new ClaraTrainsession(user);
@@ -348,7 +348,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             session.setProject(project);
             session.setTrainconfigId(configuration.getId());
             session.setModelId(model.getId());
-            session.setDatasetId(collection.getId());
+            session.setCollectionId(collection.getId());
             session.setStatus(STATUS_CREATED);
             session.setParameterMap(parameters);
         } catch (Exception e) {
@@ -433,16 +433,16 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         return claraTrainsession;
     }
 
-    private DataSetModel getDataset(final UserI user, final DataCollection collection) {
+    private DataSetModel getDataset(final UserI user, final SetsCollection collection) {
         final DataSetModel model = new DataSetModel();
-        model.setName(collection.getName());
+        model.setName(collection.getLabel());
         model.setDescription(collection.getDescription());
-        final String imagesTag = collection.getImageSeriesDescription();
-        final String labelsTag = collection.getLabelSeriesDescription();
-
-        model.getTraining().addAll(collection.getTrainingExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
-        model.getValidation().addAll(collection.getValidationExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
-        model.getTest().addAll(collection.getTestExperiments().stream().map(experiment -> getResource(user, experiment, imagesTag)).collect(Collectors.toList()));
+//        final String imagesTag = collection.getImageSeriesDescription();
+//        final String labelsTag = collection.getLabelSeriesDescription();
+//
+//        model.getTraining().addAll(collection.getTrainingExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
+//        model.getValidation().addAll(collection.getValidationExperiments().stream().filter(this::checkImageSessionObjectExistsById).map(experiment -> new DataSetExperiment(getResource(user, experiment, imagesTag), getResource(user, experiment, labelsTag))).collect(Collectors.toList()));
+//        model.getTest().addAll(collection.getTestExperiments().stream().map(experiment -> getResource(user, experiment, imagesTag)).collect(Collectors.toList()));
 
         // TODO: I presume all of the settings below will need to be configuration at some point.
         model.setReference("https://www.med.upenn.edu/sbia/brats2017.html");
@@ -515,7 +515,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             attributes.put("id", session.getId());
             attributes.put("label", session.getLabel());
             attributes.put("modelId", session.getModelId());
-            attributes.put("collectionId", Long.toString((Long) ObjectUtils.defaultIfNull(session.getDatasetId(), 0L)));
+            attributes.put("collectionId", session.getCollectionId());
             attributes.put("configId", session.getTrainconfigId());
             attributes.put("status", session.getStatus());
             attributes.put("processingId", session.getProcessingId());
@@ -541,7 +541,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
 
     private final ClaraModelService         _models;
     private final ClaraConfigurationService _configurations;
-    private final DataCollectionService     _collections;
+    private final DatasetCollectionService  _collections;
     private final SerializerService         _serializer;
     private final String                    _nullMessage;
 }
