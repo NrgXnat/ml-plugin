@@ -232,42 +232,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     ['div.configurableParams']
                 ]]
             ]),
-            // beforeShowx: function (obj) {
-            //     var inputArea = obj.$modal.find('.trainingRunParams').find('.panel');
-            //     inputArea.append(spawn('!', [
-            //         XNAT.ui.panel.element({
-            //             label: "Select Model",
-            //             body: spawn('select', { name: "model", addClass: "required" }, modelOptions(models))
-            //         }).spawned,
-            //         XNAT.ui.panel.element({
-            //             label: "Select Data Collection",
-            //             body: spawn('select', {
-            //                 name: "collection",
-            //                 addClass: "required"
-            //             }, collectionSelector(collections))
-            //         }).spawned,
-            //         XNAT.ui.panel.element({
-            //             label: "Select Training Configuration",
-            //             body: spawn('select', {
-            //                 name: "config",
-            //                 addClass: "required train-config-selector"
-            //             }, configSelector(configs))
-            //         }).spawned
-            //     ]));
-            //     inputArea.append(spawn('hr'));
-            //     inputArea.append(commandSelector());
-            //     inputArea.append(spawn('hr'));
-            //     inputArea.append(spawn('div.configurableParams'));
-            // },
-            // beforeShow: function(obj){
-            //     var inputArea = obj.$modal.find('.trainingRunParams').find('.panel');
-            //     if (presets){
-            //         if (!isObject(presets)) presets = JSON.parse(presets);
-            //         Object.keys(presets).forEach(function(key){
-            //             inputArea.find('select[name='+key+']').find('option[value='+presets[key]+']').prop('selected','selected');
-            //         })
-            //     }
-            // },
             buttons: [
                 {
                     label: 'Launch Training',
@@ -355,7 +319,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     }
                 }
             ]
-        })
+        });
     };
 
 

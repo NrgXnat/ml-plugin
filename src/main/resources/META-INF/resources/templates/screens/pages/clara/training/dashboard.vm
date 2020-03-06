@@ -11,6 +11,7 @@
 
 ##$page.setTitle("Clara Training Dashboard")
 
+<!-- /templates/screens/pages/clara/training/dashboard.vm -->
 
 <h2 class="edit_header1">
     Training Dashboard for <a href="${SITE_ROOT}/data/projects/$!{projectId}?format=html">$!{projectId}</a>
