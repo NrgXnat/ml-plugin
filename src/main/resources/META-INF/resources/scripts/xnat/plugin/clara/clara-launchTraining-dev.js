@@ -359,8 +359,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         }
 
         var newConfigLabel = configLabel ? configLabel.replace(/[1-9]*$/, function(match){
-                return '' + (Number(match) + 1)
-            }) : '';
+            return '' + (Number(match) + 1)
+        }) : '';
 
         var configLabelInput = spawn('input.config-label|name=label|type=text|size=25', {
             value: newConfigLabel,
