@@ -1,9 +1,19 @@
 #* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+
+## active page moved to: /templates/screens/pages/clara/training/dashboard.vm
+
+#parse('/screens/pages/clara/training/dashboard.vm')
+
+#*
+
+#set ($SITE_ROOT = $content.getURI(""))
+
 $page.setTitle("Clara Training Dashboard")
 
 
 <h2 class="edit_header1">
-    Training Dashboard for <a href="$content.getURI("/data/projects/${project.getId()}?format=html")">$project.getId()</a>
+    Training Dashboard for <a href="${SITE_ROOT}/data/projects/$!{project.getId()}?format=html">$!{project.getId()}</a>
 </h2>
 
 <div class="content-tabs xnat-tab-container" style="display: block;">
@@ -86,7 +96,9 @@ $page.setTitle("Clara Training Dashboard")
     </div>
 </div>
 
-<script src="$content.getURI("/scripts/xnat/plugin/clara/clara-projectAdmin.js")"></script>
-<script src="$content.getURI("/scripts/xnat/plugin/collections/collection-projectAdmin.js")"></script>
-<script src="$content.getURI("/scripts/xnat/plugin/collections/create-collection.js")"></script>
-<script src="$content.getURI("/scripts/xnat/plugin/clara/clara-launchTraining.js")"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/clara-projectAdmin.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/collections/collection-projectAdmin.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/collections/create-collection.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/clara-launchTraining.js"></script>
+
+ *#

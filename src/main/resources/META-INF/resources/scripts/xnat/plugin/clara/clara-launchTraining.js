@@ -89,7 +89,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     claraTrain.commands = [];
 
     claraTrain.openDialog = function(presets){
-        presets = presets || {};
+
+        presets = firstObject(presets, JSON.parse(presets));
+
         // check for valid prerequisites for launch
         var models = XNAT.plugin.clara.projectModels.installedModels || [];
         var configs = XNAT.plugin.clara.projectTrainingConfigs.installedConfigs || [];
@@ -100,117 +102,172 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 status: 'Clara Component Check',
                 statusText: 'Incomplete',
                 responseText: "Could not launch training. Please ensure that you have at least one installed model, config, and data collection."
-            },"Could not launch training",true);
+            }, "Could not launch training", true);
             return false;
         }
 
-        function modelOptions(models){
-            var options = [ spawn('option',{ disabled: "disabled", selected: true}, "Select Model") ];
+        function modelSelector(models){
 
-            models.forEach(function(model){
-                options.push( spawn('option',{ value: model.id}, model.label) )
+            var NAME = 'model';
+            var PRESET = presets[NAME] ? presets[NAME] : null;
+            var oneItem = models.length === 1;
+
+            var options = [
+                ['option', { disabled: 'disabled', selected: !oneItem }, 'Select Model']
+            ];
+
+            models.forEach(function(model, i){
+                var VALUE = model.id;
+                options.push(['option', {
+                    value: VALUE,
+                    selected: (oneItem && i === 0) || (PRESET === VALUE)
+                }, model.label])
             });
-            return options;
+
+            return XNAT.ui.panel.element({
+                label: 'Select Model',
+                body: spawn('select.required', { name: NAME }, options)
+            }).get()
+
         }
 
-        function configOptions(configs){
-            var options = [ spawn('option',{ disabled: "disabled", selected: true}, "Select Config") ];
+        function collectionSelector(collections){
 
-            configs.forEach(function(config){
-                options.push( spawn('option',{ value: config.id}, config.label) )
+            var NAME = 'collection';
+            var PRESET = presets[NAME] ? presets[NAME] : null;
+            var oneItem = collections.length === 1;
+
+            var options = [
+                ['option', { disabled: 'disabled', selected: !oneItem }, 'Select Collection']
+            ];
+
+            collections.forEach(function(collection, i){
+                var VALUE = collection.id;
+                options.push(['option', {
+                    value: VALUE,
+                    selected: (oneItem && i === 0) || (PRESET === VALUE)
+                }, collection.name])
             });
-            return options;
+
+            return XNAT.ui.panel.element({
+                label: 'Select Data Collection',
+                body: spawn('select.required', { name: NAME }, options)
+            }).get()
+
         }
 
-        function collectionOptions(collections){
-            var options = [ spawn('option',{ disabled: "disabled", selected: true}, "Select Collection") ];
+        function configSelector(configs){
 
-            collections.forEach(function(collection){
-                options.push( spawn('option',{ value: collection.id}, collection.name) )
+            var NAME = 'config';
+            var PRESET = presets[NAME] ? presets[NAME] : null;
+            var oneItem = configs.length === 1;
+
+            var options = [
+                ['option', { disabled: 'disabled', selected: !oneItem }, 'Select Config']
+            ];
+
+            configs.forEach(function(config, i){
+                var VALUE = config.id;
+                options.push(['option', {
+                    value: VALUE,
+                    selected: (oneItem && i === 0) || (PRESET === VALUE)
+                }, config.label])
             });
-            return options;
+
+            return XNAT.ui.panel.element({
+                label: 'Select Training Configuration',
+                body: spawn('select.required.train-config-selector', {
+                    name: NAME
+                }, options)
+            }).get()
+
         }
 
-        function commandSelector(){
+        function commandSelector(commands){
+
             var selector;
-            var options = [spawn('option', {disabled: "disabled", selected: true}, "Select Command")];
-            claraTrain.commands.forEach(function (command) {
+            var NAME = 'processingId';
+            var PRESET = presets[NAME] ? presets[NAME] : null;
+            var oneItem = commands.length === 1;
+
+            var options = [
+                ['option', { disabled: 'disabled', selected: !oneItem }, 'Select Command']
+            ];
+
+            commands.forEach(function(command, i){
+                var VALUE = command['wrapper-id'];
                 if (command.enabled) {
-                    options.push(
-                        spawn('option', {value: command['wrapper-id']}, command['command-name'])
-                    );
+                    options.push(['option', {
+                        value: VALUE,
+                        selected: (oneItem && i === 0) || (PRESET === VALUE)
+                    }, command['command-name']]);
                 }
             });
-            if (options.length > 1) {
-                selector = spawn('select', {name: "processingId", addClass: "train-command-selector"}, options);
+
+            if (options.length) {
+                selector = spawn('select.train-command-selector', { name: NAME }, options);
             }
             else {
-                selector = spawn('p',"Error: No commands available.");
+                selector = spawn('div.error', 'No commands available.');
             }
+
             return XNAT.ui.panel.element({
-                label: "Select Processing Command",
-                name: "processingId",
-                html: selector
-            }).spawned;
+                label: 'Select Processing Command',
+                name: 'processingId',
+                body: selector
+            }).get();
         }
 
         XNAT.dialog.open({
             title: 'Launch Training Run',
             width: 600,
-            content: spawn('form.trainingRunParams', [spawn('div.panel')]),
-            beforeShow: function (obj) {
-                var inputArea = obj.$modal.find('.trainingRunParams').find('.panel');
-                inputArea.append(spawn('!', [
-                    XNAT.ui.panel.element({
-                        label: "Select Model",
-                        html: spawn('select',{name: "model", addClass: "required"}, modelOptions(models))
-                    }).spawned,
-                    XNAT.ui.panel.element({
-                        label: "Select Data Collection",
-                        html: spawn('select',{ name: "collection", addClass: "required"}, collectionOptions(collections))
-                    }).spawned,
-                    XNAT.ui.panel.element({
-                        label: "Select Training Configuration",
-                        html: spawn('select',{ name: "config", addClass: "required train-config-selector"}, configOptions(configs))
-                    }).spawned
-                ]));
-                inputArea.append(spawn('hr'));
-                inputArea.append(commandSelector());
-                inputArea.append(spawn('hr'));
-                inputArea.append(spawn('div.configurableParams'));
-            },
-            afterShow: function(obj){
-                var inputArea = obj.$modal.find('.trainingRunParams').find('.panel');
-                if (presets){
-                    if (!isObject(presets)) presets = JSON.parse(presets);
-                    var keys = Object.keys(presets);
-                    keys.forEach(function(key){
-                        inputArea.find('select[name='+key+']').find('option[value='+presets[key]+']').prop('selected','selected');
-                    })
-                }
-            },
+            content: spawn('form.trainingRunParams', [
+                ['div.panel', [
+                    modelSelector(models),
+                    collectionSelector(collections),
+                    configSelector(configs),
+                    ['hr'],
+                    commandSelector(claraTrain.commands),
+                    ['hr'],
+                    ['div.configurableParams']
+                ]]
+            ]),
             buttons: [
                 {
                     label: 'Launch Training',
                     isDefault: true,
                     close: false,
                     action: function(obj){
-                        var trainingObj = { parameters: {}};
-                        trainingObj.collectionId = obj.$modal.find('select[name=collection]').find('option:selected').val();
-                        trainingObj.configurationId = obj.$modal.find('select[name=config]').find('option:selected').val();
-                        trainingObj.modelId = obj.$modal.find('select[name=model]').find('option:selected').val();
-                        trainingObj.processingId = obj.$modal.find('select[name=processingId]').find('option:selected').val();
-                        trainingObj.label = obj.$modal.find('select[name=model]').find('option:selected').html() + "_"
-                            + obj.$modal.find('select[name=config]').find('option:selected').html() + "_"
-                            + Date.now();
-                        var params = obj.$modal.find('.params');
-                        params.each(function(){
-                            var key = $(this).prop('name');
-                            trainingObj.parameters[key] = $(this).val();
+                        var modelMenu$ = obj.$modal.find('select[name=model]');
+                        var collectionMenu$ = obj.$modal.find('select[name=collection]');
+                        var configMenu$ = obj.$modal.find('select[name=config]');
+                        var procIdMenu$ = obj.$modal.find('select[name=processingId]');
+
+                        var LABEL = [
+                            modelMenu$.find('option:selected').html(),
+                            configMenu$.find('option:selected').html(),
+                            Date.now()
+                        ].join('_');
+
+                        var trainingObj = {
+                            parameters: {
+                                modelId: modelMenu$.val(),
+                                collectionId: collectionMenu$.val(),
+                                configurationId: configMenu$.val(),
+                                processingId: procIdMenu$.val(),
+                                label: LABEL
+                            }
+                        };
+
+                        obj.$modal.find('.params').each(function(){
+                            var key = this.name;
+                            trainingObj.parameters[key] = this.value;
                         });
+
                         xmodal.loading.open({
                             title: 'Preparing to launch training'
                         });
+
                         XNAT.xhr.postJSON({
                             // method: 'POST',
                             // contentType: 'application/json',
@@ -262,7 +319,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     }
                 }
             ]
-        })
+        });
     };
 
 
@@ -425,7 +482,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     };
 
 
-
     claraTrain.editConfig = function(cfgId, opts){
         return XNAT.xhr.getJSON({
             url: XNAT.url.rootUrl('/xapi/clara/config/' + cfgId + '/template'),
@@ -503,7 +559,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 }
             }
         })
-    }
+    };
 
     $(document).ready(function(){
         XNAT.plugin.clara.claraTrain.init();

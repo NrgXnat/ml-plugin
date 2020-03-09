@@ -1,7 +1,7 @@
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
-    <h3>NVIDIA Clara Training project readiness panel</h3>
+    <h3>Manage Machine Learning Capabilities in this Project</h3>
     <div class="message">
-        If you intend to use this project for NVIDIA training, you must have at least one model installed, one or more training configurations, a defined data collection, and an enabled command that can launch training.
+        Enable or disable dashboards for AI-assisted workflows: Model training, Validation and testing, or Inference. Each dashboard type requires associated processing commands to be enabled. <a href="javascript:void" class="open-ml-help-dialog">Need Help?</a>
     </div>
     <div class="panel-element" data-name="">
         <div class="element-label">Models Installed</div>
@@ -52,10 +52,6 @@
 <script>
     console.log('clara-initProject.js');
 
-    var XNAT = getObject(XNAT || {});
-    XNAT.plugin = getObject(XNAT.plugin || {});
-    XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
-
     (function(factory){
         if (typeof define === 'function' && define.amd) {
             define(factory);
@@ -68,25 +64,43 @@
         }
     }(function() {
 
+        var undef;
+
+        var XNAT = getObject(window.XNAT || {});
+        XNAT.plugin = getObject(XNAT.plugin || {});
+        XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+
         var rootUrl = XNAT.url.rootUrl;
+
         function showCount(data,type){
-            var results = (typeof data.ResultSet !== "undefined") ?
-                    results = data.ResultSet.Result :
-                    results = data;
-            if (results.length) $('#clara-tab-'+type+'-count').html(results.length)
+            var results = data.ResultSet && data.ResultSet.Result
+                    ? data.ResultSet.Result
+                    : data;
+            if (results.length) {
+                $('#clara-tab-'+type+'-count').html(results.length)
+            }
         }
 
         XNAT.plugin.clara.projectInit = function(projectId){
-            XNAT.xhr.get(rootUrl('/data/projects/'+projectId+'/experiments?xsiType=clara:model')).success(function(data){ showCount(data,"model") })
-            XNAT.xhr.get(rootUrl('/data/projects/'+projectId+'/experiments?xsiType=clara:trainConfig')).success(function(data){ showCount(data,"config") })
-            XNAT.xhr.get(rootUrl('/data/projects/'+projectId+'/experiments?xsiType=clara:trainSession')).success(function(data){ showCount(data,"train") })
-            XNAT.xhr.get(rootUrl('/xapi/collection/getAllForProject/'+projectId)).success(function(data){ showCount(data,"collection") })
-            XNAT.xhr.get(rootUrl('/xapi/commands/available?project='+projectId+'&xsiType=clara:trainSession')).success(function(data){ showCount(data,"command") })
-        }
-    }));
+            XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:model')).done(function(data){ showCount(data, "model") });
+            XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:trainConfig')).done(function(data){ showCount(data, "config") });
+            XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:trainSession')).done(function(data){ showCount(data, "train") });
+            XNAT.xhr.get(rootUrl('/xapi/collection/getAllForProject/' + projectId)).done(function(data){ showCount(data, "collection") });
+            XNAT.xhr.get(rootUrl('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession')).done(function(data){ showCount(data, "command") });
+        };
 
-    $(document).ready(function() {
-        XNAT.plugin.clara.projectInit('$project.getId()');
-    })
+        $(function() {
+            XNAT.plugin.clara.projectInit(XNAT.data.context.projectId);
+        });
+
+        $(document).on('click','.open-ml-help-dialog',function(e){
+            e.preventDefault();
+            XNAT.dialog.open({
+                title: 'Help using the Machine Learning control panel',
+                content: '<p>Help will go here</p>'
+            })
+        })
+
+    }));
 
 </script>
