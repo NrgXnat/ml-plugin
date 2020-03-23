@@ -85,7 +85,7 @@
             XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:model')).done(function(data){ showCount(data, "model") });
             XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:trainConfig')).done(function(data){ showCount(data, "config") });
             XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:trainSession')).done(function(data){ showCount(data, "train") });
-            XNAT.xhr.get(rootUrl('/xapi/collection/getAllForProject/' + projectId)).done(function(data){ showCount(data, "collection") });
+            // XNAT.xhr.get(rootUrl('/xapi/collection/getAllForProject/' + projectId)).done(function(data){ showCount(data, "collection") });
             XNAT.xhr.get(rootUrl('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession')).done(function(data){ showCount(data, "command") });
         };
 
