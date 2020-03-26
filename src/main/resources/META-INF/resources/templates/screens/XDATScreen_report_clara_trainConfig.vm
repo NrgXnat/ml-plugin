@@ -1,3 +1,4 @@
+<!-- BEGIN META-INF/resources/templates/screens/XDATScreen_report_clara_trainConfig.vm -->
 #if($project)
 
 #else
@@ -73,3 +74,4 @@
         <td>$!om.getProperty("clara:trainConfig.parameterizable")</td>
     </tr>
 </table>
+<!-- END META-INF/resources/templates/screens/XDATScreen_report_clara_trainConfig.vm -->

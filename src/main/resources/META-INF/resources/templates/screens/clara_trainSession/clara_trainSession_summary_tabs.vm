@@ -1,3 +1,4 @@
+<!-- BEGIN META-INF/resources/templates/screens/clara_trainSession/clara_trainSession_summary_tabs.vm -->
 <div>
     <div id="trainSessionSummary" class="yui-navset">
         <ul class="yui-nav">
@@ -40,3 +41,4 @@
         </div>
     </div>
 </div>
+<!-- END META-INF/resources/templates/screens/clara_trainSession/clara_trainSession_summary_tabs.vm -->

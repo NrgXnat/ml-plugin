@@ -1,17 +1,9 @@
-#* @vtlvariable name="displayManager" type="org.nrg.xdat.display.DisplayManager" *#
-#* @vtlvariable name="par_count" type="java.lang.Integer" *#
-#* @vtlvariable name="data" type="org.apache.turbine.util.RunData" *#
-#* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
-#* @vtlvariable name="siteConfig" type="org.nrg.xdat.preferences.SiteConfigPreferences" *#
 #* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
-
+#* @vtlvariable name="projectId" type="java.lang.String" *#
+#* @vtlvariable name="data" type="org.apache.turbine.util.RunData" *#
+<!--suppress HtmlUnknownAnchorTarget -->
+<!-- BEGIN META-INF/resources/templates/screens/pages/clara/training/dashboard.vm -->
 #set ($SITE_ROOT = $content.getURI(""))
-#set ($template = $data.getTemplateInfo())
-#set ($projectId = "#escapeHTML($!data.getParameters().getString('project'))")
-
-##$page.setTitle("Clara Training Dashboard")
-
-<!-- /templates/screens/pages/clara/training/dashboard.vm -->
 
 <h2 class="edit_header1">
     Training Dashboard for <a href="${SITE_ROOT}/data/projects/$!{projectId}?format=html">$!{projectId}</a>
@@ -101,3 +93,4 @@
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/collection-projectAdmin.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/create-collection.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/clara/clara-launchTraining.js"></script>
+<!-- END META-INF/resources/templates/screens/pages/clara/training/dashboard.vm -->

@@ -1,3 +1,4 @@
+<!-- BEGIN META-INF/resources/templates/screens/XDATScreen_report_clara_trainSession.vm -->
 #if($project)
 
 #else
@@ -76,3 +77,4 @@
         #end
     </table>
 #end
+<!-- END META-INF/resources/templates/screens/XDATScreen_report_clara_trainSession.vm -->

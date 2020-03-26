@@ -4,6 +4,7 @@
 #* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
 #* @vtlvariable name="siteConfig" type="org.nrg.xdat.preferences.SiteConfigPreferences" *#
 #* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+<!-- BEGIN META-INF/resources/templates/screens/pages/clara/training/dashboard-dev.vm -->
 
 #set ($SITE_ROOT = $content.getURI(""))
 #set ($template = $data.getTemplateInfo())
@@ -100,3 +101,4 @@
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/collection-projectAdmin.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/create-collection.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/clara/clara-launchTraining-dev.js"></script>
+<!-- END META-INF/resources/templates/screens/pages/clara/training/dashboard-dev.vm -->

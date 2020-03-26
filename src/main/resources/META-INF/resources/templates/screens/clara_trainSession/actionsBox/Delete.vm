@@ -1,4 +1,4 @@
-<!-- BEGIN xnat-templates/screens/clara_trainSession/actionsBox/Delete.vm -->
+<!-- BEGIN META-INF/resources/templates/screens/clara_trainSession/actionsBox/Delete.vm -->
 <!-- Sequence: 10 -->
 #if ($item.canDelete($user))
 <li class="yuimenuitem lockable">
@@ -37,4 +37,4 @@
         return false;
     }
 </script>
-<!-- END xnat-templates/screens/xnat_experimentData/actionsBox/Delete.vm -->
+<!-- END META-INF/resources/templates/screens/clara_trainSession/actionsBox/Delete.vm -->

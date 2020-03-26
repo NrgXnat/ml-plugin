@@ -549,14 +549,16 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     // init -- find containers that can be run in training
     // requires container service
-    claraTrain.init = function(){
+    claraTrain.init = function () {
         XNAT.xhr.getJSON({
-            url: rootUrl('/xapi/commands/available?project='+projectId+'&xsiType=clara:trainSession'),
-            fail: function(e){ errorHandler(e,"Could not retrieve clara:trainSession commands for project "+projectId) },
-            success: function(data){
+            url: rootUrl('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession'),
+            success: function (data) {
                 if (data.length) {
                     claraTrain.commands = [].concat(data);
                 }
+            },
+            fail: function (e) {
+                console.error(e);
             }
         })
     };

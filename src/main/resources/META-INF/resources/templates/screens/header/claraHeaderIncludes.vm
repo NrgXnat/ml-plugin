@@ -1,1 +1,3 @@
+<!-- BEGIN META-INF/resources/templates/screens/header/claraHeaderIncludes.vm -->
 <link rel="stylesheet" href="$content.getURI("/style/clara-ui.css")" />
+<!-- END META-INF/resources/templates/screens/header/claraHeaderIncludes.vm -->

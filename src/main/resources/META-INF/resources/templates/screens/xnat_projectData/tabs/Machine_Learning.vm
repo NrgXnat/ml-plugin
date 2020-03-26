@@ -1,3 +1,4 @@
+<!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
     <h3>Manage Machine Learning Capabilities in this Project</h3>
     <div class="message">
@@ -41,7 +42,7 @@
         <br class="clear">
     </div>
     <p>
-        <a class="pull-right" href="$link.setAction("XDATActionRouter").addPathInfo("xdataction","trainingDashboard").addPathInfo(
+        <a class="pull-right" href="$link.setAction("XDATActionRouter").addPathInfo("xdataction","TrainingDashboard").addPathInfo(
                "search_element","xnat:projectData").addPathInfo("search_field","xnat:projectData.ID").addPathInfo(
                "search_value","$!{project.getId()}").addPathInfo("popup","$!popup")">
             <button class="btn btn-primary">Open Clara Training Dashboard</button>
@@ -81,16 +82,29 @@
             }
         }
 
-        XNAT.plugin.clara.projectInit = function(projectId){
-            XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:model')).done(function(data){ showCount(data, "model") });
-            XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:trainConfig')).done(function(data){ showCount(data, "config") });
-            XNAT.xhr.get(rootUrl('/data/projects/' + projectId + '/experiments?xsiType=clara:trainSession')).done(function(data){ showCount(data, "train") });
-            // XNAT.xhr.get(rootUrl('/xapi/collection/getAllForProject/' + projectId)).done(function(data){ showCount(data, "collection") });
-            XNAT.xhr.get(rootUrl('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession')).done(function(data){ showCount(data, "command") });
+        function getItems(url, name) {
+            XNAT.xhr.get({
+                url: rootUrl(url),
+                async: false,
+                success: function(data) {
+                    showCount(data, name);
+                },
+                fail: function(e) {
+                    console.error(e);
+                }
+            });
+        }
+
+        XNAT.plugin.clara.projectInit = function(projectId) {
+            getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:model', "model");
+            getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:trainConfig', "config");
+            getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:trainSession', "train");
+            getItems('/xapi/sets/collections/projects/' + projectId, "collection");
+            getItems('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession', "command");
         };
 
         $(function() {
-            XNAT.plugin.clara.projectInit(XNAT.data.context.projectId);
+            XNAT.plugin.clara.projectInit(XNAT.data.context.projectID);
         });
 
         $(document).on('click','.open-ml-help-dialog',function(e){
@@ -104,3 +118,4 @@
     }));
 
 </script>
+<!-- END META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->

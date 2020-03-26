@@ -1,3 +1,4 @@
+<!-- BEGIN META-INF/resources/templates/screens/XDATScreen_report_clara_model.vm -->
 #if($project)
 
 #else
@@ -34,4 +35,4 @@
 <div id="$item.getProperty("ID")-training">
 
 </div>
-
+<!-- END META-INF/resources/templates/screens/XDATScreen_report_clara_model.vm -->
