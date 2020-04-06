@@ -98,6 +98,24 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
         return getService().createTrainingConfiguration(getSessionUser(), configuration).getId();
     }
 
+    @ApiOperation(value = "Create training configuration object in specified project.", response = JsonNode.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully created."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find specified project."),
+                   @ApiResponse(code = 409, message = "A training configuration with the same label already exists in the specified project."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = POST)
+    @ResponseBody
+    public String createTrainingConfiguration(final @PathVariable String project, final @RequestBody ClaraTrainconfig configuration) throws ResourceAlreadyExistsException, DataFormatException {
+        if (StringUtils.isBlank(configuration.getProject())) {
+            configuration.setProject(project);
+        } else if (!StringUtils.equals(project, configuration.getProject())) {
+            throw new DataFormatException("The project specified in the configuration object (" + configuration.getProject() + ") doesn't match the project specified in the URL (" + project + ").");
+        }
+        return getService().createTrainingConfiguration(getSessionUser(), configuration).getId();
+    }
+
     @ApiOperation(value = "Create training configuration object in specified project using the provided label.", response = JsonNode.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully created."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
@@ -145,7 +163,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "{configId}/template", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public JsonNode getTrainingConfigurationTemplate(final @PathVariable String configId) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), configId).getJsonConfiguration();
+        return getService().retrieveTrainingConfiguration(getSessionUser(), configId).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Get project training configuration parameters.", notes = "This returns the list of parameters for which the user can supply values when rendering the JSON training configuration template.", response = String.class, responseContainer = "Map")
@@ -157,7 +175,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "{configId}/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public Map<String, Map<String, String>> getTrainingConfigurationParameters(final @PathVariable String configId) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), configId).getParameterValues();
+        return getService().retrieveTrainingConfiguration(getSessionUser(), configId).getConfiguration().getParameterValues();
     }
 
     @ApiOperation(value = "Renders the project training configuration.", notes = "This returns the training configuration template, substituting the values in the parameter map for the value in the JSON training configuration template at the specified path.", response = JsonNode.class)
@@ -193,7 +211,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}/template", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public JsonNode getTrainingConfigurationTemplate(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getJsonConfiguration();
+        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Get project training configuration parameters.", notes = "This returns the list of parameters for which the user can supply values when rendering the JSON training configuration template.", response = String.class, responseContainer = "Map")
@@ -205,7 +223,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public Map<String, Map<String, String>> getTrainingConfigurationParameters(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getParameterValues();
+        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getConfiguration().getParameterValues();
     }
 
     @ApiOperation(value = "Renders the project training configuration.", notes = "This returns the training configuration template, substituting the values in the parameter map for the value in the JSON training configuration template at the specified path.", response = JsonNode.class)
@@ -242,7 +260,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "{configId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public JsonNode updateTrainingConfiguration(final @PathVariable String configId, final @RequestBody JsonNode configuration) throws NotFoundException {
-        return getService().updateTrainingConfiguration(getSessionUser(), configId, configuration).getJsonConfiguration();
+        return getService().updateTrainingConfiguration(getSessionUser(), configId, configuration).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Update project training configuration.", response = JsonNode.class)
@@ -254,7 +272,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "{configId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public JsonNode updateTrainingConfiguration(final @PathVariable String configId, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized) throws NotFoundException {
-        return getService().updateTrainingConfiguration(getSessionUser(), configId, configuration, parameterized).getJsonConfiguration();
+        return getService().updateTrainingConfiguration(getSessionUser(), configId, configuration, parameterized).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Update project training configuration parameterizable properties.", response = JsonNode.class)
@@ -266,7 +284,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "{configId}/parameters", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public JsonNode updateTrainingConfigurationParameters(final @PathVariable String configId, final @RequestBody List<String> parameterized) throws NotFoundException {
-        return getService().updateTrainingConfigurationParameters(getSessionUser(), configId, parameterized).getJsonConfiguration();
+        return getService().updateTrainingConfigurationParameters(getSessionUser(), configId, parameterized).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Update project training configuration.", response = JsonNode.class)
@@ -291,7 +309,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public JsonNode updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody JsonNode configuration) throws NotFoundException {
-        return getService().updateTrainingConfiguration(getSessionUser(), project, idOrLabel, configuration).getJsonConfiguration();
+        return getService().updateTrainingConfiguration(getSessionUser(), project, idOrLabel, configuration).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Update project training configuration.", response = JsonNode.class)
@@ -303,7 +321,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public JsonNode updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized) throws NotFoundException {
-        return getService().updateTrainingConfiguration(getSessionUser(), project, idOrLabel, configuration, parameterized).getJsonConfiguration();
+        return getService().updateTrainingConfiguration(getSessionUser(), project, idOrLabel, configuration, parameterized).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Update project training configuration parameterizable properties.", response = JsonNode.class)
@@ -315,7 +333,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}/parameters", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public JsonNode updateTrainingConfigurationParameters(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody List<String> parameterized) throws NotFoundException {
-        return getService().updateTrainingConfigurationParameters(getSessionUser(), project, idOrLabel, parameterized).getJsonConfiguration();
+        return getService().updateTrainingConfigurationParameters(getSessionUser(), project, idOrLabel, parameterized).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Delete project training configuration.")

@@ -17,6 +17,41 @@
     <xs:element name="Model" type="clara:model"/>
     <xs:element name="TrainSession" type="clara:trainSession"/>
 
+    <xs:complexType name="parameterizedConfig">
+        <xs:annotation>
+            <xs:documentation>
+                Includes a JSON configuration template along with a set of paths indicating which values may be set to argument values when the configuration is rendered.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:element name="template" minOccurs="0">
+                <xs:annotation>
+                    <xs:documentation>Contains the template configuration for Clara processing.</xs:documentation>
+                </xs:annotation>
+                <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                        <xs:maxLength value="65536"/>
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:element>
+            <xs:element name="parameterizable" type="xs:string" minOccurs="0">
+                <xs:annotation>
+                    <xs:documentation>
+                        A string containing a serialized array of JSON paths. Each path indicates an attribute in the JSON configuration
+                        that can be parameterized, i.e. the user can supply a custom value when generating an actualized version of
+                        the configuration. The default value for these parameterizable attributes is the value already specified in the
+                        JSON configuration.
+                    </xs:documentation>
+                </xs:annotation>
+                <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                        <xs:maxLength value="1024"/>
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
     <xs:complexType name="abstractClaraConfig">
         <xs:annotation>
             <xs:documentation>Defines the primary attributes and elements for Clara processing configurations.</xs:documentation>
@@ -24,31 +59,7 @@
         <xs:complexContent>
             <xs:extension base="xnat:abstractProjectAsset">
                 <xs:sequence>
-                    <xs:element name="configuration" minOccurs="0">
-                        <xs:annotation>
-                            <xs:documentation>Contains the configuration for launching Clara processing.</xs:documentation>
-                        </xs:annotation>
-                        <xs:simpleType>
-                            <xs:restriction base="xs:string">
-                                <xs:maxLength value="65536"/>
-                            </xs:restriction>
-                        </xs:simpleType>
-                    </xs:element>
-                    <xs:element name="parameterizable" type="xs:string" minOccurs="0">
-                        <xs:annotation>
-                            <xs:documentation>
-                                A string containing a serialized array of JSON paths. Each path indicates an attribute in the JSON configuration
-                                that can be parameterized, i.e. the user can supply a custom value when generating an actualized version of
-                                the configuration. The default value for these parameterizable attributes is the value already specified in the
-                                JSON configuration.
-                            </xs:documentation>
-                        </xs:annotation>
-                        <xs:simpleType>
-                            <xs:restriction base="xs:string">
-                                <xs:maxLength value="1024"/>
-                            </xs:restriction>
-                        </xs:simpleType>
-                    </xs:element>
+                    <xs:element name="configuration" type="clara:parameterizedConfig"/>
                 </xs:sequence>
             </xs:extension>
         </xs:complexContent>
@@ -60,6 +71,16 @@
         </xs:annotation>
         <xs:complexContent>
             <xs:extension base="clara:abstractClaraConfig">
+                <xs:sequence>
+                    <xs:element name="dataset" type="clara:parameterizedConfig"/>
+                    <xs:element name="collection_id" type="xs:string" minOccurs="0">
+                        <xs:annotation>
+                            <xs:appinfo>
+                                <xdat:field baseElement="sets:collection" baseCol="id"/>
+                            </xs:appinfo>
+                        </xs:annotation>
+                    </xs:element>
+                </xs:sequence>
                 <xs:attribute name="epochs" type="xs:integer" use="required"/>
                 <xs:attribute name="num_training_epoch_per_valid" type="xs:integer" use="required"/>
                 <xs:attribute name="learning_rate" use="required">

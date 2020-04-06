@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!--
+  ~ xnatx-clara: src/test/resources/logback.xml
+  ~ XNAT http://www.xnat.org
+  ~ Copyright (c) 2019, Washington University School of Medicine
+  ~ All Rights Reserved
+  ~
+  ~ Released under the Simplified BSD.
+  -->
+
+<!--
+    xnatx-clara-plugin: logback.xml
+
+    XNAT Clara plugin logback configuration
+-->
+<configuration scan="false">
+    <appender name="clara" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d [%t] %-5p %c - %m%n</pattern>
+        </encoder>
+    </appender>
+    <logger name="org.nrg.xnat.plugins.clara" additivity="false" level="INFO">
+        <appender-ref ref="clara"/>
+    </logger>
+</configuration>
