@@ -1,3 +1,11 @@
+#* @vtlvariable name="om" type="org.nrg.xdat.om.ClaraModel" *#
+#* @vtlvariable name="element" type="org.nrg.xdat.schema.SchemaElement" *#
+#* @vtlvariable name="project" type="java.lang.String" *#
+#* @vtlvariable name="search_field" type="java.lang.String" *#
+#* @vtlvariable name="search_value" type="java.lang.String" *#
+#* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
+#* @vtlvariable name="user" type="org.nrg.xdat.security.XDATUser" *#
+#* @vtlvariable name="item" type="org.nrg.xft.XFTItem" *#
 <!-- BEGIN META-INF/resources/templates/screens/XDATScreen_report_clara_model.vm -->
 #if($project)
 
@@ -9,7 +17,7 @@
 <h2>Model: $item.getProperty("label")</h2>
 
 <div id="actions-box" class="pull-right">
-    #elementActionsBoxNoEnd($element $search_field $search_value $data.getSession().getAttribute("user") $item)
+    #elementActionsBoxNoEnd($element $search_field $search_value $user $item)
 	    #addCustomScreens("$element" "actionsBox")
         </div>
     </div>
@@ -17,8 +25,8 @@
 <div id="experiment-summary" style="width: 70%">
     <!-- BEGIN SET AND PARSE SUMMARY TABS -->
     #addCustomScreens($om.getXSIType() "report/preContent")
-    #set($summary_tabs=$turbineUtils.getTemplateName("_summary_tabs","clara:model",$project.getId()))
-    #parse($turbineUtils.getTemplateName("_summary_tabs","clara:model",$project.getId()))
+    #set($summary_tabs=$turbineUtils.getTemplateName("_summary_tabs","clara:model", $project))
+    #parse($turbineUtils.getTemplateName("_summary_tabs","clara:model", $project))
     <!-- END SET AND PARSE SUMMARY TABS -->
 </div>
 

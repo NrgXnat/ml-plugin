@@ -52,6 +52,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
     @Nonnull
     @Override
     public ClaraModel createClaraModel(final UserI user, final ClaraModel model) {
+        model.setStatus(ClaraModel.STATUS_NEW);
         return saveExperiment(user, model);
     }
 

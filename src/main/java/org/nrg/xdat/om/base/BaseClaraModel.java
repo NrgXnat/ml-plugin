@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.Hashtable;
 import java.util.Map;
 import javax.annotation.Nullable;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.om.base.auto.AutoClaraModel;
@@ -26,6 +27,9 @@ public abstract class BaseClaraModel extends AutoClaraModel {
     public static final String MODEL_RESOURCE_NAME    = "Model";
     public static final String MODEL_RESOURCE_FORMAT  = "Data";
     public static final String MODEL_RESOURCE_CONTENT = "Starting point for model training";
+    public static final String STATUS_NEW             = "New";
+    public static final String STATUS_TRAINING        = "Training";
+    public static final String STATUS_PUBLISHED       = "Published";
 
     public BaseClaraModel(final ItemI item) {
         super(item);
@@ -49,6 +53,13 @@ public abstract class BaseClaraModel extends AutoClaraModel {
     public BaseClaraModel(final Hashtable properties, final UserI user) {
         super(properties, user);
         _helper = new ClaraResourceHelper<>(this);
+    }
+
+    @Override
+    public void preSave() {
+        if (StringUtils.isBlank(getStatus())) {
+            setStatus(STATUS_NEW);
+        }
     }
 
     /**
@@ -90,7 +101,6 @@ public abstract class BaseClaraModel extends AutoClaraModel {
     public void setModelData(final UserI user, final Map<String, ? extends InputStreamSource> references) throws ClaraException {
         _helper.setClaraResourceData(user, MODEL_RESOURCE_NAME, MODEL_RESOURCE_FORMAT, MODEL_RESOURCE_CONTENT, references);
     }
-
 
     private final ClaraResourceHelper<ClaraModelI> _helper;
 }

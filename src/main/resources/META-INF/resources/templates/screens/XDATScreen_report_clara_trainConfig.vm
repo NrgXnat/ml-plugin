@@ -9,7 +9,7 @@
 <h2>Training Configuration: $item.getProperty("label")</h2>
 
 <div id="actions-box" class="pull-right">
-    #elementActionsBoxNoEnd($element $search_field $search_value $data.getSession().getAttribute("user") $item)
+    #elementActionsBoxNoEnd($element $search_field $search_value $user $item)
 	    #addCustomScreens("$element" "actionsBox")
         </div>
     </div>
