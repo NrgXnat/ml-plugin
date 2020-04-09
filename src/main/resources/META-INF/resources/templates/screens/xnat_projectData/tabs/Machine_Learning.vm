@@ -1,53 +1,55 @@
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
+<style type="text/css">
+    .project-panel {}
+    .panel.project-panel .panel-element .element-label { text-align: left; width: 50%; }
+    .panel.project-panel .panel-element .element-wrapper { width: 50%; }
+</style>
+
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
     <h3>Manage Machine Learning Capabilities in this Project</h3>
     <div class="message">
-        Enable or disable dashboards for AI-assisted workflows: Model training, Validation and testing, or Inference. Each dashboard type requires associated processing commands to be enabled. <a href="javascript:void" class="open-ml-help-dialog">Need Help?</a>
+        Setting up your project for Machine Learning requires multiple steps. This panel provides a simple summary of the status of your project's readiness. There are dashboard pages for managing specific components of data curation and model training.  <a href="javascript:void" class="open-ml-help-dialog">Need Help?</a>
     </div>
-    <div class="panel-element" data-name="">
-        <div class="element-label">Models Installed</div>
-        <div class="element-wrapper">
-            <span id="clara-tab-model-count">0</span>
-            <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-clara-model-tab")">Manage</a>
+    <br>
+    <div class="panel project-panel">
+        <div class="pull-right" style="width: 45%; margin-right: 5%;">
+            <h3>Models and Training</h3>
+            <div class="panel-element" data-name="">
+                <div class="element-label">Models Installed</div>
+                <div class="element-wrapper">
+                    <span id="clara-tab-model-count">0</span>
+                    <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-clara-model-tab")">Manage</a>
+                </div>
+                <br class="clear">
+            </div>
+            <div class="panel-element" data-name="">
+                <div class="element-label">Installed Training Configurations</div>
+                <div class="element-wrapper">
+                    <span id="clara-tab-config-count">0</span>
+                    <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-clara-training-config-tab")">Manage</a>
+                </div>
+                <br class="clear">
+            </div>
+            <div class="panel-element" data-name="">
+                <div class="element-label">Training Runs</div>
+                <div class="element-wrapper"><span id="clara-tab-train-count">0</span></div>
+                <br class="clear">
+            </div>
+            <p>
+                <a href="$link.setAction("XDATActionRouter").addPathInfo("xdataction","TrainingDashboard").addPathInfo(
+                    "search_element","xnat:projectData").addPathInfo("search_field","xnat:projectData.ID").addPathInfo(
+                    "search_value","$!{project.getId()}").addPathInfo("popup","$!popup")">
+                    <button class="btn btn-primary">Open Clara Training Dashboard</button>
+                </a>
+            </p>
         </div>
-        <br class="clear">
-    </div>
-    <div class="panel-element" data-name="">
-        <div class="element-label">Installed Training Configurations</div>
-        <div class="element-wrapper">
-            <span id="clara-tab-config-count">0</span>
-            <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-clara-training-config-tab")">Manage</a>
+        <div class="pull-right" style="width: 45%; margin-right: 5%">
+            <h3>Datasets</h3>
+            #addGlobalCustomScreens("xnat_projectData/datasets")
         </div>
-        <br class="clear">
+        <div class="clearfix clear"></div>
     </div>
-    <div class="panel-element" data-name="">
-        <div class="element-label">Data Collections</div>
-        <div class="element-wrapper">
-            <span id="clara-tab-collection-count">0</span>
-            <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-collection-tab")">Manage</a>
-        </div>
-        <br class="clear">
-    </div>
-    <div class="panel-element" data-name="">
-        <div class="element-label">Enabled Commands</div>
-        <div class="element-wrapper">
-            <span id="clara-tab-command-count">0</span>
-            <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-command-configuration-tab")">Manage</a>
-        </div>
-        <br class="clear">
-    </div>
-    <div class="panel-element" data-name="">
-        <div class="element-label">Training Runs</div>
-        <div class="element-wrapper"><span id="clara-tab-train-count">0</span></div>
-        <br class="clear">
-    </div>
-    <p>
-        <a class="pull-right" href="$link.setAction("XDATActionRouter").addPathInfo("xdataction","TrainingDashboard").addPathInfo(
-               "search_element","xnat:projectData").addPathInfo("search_field","xnat:projectData.ID").addPathInfo(
-               "search_value","$!{project.getId()}").addPathInfo("popup","$!popup")">
-            <button class="btn btn-primary">Open Clara Training Dashboard</button>
-        </a>
-    </p>
+
 </div>
 
 <script>
@@ -99,7 +101,6 @@
             getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:model', "model");
             getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:trainConfig', "config");
             getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:trainSession', "train");
-            getItems('/xapi/sets/collections/projects/' + projectId, "collection");
             getItems('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession', "command");
         };
 
