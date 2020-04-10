@@ -23,7 +23,7 @@
                 <br class="clear">
             </div>
             <div class="panel-element" data-name="">
-                <div class="element-label">Installed Training Configurations</div>
+                <div class="element-label">Configs Installed</div>
                 <div class="element-wrapper">
                     <span id="clara-tab-config-count">0</span>
                     <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-clara-training-config-tab")">Manage</a>
