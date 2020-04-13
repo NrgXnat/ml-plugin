@@ -84,9 +84,6 @@
             <MappingColumn schemaField="clara:trainSession.ID" queryField="expt_id"/>
         </MappingColumns>
     </DisplayField>
-    <DisplayField id="DATASET_ID" header="Data Set ID" visible="true" searchable="true">
-        <DisplayFieldElement name="Field1" schema-element="clara:trainSession/collection_id"/>
-    </DisplayField>
     <DisplayField id="PARAMETERS" header="parameters" visible="true" searchable="true">
         <DisplayFieldElement name="Field1" schema-element="clara:trainSession/parameters"/>
     </DisplayField>

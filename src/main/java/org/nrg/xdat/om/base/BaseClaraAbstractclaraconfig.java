@@ -52,7 +52,8 @@ public abstract class BaseClaraAbstractclaraconfig extends AutoClaraAbstractclar
         }
     }
 
-    public void setFromJson(final JsonNode node) {
+    @SuppressWarnings("unused")
+    public void setConfigurationFromJson(final JsonNode node) {
         final ClaraParameterizedconfig configuration = ObjectUtils.defaultIfNull(getConfiguration(), new ClaraParameterizedconfig());
         configuration.setFromJson(node);
         try {

@@ -17,7 +17,6 @@ import static org.springframework.web.bind.annotation.RequestMethod.GET;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
 import static org.springframework.web.bind.annotation.RequestMethod.PUT;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -46,7 +45,6 @@ import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
-import org.nrg.xnatx.plugins.clara.models.DataSetModel;
 import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
@@ -118,23 +116,6 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @ResponseBody
     public String launchTraining(final @RequestBody LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException {
         return getService().launchTrainingSession(getSessionUser(), launchModel).getId();
-    }
-
-    @ApiOperation(value = "Render collection in Clara dataset format.", notes = "This call returns the collection with the submitted ID, formatted as a Clara dataset JSON file.", response = DataSetModel.class)
-    @ApiResponses({@ApiResponse(code = 200, message = "Dataset retrieved and rendered."),
-                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
-                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
-                   @ApiResponse(code = 404, message = "Couldn't find referenced data collection."),
-                   @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "dataset/{collectionId}", produces = APPLICATION_JSON_VALUE, method = GET)
-    @ResponseBody
-    public DataSetModel renderDataSet(final @PathVariable String collectionId) throws NotFoundException {
-        try {
-            return getService().renderDataSet(getSessionUser(), collectionId);
-        } catch (InsufficientPrivilegesException e) {
-            log.warn("User {} tried to render collection with ID {} in project {}, but doesn't have read permissions on that project.", e.getUsername(), e.getResource(), e.getProject());
-            throw new NotFoundException("No collection with ID " + collectionId + " found.");
-        }
     }
 
     @ApiOperation(value = "Queue an existing training session for execution.")
@@ -257,7 +238,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         return getService().annotateSession(getSessionUser(), project, idOrLabel, notes);
     }
 
-    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based ClaraTrainsession object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
+    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Clara training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -269,7 +250,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         return getService().retrieveTrainingSession(getSessionUser(), sessionId);
     }
 
-    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based ClaraTrainsession object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
+    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Clara training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -281,7 +262,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         return getService().retrieveTrainingSession(getSessionUser(), project, idOrLabel);
     }
 
-    @ApiOperation(value = "Update training session.", response = JsonNode.class)
+    @ApiOperation(value = "Update training session.", response = ClaraTrainsession.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -294,7 +275,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         return getService().updateTrainingSession(getSessionUser(), session);
     }
 
-    @ApiOperation(value = "Update training session.", response = JsonNode.class)
+    @ApiOperation(value = "Update training session.", response = ClaraTrainsession.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),

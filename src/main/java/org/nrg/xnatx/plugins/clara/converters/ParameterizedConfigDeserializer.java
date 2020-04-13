@@ -1,8 +1,8 @@
 package org.nrg.xnatx.plugins.clara.converters;
 
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import org.nrg.xdat.om.ClaraParameterizedconfig;
 import org.nrg.xnatx.plugins.collection.converters.DatasetDeserializer;
@@ -14,9 +14,23 @@ public class ParameterizedConfigDeserializer extends DatasetDeserializer<ClaraPa
 
     @Override
     public ClaraParameterizedconfig deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
-        final JsonNode                 node   = parser.getCodec().readTree(parser);
-        final ClaraParameterizedconfig config = getInstance();
-        config.setFromJson(node);
+        if (parser.getCurrentToken() != JsonToken.START_OBJECT) {
+            throw new IOException("invalid start marker");
+        }
+
+        final ClaraParameterizedconfig config = new ClaraParameterizedconfig();
+        while (parser.nextToken() != JsonToken.END_OBJECT) {
+            final String field = parser.getCurrentName();
+            parser.nextToken();  //move to next token in string
+            switch (field) {
+                case "template":
+                    config.setTemplate(stringify(parser, context));
+                    break;
+                case "parameterizable":
+                    config.setParameterizable(stringify(parser, context));
+                    break;
+            }
+        }
         return config;
     }
 }

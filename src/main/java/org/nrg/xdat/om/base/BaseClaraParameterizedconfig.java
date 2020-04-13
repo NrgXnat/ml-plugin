@@ -1,13 +1,14 @@
 package org.nrg.xdat.om.base;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.PathNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.List;
@@ -65,13 +66,16 @@ public abstract class BaseClaraParameterizedconfig extends AutoClaraParameterize
 
     @Override
     public String getParameterizable() {
-        final String parameterizable = super.getParameterizable();
-        return StringUtils.isNotBlank(parameterizable) ? parameterizable : convertToParameterizable(_parameterPaths);
+        return super.getParameterizable();
     }
 
     @Override
     public void setParameterizable(final String parameterizable) {
-        setParameterPaths(convertToPaths(parameterizable));
+        if (StringUtils.startsWith(parameterizable, "{")) {
+            setParameterPaths(Collections.emptyList());
+        } else {
+            setParameterPaths(convertToPaths(parameterizable));
+        }
         super.setParameterizable(parameterizable);
     }
 
@@ -83,6 +87,7 @@ public abstract class BaseClaraParameterizedconfig extends AutoClaraParameterize
         }
     }
 
+    @SuppressWarnings("unused")
     public void setJsonTemplate(final JsonNode node) {
         try {
             setTemplate(getSerializer().toJson(node));
@@ -107,22 +112,55 @@ public abstract class BaseClaraParameterizedconfig extends AutoClaraParameterize
         return getParameterPaths().stream().collect(Collectors.toMap(Function.identity(), this::getMap));
     }
 
+    @SuppressWarnings("unused")
+    public JsonNode getJsonParameterizable() {
+        try {
+            return StringUtils.isNotBlank(getParameterizable()) ? getSerializer().deserializeJson(getParameterizable()) : null;
+        } catch (IOException e) {
+            throw new ClaraException(e, "The parameterizable value doesn't seem to be deserializable to JSON: " + getParameterizable());
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public void setJsonParameterizable(final JsonNode node) {
+        try {
+            setParameterizable(getSerializer().toJson(node));
+        } catch (IOException e) {
+            throw new ClaraException(e);
+        }
+    }
+
     public JsonNode render(final Map<String, String> parameters) throws IOException {
         return renderImpl(getSerializer(), getTemplate(), getParameterPaths(), parameters);
     }
 
     public void setFromJson(final JsonNode node) {
-        if (node.has("template")) {
+        final boolean hasTemplate        = node.has("template");
+        final boolean hasParameterizable = node.has("parameterizable");
+        final String  template, parameterizable;
+        if (!hasTemplate && !hasParameterizable) {
+            template = node.toString();
+            parameterizable = null;
+        } else {
+            if (!hasTemplate) {
+                throw new ClaraException("You must specify the template for parameterized configurations!");
+            }
             final JsonNode templateNode = node.get("template");
-            final String   template     = templateNode.isObject() ? templateNode.toString() : templateNode.textValue();
-            log.info("Got the value for template: {}", template);
-            setTemplate(template);
+            template = templateNode.isObject() ? templateNode.toString() : templateNode.textValue();
+            if (hasParameterizable) {
+                final JsonNode parameterizableNode = node.get("parameterizable");
+                parameterizable = parameterizableNode.isArray() ? StreamSupport.stream(parameterizableNode.spliterator(), false).map(JsonNode::textValue).collect(Collectors.joining(", ")) : parameterizableNode.toString();
+            } else {
+                parameterizable = null;
+            }
         }
-        if (node.has("parameterizable")) {
-            final JsonNode parameterizableNode = node.get("parameterizable");
-            final String   parameterizable = parameterizableNode.isArray() ? StreamSupport.stream(parameterizableNode.spliterator(), false).map(JsonNode::textValue).collect(Collectors.joining(", ")) : parameterizableNode.asText();
+        log.info("Got the value for template: {}", template);
+        setTemplate(template);
+        if (hasParameterizable) {
             log.info("Got the value for parameterizable: {}", parameterizable);
             setParameterizable(parameterizable);
+        } else {
+            log.info("Template set without parameterizable options.");
         }
     }
 
@@ -178,13 +216,20 @@ public abstract class BaseClaraParameterizedconfig extends AutoClaraParameterize
         return JsonPath.parse(getTemplate());
     }
 
-    private static List<String> convertToPaths(final String parameterizable) {
-        return Arrays.asList(StringUtils.split(StringUtils.defaultIfBlank(parameterizable, ""), ", "));
+    private List<String> convertToPaths(final String parameterizable) {
+        final String work = StringUtils.startsWith(parameterizable, "[") && StringUtils.endsWith(parameterizable, "]") ? parameterizable : "[" + parameterizable + "]";
+        try {
+            return _serializer.deserializeJson(work, STRING_LIST_REFERENCE);
+        } catch (IOException e) {
+            throw new ClaraException(e, "An error occurred trying to convert a value into a list of strings: \"" + parameterizable + "\"");
+        }
     }
 
     private static String convertToParameterizable(final Collection<String> paths) {
         return StringUtils.join(paths, ", ");
     }
+
+    private static final TypeReference<ArrayList<String>> STRING_LIST_REFERENCE = new TypeReference<ArrayList<String>>() {};
 
     private final List<String> _parameterPaths = new ArrayList<>();
 

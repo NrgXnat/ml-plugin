@@ -73,8 +73,11 @@
             <xs:extension base="clara:abstractClaraConfig">
                 <xs:sequence>
                     <xs:element name="dataset" type="clara:parameterizedConfig"/>
-                    <xs:element name="collection_id" type="xs:string" minOccurs="0">
+                    <xs:element name="collection_id" type="xs:string">
                         <xs:annotation>
+                            <xs:documentation>
+                                References the ID (primary key) of the dataset entity.
+                            </xs:documentation>
                             <xs:appinfo>
                                 <xdat:field baseElement="sets:collection" baseCol="id"/>
                             </xs:appinfo>
@@ -146,16 +149,6 @@
                         <xs:annotation>
                             <xs:appinfo>
                                 <xdat:field baseElement="clara:trainConfig" baseCol="id"/>
-                            </xs:appinfo>
-                        </xs:annotation>
-                    </xs:element>
-                    <xs:element name="collection_id" type="xs:string">
-                        <xs:annotation>
-                            <xs:documentation>
-                                References the ID (primary key) of the dataset entity.
-                            </xs:documentation>
-                            <xs:appinfo>
-                                <xdat:field baseElement="sets:collection" baseCol="id"/>
                             </xs:appinfo>
                         </xs:annotation>
                     </xs:element>

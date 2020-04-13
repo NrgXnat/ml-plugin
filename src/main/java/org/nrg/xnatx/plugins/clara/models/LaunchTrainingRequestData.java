@@ -28,13 +28,12 @@ import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequestData
 @Accessors(prefix = "_")
 public class LaunchTrainingRequestData extends ProcessingOperationRequestData implements Serializable {
     @Builder
-    public LaunchTrainingRequestData(final String label, final String sessionId, final String modelId, final String configurationId, final String collectionId, final String processingId, final String username, final Map<String, String> parameters) {
+    public LaunchTrainingRequestData(final String label, final String sessionId, final String modelId, final String configurationId, final String processingId, final String username, final Map<String, String> parameters) {
         super(processingId, username, parameters);
         setLabel(label);
         setSessionId(sessionId);
         setModelId(modelId);
         setConfigurationId(configurationId);
-        setCollectionId(collectionId);
     }
 
     @ApiModelProperty("Provides a label for the training session instance. If no value is provided, a label is generated automatically.")
@@ -52,7 +51,4 @@ public class LaunchTrainingRequestData extends ProcessingOperationRequestData im
     @ApiModelProperty(value = "Indicates the training configuration to use for the training session.", required = true)
     @NonNull
     private String _configurationId;
-
-    @ApiModelProperty(value = "Indicates the data collection to use for the training session.", required = true)
-    private String _collectionId;
 }
