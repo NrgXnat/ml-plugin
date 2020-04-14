@@ -41,7 +41,6 @@ import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.model.ClaraTrainconfigI;
-import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.security.SecurityManager;
 import org.nrg.xdat.security.helpers.Permissions;
@@ -102,10 +101,9 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         final ClaraTrainsession saved = createTrainingSession(user, processingId, label, model, configuration, parameters, session -> {
             try {
                 final JsonNode                       node      = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
-                final JsonNode                       dataset   = _configurations.renderDataset(user, (ClaraTrainconfig) configuration, parameters);
                 final Map<String, InputStreamSource> resources = new HashMap<>();
-                resources.put("config_train.json", new ByteArrayResource(node.toString().getBytes()));
-                resources.put("dataset.json", new ByteArrayResource(_serializer.toJson(dataset).getBytes()));
+                resources.put("config_train.json", new ByteArrayResource(node.get("configuration").toString().getBytes()));
+                resources.put("dataset.json", new ByteArrayResource(_serializer.toJson(node.get("dataset")).getBytes()));
                 session.setSessionData(user, resources);
             } catch (NotFoundException | IOException ignored) {
                 // Won't happen because we already have the configuration.

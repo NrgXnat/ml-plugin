@@ -85,10 +85,10 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
     /**
      * Creates the resource catalog for the current experiment.
      *
-     * @param user       The user adding data to the resource.
-     * @param name       The name of the resource to be set.
-     * @param format     The format of the resource to be set.
-     * @param content    The content of the resource to be set.
+     * @param user    The user adding data to the resource.
+     * @param name    The name of the resource to be set.
+     * @param format  The format of the resource to be set.
+     * @param content The content of the resource to be set.
      *
      * @throws ClaraException When an error occurs.
      */
@@ -148,10 +148,11 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
     /**
      * This method exists just to wrap the exception handling away from the lambda in {@link #resourceSupplier(UserI, String, String, String)}.
      *
-     * @param user The user creating the catalog.
+     * @param user    The user creating the catalog.
      * @param name    The name for the resource catalog.
      * @param format  The format for the resource catalog.
      * @param content The content for the resource catalog.
+     *
      * @return A new resource catalog for the specified object.
      */
     @Nullable

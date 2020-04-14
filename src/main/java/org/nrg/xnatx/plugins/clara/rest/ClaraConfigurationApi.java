@@ -108,6 +108,21 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
                    @ApiResponse(code = 404, message = "Couldn't find specified project."),
                    @ApiResponse(code = 409, message = "A training configuration with the same label already exists in the specified project."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{label}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = POST)
+    @ResponseBody
+    public ClaraTrainconfig createTrainingConfiguration(final @PathVariable String project, final @PathVariable String label, final @RequestBody ClaraTrainconfig configuration) throws ResourceAlreadyExistsException {
+        configuration.setProject(project);
+        configuration.setLabel(label);
+        return getService().createTrainingConfiguration(getSessionUser(), configuration);
+    }
+
+    @ApiOperation(value = "Create new training configuration object and return the ID of the newly created object.", response = ClaraTrainconfig.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully created."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find specified project."),
+                   @ApiResponse(code = 409, message = "A training configuration with the same label already exists in the specified project."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = POST)
     @ResponseBody
     public ClaraTrainconfig createTrainingConfiguration(final @PathVariable String project, final @PathVariable String label, final @RequestParam String collectionId, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterizable, final @RequestParam(required = false) JsonNode dataset) throws ResourceAlreadyExistsException, NotFoundException, DataFormatException {

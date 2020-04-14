@@ -312,23 +312,23 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
 
     @ApiOperation(value = "Create a new model from an existing training session.")
     @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully created."),
-            @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
-            @ApiResponse(code = 403, message = "Not authorized to access this function."),
-            @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
-            @ApiResponse(code = 500, message = "Unexpected error")})
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}/createModel/{project}/{label}", method = POST)
     @ResponseBody
     public String createModel(final @PathVariable String sessionId, final @PathVariable String project, final @PathVariable String label,
                               @ApiParam("Indicates whether the best model should be used if it is different than the final model") @RequestParam(name = "useBestModel", required = false, defaultValue = "false") final boolean useBestModel) throws Exception {
-        final ClaraTrainsession existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
-        final Map<String, InputStreamSource> sources = new HashMap<>();
-        final List<XnatAbstractresourceI> results = existingSession.getSessionResults();
+        final ClaraTrainsession              existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
+        final Map<String, InputStreamSource> sources         = new HashMap<>();
+        final List<XnatAbstractresourceI>    results         = existingSession.getSessionResults();
 
-        final List<String> urisToCopy = new ArrayList<>();
-        String resultsUri = ((XnatResourcecatalog)results.get(1)).getUri();
-        File resultsFile = new File(resultsUri);
+        final List<String> urisToCopy  = new ArrayList<>();
+        String             resultsUri  = ((XnatResourcecatalog) results.get(1)).getUri();
+        File               resultsFile = new File(resultsUri);
 
-        if(useBestModel){
+        if (useBestModel) {
             final XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
             while (resultFilesIterator.hasNext()) {
                 final String filename = getLastBitFromUri(resultFilesIterator.next().getPath());
@@ -337,7 +337,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                 }
             }
         }
-        if(urisToCopy.isEmpty()) {
+        if (urisToCopy.isEmpty()) {
             //Use final model files unless user requested to use the best model and best model files exist
             final XnatCatalogURIIterator resultFilesIterator = new XnatCatalogURIIterator(resultsFile);
             while (resultFilesIterator.hasNext()) {
@@ -347,11 +347,11 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                 }
             }
         }
-        final String catalogFilename = getLastBitFromUri(resultsUri);
-        final String catalogDirectory = resultsUri.substring(0,resultsUri.length()-catalogFilename.length());
-        for(final String filename:urisToCopy) {
+        final String catalogFilename  = getLastBitFromUri(resultsUri);
+        final String catalogDirectory = resultsUri.substring(0, resultsUri.length() - catalogFilename.length());
+        for (final String filename : urisToCopy) {
             String stringPathToCopy = Paths.get(catalogDirectory, filename).toString();
-            File fileToCopy = new File(stringPathToCopy);
+            File   fileToCopy       = new File(stringPathToCopy);
             //Remove the _final in the filenames if it exists
             String newFilename = filename.replace("model_final", "model");
             sources.put(newFilename, new InputStreamResource(new FileInputStream(fileToCopy)));

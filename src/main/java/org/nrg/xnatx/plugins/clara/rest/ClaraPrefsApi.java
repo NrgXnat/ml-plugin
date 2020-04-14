@@ -9,7 +9,15 @@
 
 package org.nrg.xnatx.plugins.clara.rest;
 
-import io.swagger.annotations.*;
+import static org.nrg.framework.exceptions.NrgServiceError.ConfigurationError;
+import static org.nrg.xdat.security.helpers.AccessLevel.Authenticated;
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.annotations.XapiRestController;
 import org.nrg.framework.exceptions.NrgServiceException;
@@ -26,11 +34,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-
-import java.util.Map;
-
-import static org.nrg.framework.exceptions.NrgServiceError.ConfigurationError;
-import static org.nrg.xdat.security.helpers.AccessLevel.Authenticated;
 
 @Api("Clara Preferences API")
 @XapiRestController

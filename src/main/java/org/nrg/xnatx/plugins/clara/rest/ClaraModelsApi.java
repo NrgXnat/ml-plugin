@@ -32,18 +32,19 @@ import javax.annotation.Nonnull;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
+import org.nrg.action.ServerException;
 import org.nrg.framework.annotations.XapiRestController;
 import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.rest.XapiRequestMapping;
-import org.nrg.xdat.model.CatCatalogI;
 import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.preferences.SiteConfigPreferences;
 import org.nrg.xdat.security.helpers.AccessLevel;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
+import org.nrg.xnat.utils.CatalogUtils;
 import org.nrg.xnat.web.http.AbstractZipStreamingResponseBody;
 import org.nrg.xnat.web.http.CatalogZipStreamingResponseBody;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
@@ -51,6 +52,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -281,11 +283,16 @@ public class ClaraModelsApi extends AbstractClaraRestController {
         if (resourceCatalog == null) {
             throw new NotFoundException("Didn't find any resources for model \"" + model.getLabel() + "\" in project " + model.getProject());
         }
-        final CatCatalogI catalog = resourceCatalog.getCatalog(_archivePath);
-        return ResponseEntity.ok()
-                             .header(HttpHeaders.CONTENT_TYPE, AbstractZipStreamingResponseBody.MEDIA_TYPE)
-                             .header(HttpHeaders.CONTENT_DISPOSITION, getAttachmentDisposition(model.getLabel(), "zip"))
-                             .body(new CatalogZipStreamingResponseBody(getSessionUser(), catalog, _archivePath));
+        try {
+            final CatalogUtils.CatalogData catalog = CatalogUtils.CatalogData.getOrCreate(_archivePath, resourceCatalog, model.getProject());
+            return ResponseEntity.ok()
+                                 .header(HttpHeaders.CONTENT_TYPE, AbstractZipStreamingResponseBody.MEDIA_TYPE)
+                                 .header(HttpHeaders.CONTENT_DISPOSITION, getAttachmentDisposition(model.getLabel(), "zip"))
+                                 .body(new CatalogZipStreamingResponseBody(getSessionUser(), catalog.catBean, _archivePath));
+        } catch (ServerException e) {
+            log.error("An error occurred trying to retrieve the resource catalog for the model {}", model.getId(), e);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     private final String            _archivePath;

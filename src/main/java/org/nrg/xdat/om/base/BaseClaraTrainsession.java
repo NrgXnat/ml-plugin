@@ -24,6 +24,7 @@ import org.nrg.action.ServerException;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.ClaraTrainsessionI;
+import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.om.base.auto.AutoClaraTrainsession;
 import org.nrg.xft.ItemI;
@@ -31,7 +32,6 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xnat.services.archive.CatalogService;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.springframework.core.io.InputStreamSource;
-import org.nrg.xdat.model.XnatAbstractresourceI;
 
 /**
  * Override of generated implementation of this class to provide JSON conversion methods.

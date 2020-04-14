@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 import java.io.IOException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.nrg.xdat.XDAT;
 import org.nrg.xdat.om.ClaraParameterizedconfig;
 import org.nrg.xnatx.plugins.collection.converters.DatasetSerializer;
 

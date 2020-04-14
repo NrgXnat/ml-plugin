@@ -4,10 +4,7 @@ import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import java.io.IOException;
 import lombok.extern.slf4j.Slf4j;
-import org.nrg.xdat.model.ClaraParameterizedconfigI;
-import org.nrg.xdat.om.ClaraParameterizedconfig;
 import org.nrg.xdat.om.ClaraTrainconfig;
-import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.collection.converters.DatasetSerializer;
 
 @Slf4j

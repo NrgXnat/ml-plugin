@@ -9,21 +9,11 @@
 
 package org.nrg.xdat.om.base;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.model.ClaraParameterizedconfigI;
 import org.nrg.xdat.om.ClaraParameterizedconfig;
 import org.nrg.xdat.om.base.auto.AutoClaraTrainconfig;
