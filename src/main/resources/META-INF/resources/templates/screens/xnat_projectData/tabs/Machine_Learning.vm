@@ -1,10 +1,4 @@
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
-<style type="text/css">
-    .project-panel {}
-    .panel.project-panel .panel-element .element-label { text-align: left; width: 50%; }
-    .panel.project-panel .panel-element .element-wrapper { width: 50%; }
-</style>
-
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
     <h3>Manage Machine Learning Capabilities in this Project</h3>
     <div class="message">
@@ -12,7 +6,11 @@
     </div>
     <br>
     <div class="panel project-panel">
-        <div class="pull-right" style="width: 45%; margin-right: 5%;">
+        <div class="col-2">
+            <h3>Datasets</h3>
+            #addGlobalCustomScreens("xnat_projectData/datasets")
+        </div>
+        <div class="col-2">
             <h3>Models and Training</h3>
             <div class="panel-element" data-name="">
                 <div class="element-label">Models Installed</div>
@@ -42,10 +40,6 @@
                     <button class="btn btn-primary">Open Clara Training Dashboard</button>
                 </a>
             </p>
-        </div>
-        <div class="pull-right" style="width: 45%; margin-right: 5%">
-            <h3>Datasets</h3>
-            #addGlobalCustomScreens("xnat_projectData/datasets")
         </div>
         <div class="clearfix clear"></div>
     </div>

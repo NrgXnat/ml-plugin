@@ -299,7 +299,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         ptcTable.thead();
         ptcTable.tr()
                 .th({addClass: 'left', html: '<b>Training Config Name</b>'})
-                .th('<b>Default Params</b>')
+                .th('<b>Config Params</b>')
+                .th('<b>Dataset Params</b>')
+                .th('<b>Dataset</b>')
                 .th('<b>Actions</b>');
 
         // make sure there's a <tbody>
@@ -307,7 +309,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
         function editConfigButton(configId,label){
             return spawn('button.btn.btn-sm.edit-config-button',{
-                html: "Edit Config",
+                html: "Edit Config Template",
                 data: { "configid":configId },
                 onclick: function(){
                     XNAT.plugin.clara.claraTrain.editConfig(configId, {"readonly": false, "label": label})
@@ -316,9 +318,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         }
 
         function configLink(configId,label){
-            return spawn('a',{ href: rootUrl('/data/experiments/'+configId+'?format=html') },label);
+            return spawn('a',{ href: rootUrl('/data/experiments/'+configId+'?format=html'), style: { 'font-weight':'bold'} },label);
         }
-
 
         function parseConfigDefaultParams(config, data){
                     // winnow out container params from
@@ -349,7 +350,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
         }
 
-
         function getConfigDefaultParams(config, success, failure){
             return XNAT.xhr.getJSON(getConfigParamsUrl(config.id)).done(function(data){
                 if (success && isFunction(success)) {
@@ -362,7 +362,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 errorHandler(e, 'Could not retrieve params for config ' + config.label + ' for project ' + projectId);
             });
         }
-
 
         function configDefaultsDialog(id, defaults){
 
@@ -526,7 +525,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             })
         }
 
-
         function editConfigDefaultParams(config) {
             getConfigDefaultParams(config).done(function(data){
 
@@ -615,10 +613,12 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             })
                             .td([['!', [configLink(config.id, config.label)]]])
                             .td(null, [cfgParams])
+                            .td()
+                            .td()
                             .td([['div.center', [editConfigButton(config.id, config.label)]]]);
 
                         // get the config params and render them to the cell
-                        // renderConfigParams(config, $(cfgParamsContainer))
+                        // renderConfigTrainingParams(config, $(cfgParamsContainer))
 
                     });
                 }
@@ -702,20 +702,20 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
         projectTrainingConfigs.table($configList);
 
-        var $footer = $configList.closest('.panel').find('.panel-footer').empty();
+        // var $footer = $configList.closest('.panel').find('.panel-footer').empty();
 
         // add the 'add new' button to the panel footer
-        $footer.append(spawn('!', [
-            ['div.pull-right', [
-                ['button.new-config.btn.btn-sm.submit', {
-                    html: 'New Training Config',
-                    onclick: function(){
-                        XNAT.plugin.clara.claraTrain.createConfig();
-                    }
-                }]
-            ]],
-            ['div.clear.clearfix']
-        ]));
+        // $footer.append(spawn('!', [
+        //     ['div.pull-right', [
+        //         ['button.new-config.btn.btn-sm.submit', {
+        //             html: 'New Training Config',
+        //             onclick: function(){
+        //                 XNAT.plugin.clara.claraTrain.createConfig();
+        //             }
+        //         }]
+        //     ]],
+        //     ['div.clear.clearfix']
+        // ]));
 
     };
 

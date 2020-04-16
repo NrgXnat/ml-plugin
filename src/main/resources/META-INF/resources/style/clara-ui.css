@@ -35,3 +35,31 @@
     position: absolute;
     top: .9em; left: 1px;
 }
+
+/* Panel Style Enhancements for Dashboards */
+.project-panel {}
+.project-panel .col-2 {
+    box-sizing: border-box;
+    float: left !important;
+    margin-right: 5%;
+    width: 45%;
+}
+.panel.project-panel .panel-element .element-label { text-align: left; width: 50%; }
+.panel.project-panel .panel-element .element-wrapper { width: 50%; }
+
+.panel-heading .btn { margin-top: -4px; }
+.panel-default.disabled .panel-heading {
+    background: #A8A8A8;
+}
+.panel-default.disabled .panel-heading:after {
+    content: ' (Inactive)';
+}
+
+/* icon statuses */
+.fa.severe {
+    color: #900;
+}
+.launchParams {
+    border-top: 1px solid #ccc;
+    margin: 1em 0 0;
+}

@@ -500,7 +500,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     };
 
 
-    claraTrain.renderConfigParams = function(event,select){
+    claraTrain.renderConfigTrainingParams = function(event, select){
 
         var $inputArea = $(select).closest('form.trainingRunParams').find('.configurableParams').empty();
 
@@ -543,7 +543,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     $(document).on('change','.train-config-selector',function(e){
         console.log(e,this);
-        claraTrain.renderConfigParams(e,this);
+        claraTrain.renderConfigTrainingParams(e,this);
         // claraTrain.setConfigParams(e,this);
     });
 

@@ -13,14 +13,18 @@
 
     <div class="xnat-nav-tabs side left pull-left">
         <ul class="nav tab-group" id="clara-ui-project-tab-group" style="display: block;">
+            <li class="label">Models and Training</li>
             <li class="tab active" data-tab="project-clara-model">
                 <a title="Installed Models" href="#project-clara-model">Installed Models <span class="model-count"></span></a>
             </li>
-            <li class="tab" data-tab="project-clara-data-collection">
-                <a title="Data Collections" href="#project-clara-data-collection">Data Collections <span class="collection-count"></span></a>
-            </li>
             <li class="tab" data-tab="project-clara-training-config">
                 <a title="Training Configs" href="#project-clara-training-config">Training Configs <span class="config-count"></span></a>
+            </li>
+        </ul>
+        <ul class="nav tab-group" id="clara-ui-dataset-tab-group" style="display: block;">
+            <li class="label">Data Curation</li>
+            <li class="tab" data-tab="project-clara-data-collection">
+                <a title="Saved Datasets" href="#project-clara-data-collection">Saved Datasets <span class="dataset-count"></span></a>
             </li>
         </ul>
     </div>
@@ -49,21 +53,6 @@
                 <div class="hidden"></div>
             </div>
         </div>
-        <div class="tab-pane" data-name="projectClaraDataCollectionTab" data-tab="project-clara-data-collection">
-            <div class="panel panel-default" style="" id="project-clara-data-collection-panel">
-                <div class="panel-heading">
-                    <h3 class="panel-title">Data Collections</h3>
-                </div>
-                <div class="panel-body" style="">
-                    <div class="message">This panel shows all defined data collections for this project. At least one collection is required to launch a training run.</div>
-                    <div id="proj-data-collection-list-container">
-                        <p>No data collections have been installed.</p>
-                    </div>
-                </div>
-                <div class="panel-footer"></div>
-                <div class="hidden"></div>
-            </div>
-        </div>
         <div class="tab-pane" data-name="projectClaraTrainingConfigTab" data-tab="project-clara-training-config">
             <div class="panel panel-default" style="" id="project-clara-training-config-panel">
                 <div class="panel-heading">
@@ -80,6 +69,27 @@
                             <div class="panel-body" style=""></div>
                             <div class="hidden"></div>
                         </div>
+                    </div>
+                </div>
+                <div class="panel-footer"></div>
+                <div class="hidden"></div>
+            </div>
+        </div>
+
+        <div class="tab-pane" data-name="projectClaraDataCollectionTab" data-tab="project-clara-data-collection">
+            <div class="panel panel-default" style="" id="project-clara-data-collection-panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Data Collections</h3>
+                </div>
+                <div class="panel-body" style="">
+                    <div class="message">
+                        This panel shows all saved datasets for this project.
+                        <a class="btn btn-sm pull-right" style="color: #484848" href="$content.getURI("/app/template/Page.vm?view=datasets/dashboard&project=$!{project.getId()}")">Manage Datasets</a>
+                        <div class="clearfix clear"></div>
+                    </div>
+                    <br>
+                    <div id="proj-saved-datasets-list-container">
+                        <p>No datasets have been saved in this project.</p>
                     </div>
                 </div>
                 <div class="panel-footer"></div>

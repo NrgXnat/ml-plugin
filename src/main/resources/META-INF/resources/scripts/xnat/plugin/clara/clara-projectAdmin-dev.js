@@ -625,7 +625,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             .td([['div.center', [editConfigButton(config.id, config.label)]]]);
 
                         // get the config params and render them to the cell
-                        // renderConfigParams(config, $(cfgParamsContainer))
+                        // renderConfigTrainingParams(config, $(cfgParamsContainer))
 
                     });
                 }

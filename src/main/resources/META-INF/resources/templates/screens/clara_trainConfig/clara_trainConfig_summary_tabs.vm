@@ -11,17 +11,45 @@
 
         </ul>
         <div class="yui-content">
-            <div id="tab1" class="pad10">
-                <table>
-                    <tr>
-                        <th align="left">ID:</th>
-                        <td>$!item.getStringProperty("clara:trainConfig/ID")</td>
-                    </tr>
-                    <tr>
-                        <th align="left">Date Added:</th>
-                        <td>$!item.getStringProperty("clara:trainConfig/date")</td>
-                    </tr>
-                </table>
+            <div id="tab1" class="pad10 project-panel">
+                <div class="col-2">
+                    <h4 style="margin:0">XNAT Experiment Attributes</h4>
+                    <table>
+                        <tr>
+                            <th align="left">ID:</th>
+                            <td>$!item.getStringProperty("clara:trainConfig/ID")</td>
+                        </tr>
+                        <tr>
+                            <th align="left">Date Added:</th>
+                            <td>$!item.getStringProperty("clara:trainConfig/date")</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-2">
+##                    <h4 style="margin:0">Default Values</h4>
+##                    <table>
+##                        <tr>
+##                            <th align="left">Epochs</th>
+##                            <td>$!item.getStringProperty("clara:trainConfig/epochs")</td>
+##                        </tr>
+##                        <tr>
+##                            <th align="left">Training Epochs Per Validation:</th>
+##                            <td>$!item.getStringProperty("clara:trainConfig/num_training_epoch_per_valid")</td>
+##                        </tr>
+##                        <tr>
+##                            <th align="left">Learning Rate:</th>
+##                            <td>$!item.getStringProperty("clara:trainConfig/learning_rate")</td>
+##                        </tr>
+##                        <tr>
+##                            <th align="left">Multi GPU:</th>
+##                            <td>$!item.getStringProperty("clara:trainConfig/multi_gpu")</td>
+##                        </tr>
+##                        <tr>
+##                            <th align="left">Use Scanning Window:</th>
+##                            <td>$!item.getStringProperty("clara:trainConfig/use_scanning_window")</td>
+##                        </tr>
+##                    </table>
+                </div>
             </div>
 
             #foreach($tab in $tabs)
