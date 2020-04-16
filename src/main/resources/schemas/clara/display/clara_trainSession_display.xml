@@ -105,7 +105,6 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
@@ -117,7 +116,6 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
@@ -129,7 +127,6 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
@@ -141,7 +138,6 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
@@ -153,7 +149,6 @@
         <DisplayFieldRef id="DATE"/>
         <DisplayFieldRef id="MODEL_ID"/>
         <DisplayFieldRef id="TRAINCONFIG_ID"/>
-        <DisplayFieldRef id="DATASET_ID"/>
         <DisplayFieldRef id="PARAMETERS"/>
         <DisplayFieldRef id="LAUNCHTIME"/>
         <DisplayFieldRef id="COMPLETIONTIME"/>
