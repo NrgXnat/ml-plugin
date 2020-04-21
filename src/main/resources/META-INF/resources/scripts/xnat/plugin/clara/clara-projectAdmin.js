@@ -186,12 +186,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                     e.preventDefault();
 
-                    // XNAT.plugin.collections.collectionCreator.open();
-                    // XNAT.dialog.message({
-                    //     title: 'Feature Not Supported',
-                    //     content: 'Currently, models can only be installed by bash script. See a site admin for help.'
-                    // })
-
                     // form with file input to render
                     var modelNameInput = spawn('input|type=text|name=model-name|size=30|placeholder=Model Name|required');
 
@@ -298,21 +292,76 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         // add table header row
         ptcTable.thead();
         ptcTable.tr()
-                .th({addClass: 'left', html: '<b>Training Config Name</b>'})
-                .th('<b>Config Params</b>')
-                .th('<b>Dataset Params</b>')
-                .th('<b>Dataset</b>')
-                .th('<b>Actions</b>');
+            .th({addClass: 'left', html: '<b>Training Config Name</b>'})
+            .th('<b>Dataset</b>')
+            .th('<b>Config Template</b>')
+            .th('<b>Config Params</b>')
+            .th('<b>Dataset Template</b>')
+            .th('<b>Dataset Params</b>')
+            .th('<b>Actions</b>');
 
         // make sure there's a <tbody>
         ptcTable.tbody();
 
         function editConfigButton(configId,label){
             return spawn('button.btn.btn-sm.edit-config-button',{
-                html: "Edit Config Template",
+                html: "<i class='fa fa-pencil' title='Edit Full Config'></i>",
                 data: { "configid":configId },
                 onclick: function(){
                     XNAT.plugin.clara.claraTrain.editConfig(configId, {"readonly": false, "label": label})
+                }
+            });
+        }
+        function deleteConfigButton(configId,label){
+            return spawn('button.btn.btn-sm.delete-config-button',{
+                html: "<i class='fa fa-trash-o' title='Delete Config'></i>",
+                data: { "configid":configId },
+                onclick: function(){
+                    XNAT.xhr.ajax({
+                        url: csrfUrl('/xapi/clara/config/'+configId),
+                        method: 'DELETE',
+                        success: function(){
+                            XNAT.ui.banner.top(3000,'Successfully Deleted Config '+label,'success');
+                            XNAT.plugin.clara.projectTrainingConfigs.init('refresh');
+                        }
+                    })
+                }
+            })
+        }
+        function viewConfigTemplate(configId,label){
+            return spawn('button.btn.btn-sm.view-config-template-button',{
+                html: "View Config",
+                data: { "configid":configId },
+                onclick: function(){
+                    // XNAT.plugin.clara.claraTrain.editConfigTemplate(configId, {"readonly": true, "label": label})
+                    XNAT.xhr.getJSON({
+                        url: rootUrl('/xapi/clara/config/project/'+projectId+'/'+configId+'/template'),
+                        success: function(data){
+                            XNAT.dialog.open({
+                                title: 'View Training Config Template',
+                                width: 650,
+                                content: '<div id="config-json"></div>',
+                                beforeShow: function(obj){
+                                    var container = obj.$modal.find('div#config-json');
+                                    container.empty().append(prettifyJSON(data));
+                                },
+                                buttons: [
+                                    {
+                                        label: 'OK',
+                                        isDefault: true,
+                                        close: true
+                                    },
+                                    {
+                                        label: 'Edit Config',
+                                        close: true,
+                                        action: function(){
+                                            XNAT.plugin.clara.claraTrain.editConfigTemplate(configId, {"readonly": false, "label": label})
+                                        }
+                                    }
+                                ]
+                            })
+                        }
+                    })
                 }
             });
         }
@@ -534,44 +583,64 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                 configDefaultsDialog(config.id, obj.params)
 
-
-                // // insert config params into table cell
-                // $container.append(spawn('div.center', [
-                //         // ['button.btn.btn-sm', {
-                //         //     title: 'View Defaults',
-                //         //     classes: noDefaults ? 'disabled' : '',
-                //         //     disabled: noDefaults,
-                //         //     html: 'View Defaults',
-                //         //     onclick: function(e){
-                //         //         e.preventDefault();
-                //         //         XNAT.dialog.message({
-                //         //             title: 'Default Params',
-                //         //             width: 600,
-                //         //             // maxHeight: 800,
-                //         //             // padding: 0,
-                //         //             content: noDefaults
-                //         //                 ? 'No defaults specified.'
-                //         //                 : prettifyJSON(obj.params),
-                //         //             okLabel: 'Close'
-                //         //         });
-                //         //     }
-                //         // }],
-                //         // spacer(10),
-                //         ['button.btn.btn-sm', {
-                //             title: 'View / Enable Param Defaults',
-                //             html: 'View / Enable',
-                //             // data: {
-                //             //     params: obj.paramKeys.join(',')
-                //             // },
-                //             onclick: function(e){
-                //                 e.preventDefault();
-                //                 editConfigDefaultParams(config.id, obj.params)
-                //             }
-                //         }]
-                //     ])
-                // );
-
             })
+        }
+
+        function viewDatasetTemplate(id){
+            return spawn('button.btn.btn-sm',{
+                onclick: function(e){
+                    e.preventDefault();
+                    XNAT.xhr.getJSON({
+                        url: rootUrl('/xapi/clara/config/project/'+projectId+'/'+id+'/dataset/template'),
+                        success: function(data){
+                            XNAT.dialog.open({
+                                title: 'View Training Dataset JSON',
+                                width: 550,
+                                content: '<div id="dataset-json"></div>',
+                                beforeShow: function(obj){
+                                    var container = obj.$modal.find('div#dataset-json');
+                                    container.empty().append(prettifyJSON(data));
+                                },
+                                buttons: [
+                                    {
+                                        label: 'OK',
+                                        isDefault: true,
+                                        close: true
+                                    }
+                                ]
+                            })
+                        }
+                    })
+                }
+            },'View Template');
+        }
+        function viewDatasetParams(id){
+            return spawn('button.btn.btn-sm',{
+                onclick: function(e){
+                    e.preventDefault();
+                    XNAT.xhr.getJSON({
+                        url: rootUrl('/xapi/clara/config/project/'+projectId+'/'+id+'/dataset/parameters'),
+                        success: function(data){
+                            XNAT.dialog.open({
+                                title: 'View Dataset Parameters',
+                                width: 550,
+                                content: '<div id="param-json"></div>',
+                                beforeShow: function(obj){
+                                    var container = obj.$modal.find('div#param-json');
+                                    container.append(prettifyJSON(data));
+                                },
+                                buttons: [
+                                    {
+                                        label: 'OK',
+                                        isDefault: true,
+                                        close: true
+                                    }
+                                ]
+                            })
+                        }
+                    })
+                }
+            },'View Params');
         }
 
         // get project configs
@@ -612,10 +681,12 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 }
                             })
                             .td([['!', [configLink(config.id, config.label)]]])
+                            .td(config.collectionId)
+                            .td(null, [viewConfigTemplate(config.id, config.label)])
                             .td(null, [cfgParams])
-                            .td()
-                            .td()
-                            .td([['div.center', [editConfigButton(config.id, config.label)]]]);
+                            .td(null, [viewDatasetTemplate(config.id)])
+                            .td(null, [viewDatasetParams(config.id)])
+                            .td([['div.center', [editConfigButton(config.id, config.label), spacer(6), deleteConfigButton(config.id, config.label)]]]);
 
                         // get the config params and render them to the cell
                         // renderConfigTrainingParams(config, $(cfgParamsContainer))
@@ -637,39 +708,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             failure: function(e){ errorHandler(e,"Could not retrieve models for "+projectId)}
         })
     };
-
-    // projectTrainingConfigs.showParams = function(table){
-    //     var $table = $(table);
-    //     // populateParams after individual REST calls complete
-    //     if(projectTrainingConfigs.installedConfigs.length){
-    //         projectTrainingConfigs.installedConfigs.forEach(function(config){
-    //             XNAT.xhr.getJSON({
-    //                 url: getConfigParamsUrl(config.id),
-    //                 fail: function(e){ errorHandler(e,"Could not retrieve params for config "+config.label+" for project "+projectId); },
-    //                 success: function(data){
-    //                     // winnow out container params from model config params and store in an object to display
-    //                     var params = [],
-    //                         paramsObj = {},
-    //                         keys = Object.keys(data);
-    //                     keys.forEach(function(key){
-    //                         params.push(data[key].display + ": "+data[key].default);
-    //                         paramsObj[key] = data[key];
-    //                     });
-    //
-    //                     // append config params to table
-    //                     var $cell = $table.find('tr#'+config.id).find('.config-params');
-    //                     $cell.append(params.join('<br>'));
-    //
-    //                     // store config params in context object
-    //                     config.params = paramsObj;
-    //                 }
-    //             })
-    //         });
-    //     }
-    //
-    //     // also show config counts
-    //     showCounts("config")
-    // };
 
     function showCounts(item){
         var cssClass="."+item+"-count";
@@ -702,20 +740,20 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
         projectTrainingConfigs.table($configList);
 
-        // var $footer = $configList.closest('.panel').find('.panel-footer').empty();
+        var $footer = $configList.closest('.panel').find('.panel-footer').empty();
 
         // add the 'add new' button to the panel footer
-        // $footer.append(spawn('!', [
-        //     ['div.pull-right', [
-        //         ['button.new-config.btn.btn-sm.submit', {
-        //             html: 'New Training Config',
-        //             onclick: function(){
-        //                 XNAT.plugin.clara.claraTrain.createConfig();
-        //             }
-        //         }]
-        //     ]],
-        //     ['div.clear.clearfix']
-        // ]));
+        $footer.append(spawn('!', [
+            ['div.pull-right', [
+                ['button.new-config.btn.btn-sm.submit', {
+                    html: 'New Training Config',
+                    onclick: function(){
+                        XNAT.plugin.clara.claraTrain.createConfig();
+                    }
+                }]
+            ]],
+            ['div.clear.clearfix']
+        ]));
 
     };
 

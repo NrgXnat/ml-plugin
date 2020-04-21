@@ -380,6 +380,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             var $inputArea = $(document).find('form.trainingRunParams').find('div.datasetParams');
             $inputArea.append(spawn('!',[
                 XNAT.ui.panel.element({
+                    style: { 'padding-top:':'1em'},
                     label: 'Dataset Parameters',
                     body: '<pre class=json>'+JSON.stringify(params)+'</pre>'
                 }).get()
@@ -403,9 +404,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         // params:
 
         var configId = obj.id;
-        var configLabel = obj.label;
         var editorDialog = obj.dialog;  // dialog instance
         var codeEditor = obj.editor;  // editor instance
+        var action = obj.action;
+        var selectedDataset = obj.selectedDataset;
 
         var editorContent = codeEditor.getValue().code;
         var annotations   = (codeEditor.aceEditor.getSession().getAnnotations());
@@ -433,82 +435,123 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             }
         }
 
-        var newConfigLabel = configLabel ? configLabel.replace(/[1-9]*$/, function(match){
-            return '' + (Number(match) + 1)
-        }) : '';
+        // replace hand-coded collectionId with the value of the select menu
+        var json = JSON.parse(editorContent);
+        json.collectionId = selectedDataset;
 
-        var configLabelInput = spawn('input.config-label|name=label|type=text|size=25', {
-            value: newConfigLabel,
-            placeholder: configLabel ? '' : 'Config Label'
-        });
+        // handle "Edit" vs "New" or "New Copy" behavior
+        if (action.toLowerCase() === 'new'){
+            //  ask the user to name the new config in a separate dialog, then save
 
-        function submitConfigUrl(){
-            return rootUrl('/xapi/clara/config/project/' + projectId + '/' + configLabelInput.value)
-        }
+            var configLabelInput = spawn('input.config-label|name=label|type=text|size=25', {
+                placeholder: 'Config_Label'
+            });
 
-        XNAT.dialog.confirm({
-            width: 500,
-            // height: 400,
-            title: 'Save New Config?',
-            content: spawn('p', [
-                'Save new config with name: ',
-                configLabelInput
-            ]),
-            buttons: [
-                {
-                    label: 'Save',
-                    close: false,
-                    isDefault: true,
-                    action: function(saveDlg){
+            function submitConfigUrl(label){
+                return rootUrl('/xapi/clara/config/project/' + projectId + '/' + label)
+            }
 
-                        // TODO: check for naming conflicts with existing config labels before saving
+            XNAT.dialog.confirm({
+                width: 500,
+                // height: 400,
+                title: 'Save New Config?',
+                content: spawn('p', [
+                    'Save new config with name: ',
+                    configLabelInput
+                ]),
+                buttons: [
+                    {
+                        label: 'Save',
+                        close: false,
+                        isDefault: true,
+                        action: function(saveDlg){
+                            var label = configLabelInput.value;
 
-
-                        // DON'T SAVE if there's no label specified
-                        if (!configLabelInput.value) {
-                            XNAT.dialog.message('Error', 'Please enter a label name.');
-                            return false;
-                        }
-
-                        console.log(codeEditor.getValue().code);
-
-                        XNAT.xhr.postJSON({
-                            url: submitConfigUrl(),
-                            data: codeEditor.aceEditor.getSession().getValue(),
-                            dataType: 'text' // the RESPONSE is the new experiment id for the config
-                        }).done(function(response, statusText, jqXHR){
-
-                            console.log('done?');
-                            console.log(arguments);
-
-                            if (200 <= jqXHR.status < 300) {
-
-                                XNAT.plugin.clara.projectTrainingConfigs.init();
-                                XNAT.ui.banner.top(2000, 'Training config saved.', 'success');
-                                saveDlg.close();
-                                editorDialog.close();
-
+                            // DON'T SAVE if there's no label specified
+                            if (!label) {
+                                XNAT.dialog.message('Error', 'Please enter a label name.');
+                                return false;
                             }
-                            else {
+
+                            // Make Config Label conform to ID naming
+                            label = label.replace(/([!@#$%^&*\'\"\[\]]|\-|\s)+/,'_');
+
+                            // TODO: check for naming conflicts with existing config labels before saving
+
+                            console.log(editorContent);
+
+                            XNAT.xhr.postJSON({
+                                url: submitConfigUrl(label),
+                                data: JSON.stringify(json),
+                                dataType: 'text' // the RESPONSE is the new experiment id for the config
+                            }).done(function(response, statusText, jqXHR){
+
+                                console.log('done?');
+                                console.log(arguments);
+
+                                if (200 <= jqXHR.status < 300) {
+
+                                    XNAT.plugin.clara.projectTrainingConfigs.init();
+                                    XNAT.ui.banner.top(2000, 'Training config saved.', 'success');
+                                    saveDlg.close();
+                                    editorDialog.close();
+
+                                }
+                                else {
+                                    errorHandler(jqXHR);
+                                }
+
+
+                            }).fail(function(response, statusText, jqXHR){
+
+                                // errorHandler(jqXHR);
+                                console.warn(arguments);
                                 errorHandler(jqXHR);
-                            }
 
+                            }).always(function(response, statusText, jqXHR){
 
-                        }).fail(function(response, statusText, jqXHR){
+                                console.log(arguments);
 
-                            // errorHandler(jqXHR);
-                            console.warn(arguments);
-                            errorHandler(jqXHR);
-
-                        }).always(function(response, statusText, jqXHR){
-
-                            console.log(arguments);
-
-                        })
+                            })
+                        }
                     }
+                ]
+            })
+        }
+        else {
+            XNAT.xhr.putJSON({
+                url: rootUrl('/xapi/clara/config/'+configId),
+                data: JSON.stringify(json),
+            }).done(function(response, statusText, jqXHR){
+
+                console.log('done?');
+                console.log(arguments);
+
+                if (200 <= jqXHR.status < 300) {
+
+                    XNAT.plugin.clara.projectTrainingConfigs.init();
+                    XNAT.ui.banner.top(2000, 'Training config updated.', 'success');
+                    saveDlg.close();
+                    editorDialog.close();
+
                 }
-            ]
-        })
+                else {
+                    errorHandler(jqXHR);
+                }
+
+
+            }).fail(function(response, statusText, jqXHR){
+
+                // errorHandler(jqXHR);
+                console.warn(arguments);
+                errorHandler(jqXHR);
+
+            }).always(function(response, statusText, jqXHR){
+
+                console.log(arguments);
+
+            })
+        }
 
     };
 
@@ -523,25 +566,103 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             language: 'json'
         });
 
+        var datasetOptions = function(preset){
+            var datasets = XNAT.plugin.collection.projDatasets.savedDatasets;
+            if (datasets.length) {
+                var oneItem = (datasets.length === 1) ? 'selected' : '';
+                var options = [['option', { value: '', selected: (!oneItem && !preset) }, 'Select Dataset']];
+
+                datasets.forEach(function(dataset){
+                    options.push(['option', {
+                        value: dataset.id,
+                        selected: (dataset.id === preset)
+                    }, dataset.label ])
+                });
+                return options;
+            }
+            else {
+                return ['option', { disabled: 'disabled', selected: 'selected' }, 'No Datasets To Select'];
+            }
+        };
+
+        function cfgPreMeta(){
+            // if this config editor is being used from the Launch Training dialog,
+            // hide all the surrounding meta and only give the user a template editor
+            if (opts.templateOnly) {
+                return spawn('form.config-metadata', { style: { marginBottom: 0 } },[
+                    ['input|type=hidden|name=project', { value: config.project || projectId }],
+                    ['input|type=hidden|name=collectionId', { value: config.collectionId }],
+                    ['input|type=hidden|name=cfgParameterizable', { value: JSON.stringify(config.configuration.parameterizable) }],
+                    ['input|type=hidden|name=datasetTemplate', {value: JSON.stringify(config.dataset.template )}],
+                    ['input|type=hidden|name=datasetParams',{ value: JSON.stringify(config.dataset.parameterizable )}],
+                    ['table.xnat-table.clean.compact.borderless|style=width:100%', [
+                        ['tbody', [
+                            ['tr', [
+                                ['td|style=width:200px', '<b>Label</b> &nbsp;'],
+                                ['td', [ spawn('input.config-label|name=label|size=30') ]]
+                            ]]
+                        ]]
+                    ]]
+                ])
+            }
+            else {
+                return spawn('form.config-metadata', { style: { marginBottom: 0 } }, [
+                    cfgId && ['input|type=hidden|name=id', { value: cfgId }],
+                    ['input|type=hidden|name=project', { value: config.project || projectId }],
+                    ['table.xnat-table.clean.compact.borderless|style=width:100%', [
+                        ['tbody', [
+                            ['tr',[
+                                ['td.top|colspan=2', [
+                                    ['div.message', [
+                                        'The XNAT training configuration object must include several objects:',
+                                        ['ol',[
+                                            ['li','A pre-selected dataset (<b>collectionId</b>)'],
+                                            ['li','The model configuration JSON (<b>configuration.template</b>)'],
+                                            ['li','Optional user-settable config parameters (<b>configuration.parameterizable</b>)'],
+                                            ['li','A set of model-specific JSON that is packaged around the dataset for training (<b>dataset.template</b>)'],
+                                            ['li','A set of parameters for how the dataset will be submitted for training (<b>dataset.parameters</b>)']
+                                        ]]
+                                    ]]
+                                ]]
+                            ]],
+                            // ['tr', [
+                            //     ['td.top', '<b>Dataset</b> &nbsp;'],
+                            //     ['td', [
+                            //         ['select.collectionId|name=collectionId', datasetOptions(config.collectionId)]
+                            //     ]]
+                            // ]],
+                            ['tr', [
+                                ['td.top|colspan=2', '<b>Full Configuration JSON</b> &nbsp;']
+                            ]]
+                        ]]
+                    ]],
+                    ''
+                ])
+            }
+
+        }
+
+        var action = (cfgLabel) ? 'edit':'new';
+        var saveLabel = (opts.templateOnly || !cfgLabel) ? 'Save as New Config' : 'Update Config';
+
         _editor.openEditor({
             title: cfgId ? 'Edit Training Configuration <b>' + opts.label + '</b>' : 'New Training Configuration',
-            height: 680,
+            height: 700,
             classes: 'plugin-json',
-            footerContent: 'Save the above JSON as a new training configuration?',
+            before: cfgPreMeta(),
             buttons: {
                 save: {
-                    label: 'Save as New Config',
+                    label: saveLabel,
                     isDefault: true,
                     close: false,
                     action: function(dlgObj){
-
                         claraTrain.saveConfig({
                             id: cfgId,
                             label: cfgLabel,
                             dialog: dlgObj,
-                            editor: _editor
+                            editor: _editor,
+                            action: action
                         })
-
                     }
                 },
                 close: {
@@ -559,6 +680,18 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     claraTrain.editConfig = function(cfgId, opts){
         return XNAT.xhr.getJSON({
+            url: XNAT.url.rootUrl('/xapi/clara/config/' + cfgId),
+            success: function(data){
+                claraTrain.configEditor(cfgId, data, opts)
+            },
+            failure: function(e){
+                errorHandler(e, "Could not retrieve configuration for " + cfgId)
+            }
+        })
+    };
+
+    claraTrain.editConfigTemplate = function(cfgId, opts){
+        return XNAT.xhr.getJSON({
             url: XNAT.url.rootUrl('/xapi/clara/config/' + cfgId + '/template'),
             success: function(data){
                 claraTrain.configEditor(cfgId, data, opts)
@@ -571,7 +704,22 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     // create a NEW config from scratch
     claraTrain.createConfig = function(opts){
-        return claraTrain.configEditor('', {}, opts || {});
+        var defaultConfigObject = {
+            project: projectId,
+            configuration: {
+                parameterizable: ["epochs", "multi_gpu", "learning_rate"],
+                template: {}
+            },
+            dataset: {
+                parameterizable: {
+                    "training": 70,
+                    "validation": 20,
+                    "test": 10
+                },
+                template: {}
+            }
+        };
+        return claraTrain.configEditor('', defaultConfigObject, opts || {});
     };
 
     claraTrain.setConfigParams = function(event,select){
