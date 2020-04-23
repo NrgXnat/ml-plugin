@@ -232,7 +232,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     ['div.datasetParams.launchParams.hidden'],
                     ['div.configParams.launchParams.hidden'],
                     trainingUser(),
-                    processingId()
+                    // processingId()
                 ]]
             ]),
             buttons: [
@@ -253,7 +253,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             label: createLabel(),
                             modelId: modelMenu$.val(),
                             parameters: {},
-                            processingId: obj.$modal.find('input[name=processingId]').val(),
+                            processingId: obj.$modal.find('select[name=processingId]').find('option:selected').val(),
                             sessionId: '',
                             user: obj.$modal.find('input[name=username]').val()
                         };
@@ -474,7 +474,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             }
 
                             // Make Config Label conform to ID naming
-                            label = label.replace(/([!@#$%^&*\'\"\[\]]|\-|\s)+/,'_');
+                            label = label.replace(/([!@#$%^&*\'\"\[\]]|\-|\s)+/g,'_');
 
                             // TODO: check for naming conflicts with existing config labels before saving
 
@@ -522,6 +522,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             XNAT.xhr.putJSON({
                 url: rootUrl('/xapi/clara/config/'+configId),
                 data: JSON.stringify(json),
+                processData: false
             }).done(function(response, statusText, jqXHR){
 
                 console.log('done?');
