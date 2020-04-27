@@ -235,7 +235,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "{id}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public Map<String, Map<String, String>> retrieveTrainingConfigurationDatasetParameters(final @PathVariable String id) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), id).getConfiguration().getParameterValues();
+        return getService().retrieveTrainingConfiguration(getSessionUser(), id).getDataset().getParameterValues();
     }
 
     @ApiOperation(value = "Get training configuration dataset parameters.", notes = "This returns the list of parameters for which the user can supply values when rendering the JSON training configuration dataset template.", response = String.class, responseContainer = "Map")
@@ -247,7 +247,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
     public Map<String, Map<String, String>> retrieveTrainingConfigurationDatasetParameters(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getConfiguration().getParameterValues();
+        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getDataset().getParameterValues();
     }
 
     @ApiOperation(value = "Update training configuration.", response = ClaraTrainconfig.class)
@@ -302,30 +302,6 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
         return getService().updateTrainingConfiguration(getSessionUser(), trainConfig);
     }
 
-    @ApiOperation(value = "Update project training configuration parameterizable properties.", response = ClaraTrainconfig.class)
-    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration parameters successfully updated."),
-                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
-                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
-                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
-                   @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "{id}/parameters", consumes = APPLICATION_JSON_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
-    @ResponseBody
-    public ClaraTrainconfig updateTrainingConfigurationParameters(final @PathVariable String id, final @RequestBody List<String> parameterized) throws NotFoundException {
-        return getService().updateTrainingConfigurationParameters(getSessionUser(), id, parameterized);
-    }
-
-    @ApiOperation(value = "Update project training configuration.", response = ClaraTrainconfig.class)
-    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully updated."),
-                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
-                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
-                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
-                   @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = APPLICATION_JSON_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
-    @ResponseBody
-    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody JsonNode configuration) throws NotFoundException {
-        return getService().updateTrainingConfiguration(getSessionUser(), project, idOrLabel, configuration);
-    }
-
     @ApiOperation(value = "Update project training configuration.", response = ClaraTrainconfig.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
@@ -344,10 +320,70 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "{id}/parameters", consumes = APPLICATION_JSON_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
+    @ResponseBody
+    public ClaraTrainconfig updateTrainingConfigurationParameters(final @PathVariable String id, final @RequestBody List<String> parameterized) throws NotFoundException {
+        return getService().updateTrainingConfigurationParameters(getSessionUser(), id, parameterized);
+    }
+
+    @ApiOperation(value = "Update project training configuration parameterizable properties.", response = ClaraTrainconfig.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration parameters successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}/parameters", consumes = APPLICATION_JSON_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
     public ClaraTrainconfig updateTrainingConfigurationParameters(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody List<String> parameterized) throws NotFoundException {
         return getService().updateTrainingConfigurationParameters(getSessionUser(), project, idOrLabel, parameterized);
+    }
+
+    @ApiOperation(value = "Update project training configuration dataset template.", notes = "This returns the updated JSON training configuration.", response = JsonNode.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration dataset template successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "{id}/dataset/template", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraTrainconfig updateTrainingConfigurationDatasetTemplate(final @PathVariable String id, final @RequestBody JsonNode template) throws NotFoundException {
+        return updateDatasetTemplate(getService().retrieveTrainingConfiguration(getSessionUser(), id), template);
+    }
+
+    @ApiOperation(value = "Update project training configuration dataset template.", notes = "This returns the updated JSON training configuration.", response = JsonNode.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration dataset template successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/dataset/template", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraTrainconfig updateTrainingConfigurationDatasetTemplate(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody JsonNode template) throws NotFoundException {
+        return updateDatasetTemplate(getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel), template);
+    }
+
+    @ApiOperation(value = "Update project training configuration dataset template.", notes = "This returns the updated JSON training configuration.", response = JsonNode.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration dataset template successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "{id}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraTrainconfig updateTrainingConfigurationDatasetParameters(final @PathVariable String id, final @RequestBody JsonNode parameterizable) throws NotFoundException {
+        return updateDatasetParameters(getService().retrieveTrainingConfiguration(getSessionUser(), id), parameterizable);
+    }
+
+    @ApiOperation(value = "Update project training configuration dataset template.", notes = "This returns the updated JSON training configuration.", response = JsonNode.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration dataset template successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraTrainconfig updateTrainingConfigurationDatasetParameters(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody JsonNode parameterizable) throws NotFoundException {
+        return updateDatasetParameters(getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel), parameterizable);
     }
 
     @ApiOperation(value = "Delete project training configuration.")
@@ -394,6 +430,30 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     @ResponseBody
     public JsonNode renderTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
         return getService().renderTrainingConfiguration(getSessionUser(), project, idOrLabel, parameters);
+    }
+
+    private ClaraTrainconfig updateConfigurationTemplate(final ClaraTrainconfig config, final JsonNode template) throws NotFoundException {
+        config.getConfiguration().setJsonTemplate(template);
+        getService().updateTrainingConfiguration(getSessionUser(), config);
+        return config;
+    }
+
+    private ClaraTrainconfig updateConfigurationParameters(final ClaraTrainconfig config, final JsonNode parameterizable) throws NotFoundException {
+        config.getConfiguration().setJsonParameterizable(parameterizable);
+        getService().updateTrainingConfiguration(getSessionUser(), config);
+        return config;
+    }
+
+    private ClaraTrainconfig updateDatasetTemplate(final ClaraTrainconfig config, final JsonNode template) throws NotFoundException {
+        config.getDataset().setJsonTemplate(template);
+        getService().updateTrainingConfiguration(getSessionUser(), config);
+        return config;
+    }
+
+    private ClaraTrainconfig updateDatasetParameters(final ClaraTrainconfig config, final JsonNode parameterizable) throws NotFoundException {
+        config.getDataset().setJsonParameterizable(parameterizable);
+        getService().updateTrainingConfiguration(getSessionUser(), config);
+        return config;
     }
 
     @NotNull

@@ -22,6 +22,8 @@ import org.nrg.xnatx.plugins.clara.converters.ParameterizedConfigDeserializer;
 import org.nrg.xnatx.plugins.clara.converters.ParameterizedConfigSerializer;
 import org.nrg.xnatx.plugins.clara.converters.TrainconfigDeserializer;
 import org.nrg.xnatx.plugins.clara.converters.TrainconfigSerializer;
+import org.nrg.xnatx.plugins.clara.converters.TrainsessionDeserializer;
+import org.nrg.xnatx.plugins.clara.converters.TrainsessionSerializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
@@ -48,10 +50,12 @@ public class XnatClaraPlugin {
     @Bean
     public Module claraModule() {
         final SimpleModule module = new SimpleModule();
-        module.addDeserializer(ClaraTrainconfig.class, new TrainconfigDeserializer());
         module.addDeserializer(ClaraParameterizedconfig.class, new ParameterizedConfigDeserializer());
-        module.addSerializer(ClaraTrainconfig.class, new TrainconfigSerializer());
+        module.addDeserializer(ClaraTrainconfig.class, new TrainconfigDeserializer());
+        module.addDeserializer(ClaraTrainsession.class, new TrainsessionDeserializer());
         module.addSerializer(ClaraParameterizedconfig.class, new ParameterizedConfigSerializer());
+        module.addSerializer(ClaraTrainconfig.class, new TrainconfigSerializer());
+        module.addSerializer(ClaraTrainsession.class, new TrainsessionSerializer());
         return module;
     }
 }

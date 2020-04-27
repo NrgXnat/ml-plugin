@@ -17,7 +17,6 @@ import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_CREATED;
 import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_QUEUED;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -100,12 +99,14 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         final Map<String, String> parameters = ObjectUtils.defaultIfNull(submitted, Collections.emptyMap());
         final ClaraTrainsession saved = createTrainingSession(user, processingId, label, model, configuration, parameters, session -> {
             try {
-                final JsonNode                       node      = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
+                final JsonNode node        = _configurations.renderTrainingConfiguration(user, configuration.getId(), parameters);
+                final JsonNode configTrain = node.get("configuration");
+                final JsonNode dataset     = node.get("dataset");
                 final Map<String, InputStreamSource> resources = new HashMap<>();
-                resources.put("config_train.json", new ByteArrayResource(node.get("configuration").toString().getBytes()));
-                resources.put("dataset.json", new ByteArrayResource(_serializer.toJson(node.get("dataset")).getBytes()));
+                resources.put("config_train.json", new ByteArrayResource(configTrain.toString().getBytes()));
+                resources.put("dataset.json", new ByteArrayResource(dataset.toString().getBytes()));
                 session.setSessionData(user, resources);
-            } catch (NotFoundException | IOException ignored) {
+            } catch (NotFoundException ignored) {
                 // Won't happen because we already have the configuration.
             }
         });

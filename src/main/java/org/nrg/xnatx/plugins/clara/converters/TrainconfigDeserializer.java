@@ -27,6 +27,9 @@ public class TrainconfigDeserializer extends DatasetDeserializer<ClaraTrainconfi
             final String field = parser.getCurrentName();
             parser.nextToken();  //move to next token in string
             switch (field) {
+                case "id":
+                    configuration.setId(parser.getText());
+                    break;
                 case "project":
                     configuration.setProject(parser.getText());
                     break;
@@ -61,20 +64,6 @@ public class TrainconfigDeserializer extends DatasetDeserializer<ClaraTrainconfi
                     } catch (Exception e) {
                         log.error("An error occurred trying to set the configuration", e);
                     }
-//                    if (parser.getCurrentToken() == JsonToken.START_OBJECT) {
-//                        // context.readTree(parser)
-//                        configuration.setConfiguration("");
-//                    } else {
-//                        configuration.setConfiguration(parser.getText());
-//                    }
-//                    final ClaraParameterizedconfig config = new ClaraParameterizedconfig();
-//                    config.setFromJson(node.get("configuration"));
-//                    try {
-//                        configuration.setConfiguration((ClaraParameterizedconfigI) config);
-//                    } catch (Exception e) {
-//                        log.error("An error occurred trying to set the configuration for the training config: {}", node.get("configuration"), e);
-//                        throw new ClaraException(e);
-//                    }
                     break;
                 case "dataset":
                     log.info("Trying to do the dataset now");
@@ -83,20 +72,12 @@ public class TrainconfigDeserializer extends DatasetDeserializer<ClaraTrainconfi
                     } catch (Exception e) {
                         log.error("An error occurred trying to set the dataset", e);
                     }
-//                    if (parser.getCurrentToken() == JsonToken.START_OBJECT) {
-//                        // context.readTree(parser)
-//                        configuration.setDataset("");
-//                    } else {
-//                        configuration.setDataset(parser.getText());
-//                    }
-//                    final ClaraParameterizedconfig dataset = new ClaraParameterizedconfig();
-//                    dataset.setFromJson(node.get("dataset"));
-//                    try {
-//                        configuration.setDataset((ClaraParameterizedconfigI) dataset);
-//                    } catch (Exception e) {
-//                        log.error("An error occurred trying to set the dataset for the training config: {}", node.get("dataset"), e);
-//                        throw new ClaraException(e);
-//                    }
+                case "acquisitionSite":
+                    configuration.setAcquisitionSite(parser.getText());
+                    break;
+                case "note":
+                    configuration.setNote(parser.getText());
+                    break;
             }
         }
         return configuration;
