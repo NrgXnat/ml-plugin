@@ -54,6 +54,7 @@ import org.springframework.core.io.InputStreamSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -70,8 +71,8 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 @Slf4j
 public class ClaraModelsApi extends AbstractClaraRestController {
     @Autowired
-    protected ClaraModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final SiteConfigPreferences preferences, final ClaraModelService service) {
-        super(userManagementService, roleHolder);
+    protected ClaraModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final SiteConfigPreferences preferences, final ClaraModelService service) {
+        super(userManagementService, roleHolder, template);
         _archivePath = preferences.getArchivePath();
         _service = service;
     }
@@ -182,7 +183,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{modelId}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String modelId, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
-        validateExperimentId(modelId, model);
+        validateExperiment(modelId, model);
         return getService().updateClaraModel(getSessionUser(), model);
     }
 
@@ -195,7 +196,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{project}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
-        validateExperimentIdOrLabel(project, idOrLabel, model);
+        validateExperiment(project, idOrLabel, model);
         return getService().updateClaraModel(getSessionUser(), model);
     }
 
@@ -208,6 +209,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{modelId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String modelId, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
+        validateExperiment(modelId, ClaraModel.SCHEMA_ELEMENT_NAME);
         return getService().updateClaraModel(getSessionUser(), modelId, getSourcesForMultipartFiles(modelFile));
     }
 
@@ -220,6 +222,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{modelId}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String modelId, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
+        validateExperiment(modelId, ClaraModel.SCHEMA_ELEMENT_NAME);
         return getService().updateClaraModel(getSessionUser(), modelId, getModelFileResourceMap(modelFiles));
     }
 
@@ -232,6 +235,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
+        validateExperiment(project, idOrLabel, ClaraModel.SCHEMA_ELEMENT_NAME);
         return getService().updateClaraModel(getSessionUser(), project, idOrLabel, getSourcesForMultipartFiles(modelFile));
     }
 
@@ -244,6 +248,7 @@ public class ClaraModelsApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "model/{project}/{idOrLabel}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
+        validateExperiment(project, idOrLabel, ClaraModel.SCHEMA_ELEMENT_NAME);
         return getService().updateClaraModel(getSessionUser(), project, idOrLabel, getModelFileResourceMap(modelFiles));
     }
 

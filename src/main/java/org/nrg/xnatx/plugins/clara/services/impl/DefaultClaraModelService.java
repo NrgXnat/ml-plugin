@@ -17,10 +17,12 @@ import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.services.SerializerService;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xdat.om.ClaraModel;
+import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.services.cache.UserDataCache;
 import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.security.UserI;
@@ -71,12 +73,13 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
     @Nonnull
     @Override
     public ClaraModel createClaraModel(final UserI user, final ClaraModel model, final Map<String, ? extends InputStreamSource> references) {
-        final ClaraModel claraModel = createClaraModel(user, model);
-        claraModel.setModelData(user, references);
+        final ClaraModel          created = createClaraModel(user, model);
+        final XnatResourcecatalog catalog = created.setModelData(user, references);
+        log.info("Created new Clara model object {} along with model resources in catalog {}: {}", created.getId(), catalog.getUri(), StringUtils.join(references.keySet(), ", "));
         try {
-            return retrieveClaraModel(user, claraModel.getId());
+            return retrieveClaraModel(user, created.getId());
         } catch (NotFoundException e) {
-            throw new ClaraException(e, "Just created a new Clara model with ID " + claraModel.getId() + " but now I'm getting not found. Weird.");
+            throw new ClaraException(e, "Just created a new Clara model with ID " + created.getId() + " but now I'm getting not found. Weird.");
         }
     }
 
@@ -133,8 +136,9 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
     @Nonnull
     @Override
     public ClaraModel updateClaraModel(final UserI user, final ClaraModel model, final Map<String, ? extends InputStreamSource> references) {
-        final ClaraModel updated = saveExperiment(user, model);
-        updated.setModelData(user, references);
+        final ClaraModel          updated = saveExperiment(user, model);
+        final XnatResourcecatalog catalog = updated.setModelData(user, references);
+        log.info("Updated Clara model object {} along with model resources in catalog {}: {}", updated.getId(), catalog.getUri(), StringUtils.join(references.keySet(), ", "));
         try {
             return retrieveClaraModel(user, updated.getId());
         } catch (NotFoundException e) {

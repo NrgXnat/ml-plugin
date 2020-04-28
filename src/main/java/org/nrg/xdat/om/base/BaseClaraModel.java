@@ -11,6 +11,7 @@ import java.util.Hashtable;
 import java.util.Map;
 import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.om.base.auto.AutoClaraModel;
@@ -18,6 +19,7 @@ import org.nrg.xft.ItemI;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.springframework.core.io.InputStreamSource;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 
 /**
  * Override of generated implementation of this class to provide JSON conversion methods.
@@ -53,6 +55,10 @@ public abstract class BaseClaraModel extends AutoClaraModel {
     public BaseClaraModel(final Hashtable properties, final UserI user) {
         super(properties, user);
         _helper = new ClaraResourceHelper<>(this);
+    }
+
+    public static boolean validateModelId(final String modelId) {
+        return XDAT.getNamedParameterJdbcTemplate().queryForObject(QUERY_VERIFY_MODEL_ID, new MapSqlParameterSource("modelId", modelId), Boolean.class);
     }
 
     @Override
@@ -96,11 +102,15 @@ public abstract class BaseClaraModel extends AutoClaraModel {
      * @param user       The user adding data to the resource.
      * @param references One or more URIs indicating the data to add to the resource.
      *
+     * @return The created or updated resource catalog.
+     *
      * @throws ClaraException When an error occurs.
      */
-    public void setModelData(final UserI user, final Map<String, ? extends InputStreamSource> references) throws ClaraException {
-        _helper.setClaraResourceData(user, MODEL_RESOURCE_NAME, MODEL_RESOURCE_FORMAT, MODEL_RESOURCE_CONTENT, references);
+    public XnatResourcecatalog setModelData(final UserI user, final Map<String, ? extends InputStreamSource> references) throws ClaraException {
+        return _helper.setClaraResourceData(user, MODEL_RESOURCE_NAME, MODEL_RESOURCE_FORMAT, MODEL_RESOURCE_CONTENT, references);
     }
+
+    private static final String QUERY_VERIFY_MODEL_ID = "SELECT EXISTS(SELECT x.id FROM clara_model m LEFT JOIN xnat_experimentdata x ON m.id = x.id WHERE m.id = :modelId)";
 
     private final ClaraResourceHelper<ClaraModelI> _helper;
 }

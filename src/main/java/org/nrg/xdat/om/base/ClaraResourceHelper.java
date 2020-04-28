@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.XnatAbstractresourceI;
@@ -29,6 +30,7 @@ import org.nrg.xnat.services.archive.CatalogService;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.springframework.core.io.InputStreamSource;
 
+@Slf4j
 public class ClaraResourceHelper<T extends XnatExperimentdataI> {
     public ClaraResourceHelper(final T experiment) {
         _catalogService = XDAT.getContextService().getBean(CatalogService.class);
@@ -90,10 +92,12 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
      * @param format  The format of the resource to be set.
      * @param content The content of the resource to be set.
      *
+     * @return The created or updated resource catalog.
+     *
      * @throws ClaraException When an error occurs.
      */
-    public void createClaraResource(final UserI user, final String name, final String format, final String content) throws ClaraException {
-        setClaraResourceData(user, name, format, content, Collections.emptyMap());
+    public XnatResourcecatalog createClaraResource(final UserI user, final String name, final String format, final String content) throws ClaraException {
+        return setClaraResourceData(user, name, format, content, Collections.emptyMap());
     }
 
     /**
@@ -107,7 +111,7 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
      *
      * @throws ClaraException When an error occurs.
      */
-    public void setClaraResourceData(final UserI user, final String name, final String format, final String content, final @Nonnull Map<String, ? extends InputStreamSource> references) throws ClaraException {
+    public XnatResourcecatalog setClaraResourceData(final UserI user, final String name, final String format, final String content, final @Nonnull Map<String, ? extends InputStreamSource> references) throws ClaraException {
         final XnatResourcecatalog resource = getClaraResource(user, name, format, content);
         if (resource == null) {
             if (user != null) {
@@ -116,12 +120,18 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
                 throw new ClaraException("Could not retrieve or create a resource for the Clara data object " + getLabel() + " in project " + getProject());
             }
         }
+        log.info("Got catalog {} on experiment {} for resource {}, format {}, content{}, for user {}", resource.getUri(), _experiment.getId(), name, format, content, user.getUsername());
         try {
+            final XnatResourcecatalog inserted;
             if (references.isEmpty()) {
-                _catalogService.insertResourceCatalog(user, UriParserUtils.getArchiveUri(_experiment), resource);
+                final String archiveUri = UriParserUtils.getArchiveUri(_experiment);
+                inserted = _catalogService.insertResourceCatalog(user, archiveUri, resource);
+                log.info("User {} inserted resource catalog {} for experiment {} at URI {}", user.getUsername(), inserted.getUri(), _experiment.getId(), archiveUri);
             } else {
-                _catalogService.insertResourceStreams(user, resource, references);
+                inserted = _catalogService.insertResourceStreams(user, resource, references);
+                log.info("User {} inserted resource catalog {} for experiment {} with resources: {}", user.getUsername(), inserted.getUri(), _experiment.getId(), StringUtils.join(references.keySet(), ", "));
             }
+            return inserted;
         } catch (ClaraException e) {
             throw e;
         } catch (Exception e) {
@@ -163,12 +173,13 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
 
         final String uri = UriParserUtils.getArchiveUri(_experiment);
         try {
-            return _catalogService.createAndInsertResourceCatalog(user, uri, null, name, "Creating resource catalog \"" + name + "\" for Clara data object \"" + getLabel() + "\" in project " + getProject(), format, content);
-            //      CatalogService.createAndInsertResourceCatalog(UserI String Integer     String    String                                                                        String;Ljava/lang/String;[Ljava/lang/String;)Lorg/nrg/xdat/om/XnatResourcecatalog;
+            return _catalogService.createAndInsertResourceCatalog(user, uri, null, name, String.format(CREATED_RESOURCE_CATALOG, name, getLabel(), getProject()), format, content);
         } catch (Exception e) {
             throw new ClaraException(user, e, "An error occurred trying to create a catalog for archive location " + uri);
         }
     }
+
+    private static final String CREATED_RESOURCE_CATALOG = "Creating resource catalog \"%s\" for Clara data object \"%s\" in project %s";
 
     private final CatalogService _catalogService;
     private final T              _experiment;

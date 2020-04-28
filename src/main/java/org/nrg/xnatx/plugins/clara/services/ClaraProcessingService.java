@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import javax.annotation.Nonnull;
+import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
@@ -34,7 +35,7 @@ public interface ClaraProcessingService {
      * @return The newly created training session object.
      */
     @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException;
+    ClaraTrainsession launchTrainingSession(final UserI user, final LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.
@@ -49,7 +50,7 @@ public interface ClaraProcessingService {
      * @return The newly created training session object.
      */
     @Nonnull
-    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final Map<String, String> parameters) throws ResourceAlreadyExistsException;
+    ClaraTrainsession launchTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final Map<String, String> parameters) throws ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Launches a session of the specified {@link ClaraTrainconfig training configuration}.
@@ -90,7 +91,7 @@ public interface ClaraProcessingService {
      *
      * @return The updated training session object.
      */
-    ClaraTrainsession queueTrainingSession(final UserI user, final String sessionId) throws NotFoundException;
+    ClaraTrainsession queueTrainingSession(final UserI user, final String sessionId) throws NotFoundException, DataFormatException;
 
     /**
      * Queues the training session for execution.
@@ -101,7 +102,7 @@ public interface ClaraProcessingService {
      *
      * @return The updated training session object.
      */
-    ClaraTrainsession queueTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
+    ClaraTrainsession queueTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException, DataFormatException;
 
     /**
      * Queues the training session for execution.
@@ -111,7 +112,7 @@ public interface ClaraProcessingService {
      *
      * @return The updated training session object.
      */
-    ClaraTrainsession queueTrainingSession(final UserI user, final ClaraTrainsession session);
+    ClaraTrainsession queueTrainingSession(final UserI user, final ClaraTrainsession session) throws DataFormatException;
 
     /**
      * Gets the status of the training session indicated by the ID.
@@ -146,7 +147,7 @@ public interface ClaraProcessingService {
      * @return The status of the specified training session.
      */
     @Nonnull
-    String setSessionStatus(final UserI user, final String sessionId, final String status) throws NotFoundException;
+    String setSessionStatus(final UserI user, final String sessionId, final String status) throws NotFoundException, DataFormatException;
 
     /**
      * Sets the status of the training session indicated by the ID.
@@ -159,7 +160,7 @@ public interface ClaraProcessingService {
      * @return The status of the specified training session.
      */
     @Nonnull
-    String setSessionStatus(final UserI user, final String project, final String idOrLabel, final String status) throws NotFoundException;
+    String setSessionStatus(final UserI user, final String project, final String idOrLabel, final String status) throws NotFoundException, DataFormatException;
 
     /**
      * Gets the annotation of the training session indicated by the ID.
@@ -243,7 +244,7 @@ public interface ClaraProcessingService {
      */
     @SuppressWarnings("unchecked")
     @Nonnull
-    ClaraTrainsession createTrainingSession(final UserI user, final ClaraTrainsession session, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException;
+    ClaraTrainsession createTrainingSession(final UserI user, final ClaraTrainsession session, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Creates a new Clara training session.
@@ -259,7 +260,7 @@ public interface ClaraProcessingService {
      */
     @SuppressWarnings("unchecked")
     @Nonnull
-    ClaraTrainsession createTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException;
+    ClaraTrainsession createTrainingSession(final UserI user, final String processingId, final String label, final ClaraModelI model, final ClaraTrainconfigI configuration, final Map<String, String> parameters, final Consumer<ClaraTrainsession>... presaves) throws ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Gets the project, ID, and label of all training sessions accessible to the user.
@@ -318,7 +319,20 @@ public interface ClaraProcessingService {
      * @return The updated Clara training session.
      */
     @Nonnull
-    ClaraTrainsession updateTrainingSession(final UserI user, final ClaraTrainsession session);
+    ClaraTrainsession updateTrainingSession(final UserI user, final ClaraTrainsession session) throws DataFormatException;
+
+    /**
+     * Updates the submitted training session in the indicated project, including rendering and saving the training configuration
+     * resources associated with the session.
+     *
+     * @param user       The user requesting the configuration.
+     * @param session    The session to be updated.
+     * @param parameters The parameters for updating training configuration resources.
+     *
+     * @return The updated Clara training session.
+     */
+    @Nonnull
+    ClaraTrainsession updateTrainingSession(final UserI user, final ClaraTrainsession session, final Map<String, String> parameters) throws DataFormatException;
 
     /**
      * Deletes an existing Clara training session.

@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nonnull;
+import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
@@ -36,7 +37,7 @@ public interface ClaraConfigurationService {
      * @return The newly created Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws ResourceAlreadyExistsException;
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Creates the submitted training configuration from JSON.
@@ -50,7 +51,7 @@ public interface ClaraConfigurationService {
      * @return The newly created Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final List<String> parameterized) throws ResourceAlreadyExistsException;
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final List<String> parameterized) throws ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Creates the submitted training configuration from a JSON string.
@@ -64,7 +65,7 @@ public interface ClaraConfigurationService {
      * @return The newly created Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final String... parameterized) throws ResourceAlreadyExistsException;
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final String... parameterized) throws ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Creates the submitted training configuration from JSON.
@@ -78,7 +79,7 @@ public interface ClaraConfigurationService {
      * @return The newly created Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final List<String> parameterized) throws ResourceAlreadyExistsException;
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final List<String> parameterized) throws ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Creates the submitted training configuration from JSON.
@@ -92,7 +93,7 @@ public interface ClaraConfigurationService {
      * @return The newly created Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final String... parameterized) throws ResourceAlreadyExistsException;
+    ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final String... parameterized) throws ResourceAlreadyExistsException, DataFormatException;
 
     /**
      * Gets the project, ID, and label of all training configurations accessible to the user.
@@ -149,7 +150,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration.
@@ -162,7 +163,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final String configuration, final List<String> parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final String configuration, final List<String> parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration.
@@ -175,7 +176,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final String configuration, final String... parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final String configuration, final String... parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration.
@@ -188,7 +189,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final JsonNode configuration, final List<String> parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final JsonNode configuration, final List<String> parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration.
@@ -201,7 +202,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final JsonNode configuration, final String... parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final JsonNode configuration, final String... parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration.
@@ -215,7 +216,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final List<String> parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final List<String> parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration.
@@ -229,7 +230,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final String... parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final String... parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration.
@@ -243,7 +244,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final List<String> parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final List<String> parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration.
@@ -257,7 +258,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final String... parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final String... parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration parameterizable properties.
@@ -269,7 +270,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String id, final List<String> parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String id, final List<String> parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the indicated training configuration parameterizable properties.
@@ -282,7 +283,7 @@ public interface ClaraConfigurationService {
      * @return The updated Clara training configuration.
      */
     @Nonnull
-    ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String project, final String idOrLabel, final List<String> parameterized) throws NotFoundException;
+    ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String project, final String idOrLabel, final List<String> parameterized) throws NotFoundException, DataFormatException;
 
     /**
      * Deletes the indicated training configuration.

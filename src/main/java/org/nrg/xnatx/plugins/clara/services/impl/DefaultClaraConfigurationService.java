@@ -33,6 +33,7 @@ import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.framework.services.SerializerService;
+import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
@@ -66,7 +67,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Nonnull
     @Override
-    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws ResourceAlreadyExistsException {
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws ResourceAlreadyExistsException, DataFormatException {
         return createClaraObject(user, configuration);
     }
 
@@ -75,7 +76,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Nonnull
     @Override
-    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String template, final List<String> parameterized) throws ResourceAlreadyExistsException {
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String template, final List<String> parameterized) throws ResourceAlreadyExistsException, DataFormatException {
         final ClaraTrainconfig claraTrainconfig = new ClaraTrainconfig();
         claraTrainconfig.setId(getNewExperimentId());
         claraTrainconfig.setUser(user);
@@ -90,7 +91,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Nonnull
     @Override
-    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final String... parameterized) throws ResourceAlreadyExistsException {
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final String configuration, final String... parameterized) throws ResourceAlreadyExistsException, DataFormatException {
         return createTrainingConfiguration(user, project, label, configuration, Arrays.asList(parameterized));
     }
 
@@ -99,7 +100,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Nonnull
     @Override
-    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final List<String> parameterized) throws ResourceAlreadyExistsException {
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final List<String> parameterized) throws ResourceAlreadyExistsException, DataFormatException {
         return createTrainingConfiguration(user, project, label, configuration.toString(), parameterized);
     }
 
@@ -108,7 +109,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Nonnull
     @Override
-    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final String... parameterized) throws ResourceAlreadyExistsException {
+    public ClaraTrainconfig createTrainingConfiguration(final UserI user, final String project, final String label, final JsonNode configuration, final String... parameterized) throws ResourceAlreadyExistsException, DataFormatException {
         return createTrainingConfiguration(user, project, label, configuration.toString(), Arrays.asList(parameterized));
     }
 
@@ -150,7 +151,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final ClaraTrainconfig configuration) throws DataFormatException {
         return saveClaraObject(user, configuration);
     }
 
@@ -159,7 +160,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final String configuration, final List<String> parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final String configuration, final List<String> parameterized) throws NotFoundException, DataFormatException {
         final ClaraTrainconfig claraTrainconfig = retrieveTrainingConfiguration(user, id);
         if (StringUtils.isNotBlank(configuration)) {
             claraTrainconfig.setConfiguration(configuration, parameterized);
@@ -172,7 +173,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final String configuration, final String... parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final String configuration, final String... parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, id, configuration, Arrays.asList(parameterized));
     }
 
@@ -181,7 +182,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final JsonNode configuration, final List<String> parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final JsonNode configuration, final List<String> parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, id, configuration.toString(), parameterized);
     }
 
@@ -190,7 +191,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final JsonNode configuration, final String... parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String id, final JsonNode configuration, final String... parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, id, configuration.toString(), Arrays.asList(parameterized));
     }
 
@@ -199,7 +200,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final List<String> parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final List<String> parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), configuration, parameterized);
     }
 
@@ -208,7 +209,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final String... parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final String configuration, final String... parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), configuration, Arrays.asList(parameterized));
     }
 
@@ -217,7 +218,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final List<String> parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final List<String> parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), configuration.toString(), parameterized);
     }
 
@@ -226,19 +227,19 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
      */
     @Override
     @Nonnull
-    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final String... parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final JsonNode configuration, final String... parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, resolveIdOrLabelInProject(project, idOrLabel), configuration.toString(), Arrays.asList(parameterized));
     }
 
     @Nonnull
     @Override
-    public ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String id, final List<String> parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String id, final List<String> parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, id, (String) null, parameterized);
     }
 
     @Nonnull
     @Override
-    public ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String project, final String idOrLabel, final List<String> parameterized) throws NotFoundException {
+    public ClaraTrainconfig updateTrainingConfigurationParameters(final UserI user, final String project, final String idOrLabel, final List<String> parameterized) throws NotFoundException, DataFormatException {
         return updateTrainingConfiguration(user, project, idOrLabel, (String) null, parameterized);
     }
 

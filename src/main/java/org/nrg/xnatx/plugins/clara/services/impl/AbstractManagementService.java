@@ -21,10 +21,10 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.text.StringSubstitutor;
 import org.nrg.action.ClientException;
 import org.nrg.framework.generics.AbstractParameterizedWorker;
+import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
@@ -59,12 +59,7 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
     }
 
     @Nonnull
-    protected JdbcTemplate getJdbcTemplate() {
-        return (JdbcTemplate) getTemplate().getJdbcOperations();
-    }
-
-    @Nonnull
-    protected T createClaraObject(final UserI user, final T claraObject) throws ResourceAlreadyExistsException {
+    protected T createClaraObject(final UserI user, final T claraObject) throws ResourceAlreadyExistsException, DataFormatException {
         final String id = claraObject.getId();
         if (StringUtils.isBlank(id)) {
             claraObject.setId(getNewExperimentId());
@@ -78,14 +73,14 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
     }
 
     @Nonnull
-    protected T saveClaraObject(final UserI user, final T claraObject) {
+    protected T saveClaraObject(final UserI user, final T claraObject) throws DataFormatException {
         try {
-            SaveItemHelper.authorizedSave(claraObject, user, false, false, false, true, EventUtils.DEFAULT_EVENT(user, "Created new Clara training configuration for project " + claraObject.getProject()));
+            SaveItemHelper.authorizedSave(claraObject, user, false, false, false, true, EventUtils.DEFAULT_EVENT(user, "Created new Clara object of type " + claraObject.getXSIType() + " for project " + claraObject.getProject()));
             return retrieveClaraObject(user, claraObject.getId());
-        } catch (ClaraException e) {
+        } catch (ClaraException | DataFormatException e) {
             throw e;
         } catch (Exception e) {
-            throw new ClaraException(user, e, "An error occurred trying to save a new Clara training configuration");
+            throw new ClaraException(user, e, "An error occurred trying to save a new Clara object of type " + claraObject.getXSIType() + " in project " + claraObject.getProject());
         }
     }
 
@@ -146,25 +141,8 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
         return _template.queryForObject(QUERY_EXISTS_OBJECT_BY_ID, new MapSqlParameterSource("id", objectId), Boolean.class);
     }
 
-    protected boolean checkImageSessionObjectExistsById(final String objectId) {
-        final boolean exists = _template.queryForObject(QUERY_EXISTS_IMAGE_SESSION_BY_ID, new MapSqlParameterSource("id", objectId), Boolean.class);
-        if (!exists) {
-            log.info("Checked experiment ID {}, which is *not* an image session", objectId);
-        }
-        return exists;
-    }
-
     protected boolean checkAnyObjectExistsByProjectAndIdOrLabel(final @Nonnull String project, final @Nonnull String idOrLabel) {
         return _template.queryForObject(QUERY_EXISTS_OBJECT_IN_PROJECT_BY_ID_OR_LABEL, new MapSqlParameterSource(PROJECT_PARAMETER, project).addValue(ID_OR_LABEL_PARAMETER, idOrLabel), Boolean.class);
-    }
-
-    protected Pair<String, String> resolveProjectAndLabelForId(final String objectId) throws NotFoundException {
-        try {
-            final Map<String, Object> map = _template.queryForMap(_queryObjectById, new MapSqlParameterSource(ID_PARAMETER, objectId));
-            return Pair.of((String) map.get("project"), (String) map.get("label"));
-        } catch (EmptyResultDataAccessException e) {
-            throw new NotFoundException(getNotFoundMessage(objectId));
-        }
     }
 
     protected String resolveIdOrLabelInProject(final String project, final String idOrLabel) throws NotFoundException {

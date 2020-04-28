@@ -22,9 +22,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.action.ServerException;
 import org.nrg.framework.services.SerializerService;
+import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.ClaraTrainsessionI;
 import org.nrg.xdat.model.XnatAbstractresourceI;
+import org.nrg.xdat.om.ClaraModel;
+import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.om.base.auto.AutoClaraTrainsession;
 import org.nrg.xft.ItemI;
@@ -82,11 +85,24 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
         _serializer = XDAT.getSerializerService();
     }
 
+    public void preSave() throws Exception {
+        super.preSave();
+        final String trainconfigId = getTrainconfigId();
+        if (StringUtils.isNotBlank(trainconfigId) && !ClaraTrainconfig.validateTrainconfigId(trainconfigId)) {
+            throw new DataFormatException("Training sessions must be saved with either a valid training configuration ID or a blank value for that field: " + trainconfigId + " is neither blank nor a valid training configuration ID");
+        }
+        final String modelId = getModelId();
+        if (StringUtils.isNotBlank(modelId) && !ClaraModel.validateModelId(modelId)) {
+            throw new DataFormatException("Training sessions must be saved with either a valid model ID or a blank value for that field: " + modelId + " is neither blank nor a valid model ID");
+        }
+    }
+
     /**
      * Sets the status value. This must be a {@link #CONTINUING_STATUSES valid status value}.
      *
      * @param status The status to set for the session.
      */
+    @Override
     public void setStatus(final String status) {
         final String normalized = StringUtils.lowerCase(status);
         if (!CONTINUING_STATUSES.contains(normalized)) {
@@ -170,10 +186,12 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
      * @param user       The user adding data to the resource.
      * @param references One or more URIs indicating the data to add to the resource.
      *
+     * @return The created or updated resource catalog.
+     *
      * @throws ClaraException When an error occurs.
      */
-    public void setSessionData(final UserI user, final Map<String, InputStreamSource> references) throws ClaraException {
-        _helper.setClaraResourceData(user, CONFIGURATION_RESOURCE_NAME, CONFIGURATION_RESOURCE_FORMAT, CONFIGURATION_RESOURCE_CONTENT, references);
+    public XnatResourcecatalog setSessionData(final UserI user, final Map<String, InputStreamSource> references) throws ClaraException {
+        return _helper.setClaraResourceData(user, CONFIGURATION_RESOURCE_NAME, CONFIGURATION_RESOURCE_FORMAT, CONFIGURATION_RESOURCE_CONTENT, references);
     }
 
     public List<XnatAbstractresourceI> getSessionResults() {
@@ -185,10 +203,12 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
      *
      * @param user The user adding data to the resource.
      *
+     * @return The created resource catalog.
+     *
      * @throws ClaraException When an error occurs.
      */
-    public void createSessionResults(final UserI user) throws ClaraException {
-        _helper.createClaraResource(user, RESULTS_RESOURCE_NAME, RESULTS_RESOURCE_FORMAT, RESULTS_RESOURCE_CONTENT);
+    public XnatResourcecatalog createSessionResults(final UserI user) throws ClaraException {
+        return _helper.createClaraResource(user, RESULTS_RESOURCE_NAME, RESULTS_RESOURCE_FORMAT, RESULTS_RESOURCE_CONTENT);
     }
 
     /**
@@ -197,10 +217,12 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
      * @param user       The user adding data to the resource.
      * @param references One or more URIs indicating the data to add to the resource.
      *
+     * @return The created or updated resource catalog.
+     *
      * @throws ClaraException When an error occurs.
      */
-    public void setSessionResults(final UserI user, final String name, final String format, final String content, final Map<String, InputStreamSource> references) throws ClaraException {
-        _helper.setClaraResourceData(user, RESULTS_RESOURCE_NAME, RESULTS_RESOURCE_FORMAT, RESULTS_RESOURCE_CONTENT, references);
+    public XnatResourcecatalog setSessionResults(final UserI user, final String name, final String format, final String content, final Map<String, InputStreamSource> references) throws ClaraException {
+        return _helper.setClaraResourceData(user, RESULTS_RESOURCE_NAME, RESULTS_RESOURCE_FORMAT, RESULTS_RESOURCE_CONTENT, references);
     }
 
     private void refreshCatalog(final UserI user, final String resource) {

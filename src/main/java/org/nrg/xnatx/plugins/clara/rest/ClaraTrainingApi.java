@@ -12,6 +12,7 @@ package org.nrg.xnatx.plugins.clara.rest;
 import static lombok.AccessLevel.PROTECTED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_XML_VALUE;
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 import static org.springframework.web.bind.annotation.RequestMethod.DELETE;
 import static org.springframework.web.bind.annotation.RequestMethod.GET;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
@@ -30,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.Getter;
+import lombok.SneakyThrows;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -51,6 +53,7 @@ import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.InputStreamSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -65,8 +68,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Slf4j
 public class ClaraTrainingApi extends AbstractClaraRestController {
     @Autowired
-    protected ClaraTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final ClaraProcessingService service, final ClaraModelService models) {
-        super(userManagementService, roleHolder);
+    protected ClaraTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraProcessingService service, final ClaraModelService models) {
+        super(userManagementService, roleHolder, template);
         _service = service;
         _models = models;
     }
@@ -114,7 +117,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "launch", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = POST)
     @ResponseBody
-    public String launchTraining(final @RequestBody LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException {
+    public String launchTraining(final @RequestBody LaunchTrainingRequestData launchModel) throws NotFoundException, ResourceAlreadyExistsException, DataFormatException {
         return getService().launchTrainingSession(getSessionUser(), launchModel).getId();
     }
 
@@ -126,7 +129,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}/queue", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public ClaraTrainsession queueTraining(final @PathVariable String sessionId) throws NotFoundException {
+    public ClaraTrainsession queueTraining(final @PathVariable String sessionId) throws NotFoundException, DataFormatException {
         return getService().queueTrainingSession(getSessionUser(), sessionId);
     }
 
@@ -138,7 +141,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}/queue", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public ClaraTrainsession queueTraining(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
+    public ClaraTrainsession queueTraining(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException, DataFormatException {
         return getService().queueTrainingSession(getSessionUser(), project, idOrLabel);
     }
 
@@ -162,7 +165,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}/status", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public String setTrainingSessionStatus(final @PathVariable String sessionId, final @RequestBody String status) throws NotFoundException {
+    public String setTrainingSessionStatus(final @PathVariable String sessionId, final @RequestBody String status) throws NotFoundException, DataFormatException {
         return getService().setSessionStatus(getSessionUser(), sessionId, status);
     }
 
@@ -202,6 +205,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         return getService().getSessionStatus(getSessionUser(), project, idOrLabel);
     }
 
+    @SneakyThrows
     @ApiOperation(value = "Update training session status.", response = String.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session status successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
@@ -210,7 +214,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}/status", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public String setTrainingSessionStatus(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody String status) throws NotFoundException {
+    public String setTrainingSessionStatus(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody String status) {
         return getService().setSessionStatus(getSessionUser(), project, idOrLabel, status);
     }
 
@@ -271,7 +275,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "{sessionId}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestBody ClaraTrainsession session) throws DataFormatException {
-        validateExperimentId(sessionId, session);
+        validateExperiment(sessionId, session);
         return getService().updateTrainingSession(getSessionUser(), session);
     }
 
@@ -284,8 +288,60 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody ClaraTrainsession session) throws DataFormatException {
-        validateExperimentIdOrLabel(project, idOrLabel, session);
+        validateExperiment(project, idOrLabel, session);
         return getService().updateTrainingSession(getSessionUser(), session);
+    }
+
+    @ApiOperation(value = "Update training session.", response = ClaraTrainsession.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "{sessionId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException {
+        validateExperiment(sessionId, session);
+        return getService().updateTrainingSession(getSessionUser(), session, parameters);
+    }
+
+    @ApiOperation(value = "Update training session.", response = ClaraTrainsession.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException {
+        validateExperiment(project, idOrLabel, session);
+        return getService().updateTrainingSession(getSessionUser(), session, parameters);
+    }
+
+    @ApiOperation(value = "Update training session.", response = ClaraTrainsession.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "{sessionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
+        validateExperiment(sessionId, ClaraTrainsession.SCHEMA_ELEMENT_NAME);
+        return getService().updateTrainingSession(getSessionUser(), getService().retrieveTrainingSession(getSessionUser(), sessionId), parameters);
+    }
+
+    @ApiOperation(value = "Update training session.", response = ClaraTrainsession.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @ResponseBody
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
+        validateExperiment(project, idOrLabel, ClaraTrainsession.SCHEMA_ELEMENT_NAME);
+        return getService().updateTrainingSession(getSessionUser(), getService().retrieveTrainingSession(getSessionUser(), project, idOrLabel), parameters);
     }
 
     @ApiOperation(value = "Delete training session.")
