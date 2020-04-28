@@ -434,10 +434,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 return false;
             }
         }
-
-        // replace hand-coded collectionId with the value of the select menu
+        
         var json = JSON.parse(editorContent);
-        json.collectionId = selectedDataset;
+        // // replace hand-coded collectionId with the value of the select menu
+        // json.collectionId = selectedDataset;
 
         // handle "Edit" vs "New" or "New Copy" behavior
         if (action.toLowerCase() === 'new'){
