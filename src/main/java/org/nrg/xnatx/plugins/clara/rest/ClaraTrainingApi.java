@@ -31,7 +31,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.Getter;
-import lombok.SneakyThrows;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -205,7 +204,6 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         return getService().getSessionStatus(getSessionUser(), project, idOrLabel);
     }
 
-    @SneakyThrows
     @ApiOperation(value = "Update training session status.", response = String.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session status successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
@@ -214,7 +212,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}/status", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public String setTrainingSessionStatus(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody String status) {
+    public String setTrainingSessionStatus(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody String status) throws NotFoundException, DataFormatException {
         return getService().setSessionStatus(getSessionUser(), project, idOrLabel, status);
     }
 
