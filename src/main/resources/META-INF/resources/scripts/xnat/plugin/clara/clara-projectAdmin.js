@@ -891,7 +891,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             xmodal.loading.open({title: "Launching TensorBoard Container"});
 
             XNAT.xhr.ajax({
-                url: csrfUrl('/xapi/wrappers/'+command['wrapper-id']+'/launch?session='+sessionId),
+                url: csrfUrl('/xapi/wrappers/'+command['wrapper-id']+'/root/xnat:trainSession/launch?session='+sessionId),
                 method: 'POST',
                 fail: function(e){
                     xmodal.loading.close();
