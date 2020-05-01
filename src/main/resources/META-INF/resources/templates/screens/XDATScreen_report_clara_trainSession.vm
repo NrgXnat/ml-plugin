@@ -42,16 +42,20 @@
     </tr>
     <tr>
         <th>Model</th>
-        #set($modelId = $!om.getProperty("clara:trainSession/model/ID"))
+        #set($modelId = $!om.getProperty("clara:trainSession.model_id"))
         <td><a href="$content.getURI("/data/experiments/${modelId}?format=html")">
-            $!om.getProperty("clara:trainSession/model/label")</a>
+            View Model</a>
         </td>
     </tr>
     <tr>
         <th>Configuration</th>
-        #set ($configId = $!om.getProperty("clara:trainSession/trainConfig/ID"))
-        <td><a href="$content.getURI("/data/experiments/${configId}?format=html")">
-            $!om.getProperty("clara:trainSession/trainConfig/label")</a>
+        #set ($configId = $!om.getProperty("clara:trainSession.trainConfig_id"))
+        <td>
+            #if($!configId)
+                <a href="$content.getURI("/data/experiments/${configId}?format=html")">View Config</a>
+            #else
+                Error, no Config ID stored
+            #end
         </td>
     </tr>
 
@@ -72,7 +76,7 @@
         <tr>
             <td><strong>$resource.getStringProperty("label"):</strong></td>
             <td>$resource.getStringProperty("content")</td>
-            <td>#if ($resource.getStringProperty("file_count")) $resource.getStringProperty("file_count") file(s) #else No files #end</td>
+            <td>#if ($resource.getStringProperty("file_count")) <a href="javascript:void" onclick="showFiles()">$resource.getStringProperty("file_count") file(s)</a> #else No files #end</td>
         </tr>
         #end
     </table>
