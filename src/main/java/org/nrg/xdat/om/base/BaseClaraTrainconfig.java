@@ -14,12 +14,9 @@ import java.util.Hashtable;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.ClaraParameterizedconfigI;
 import org.nrg.xdat.om.ClaraParameterizedconfig;
-import org.nrg.xdat.om.SetsCollection;
 import org.nrg.xdat.om.base.auto.AutoClaraTrainconfig;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.security.UserI;
@@ -53,14 +50,6 @@ public abstract class BaseClaraTrainconfig extends AutoClaraTrainconfig {
 
     public static boolean validateTrainconfigId(final String trainconfigId) {
         return XDAT.getNamedParameterJdbcTemplate().queryForObject(QUERY_VERIFY_TRAINCONFIG_ID, new MapSqlParameterSource("trainconfigId", trainconfigId), Boolean.class);
-    }
-
-    public void preSave() throws Exception {
-        super.preSave();
-        final String collectionId = getCollectionId();
-        if (StringUtils.isNotBlank(collectionId) && !SetsCollection.validateCollectionId(collectionId)) {
-            throw new DataFormatException("Training configurations must be saved with either a valid collection ID or a blank value for that field: " + collectionId + " is neither blank nor a valid collection ID");
-        }
     }
 
     public void setDataset(final String template, final List<String> parameterizable) {

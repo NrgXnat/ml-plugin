@@ -39,24 +39,6 @@ public class TrainconfigDeserializer extends DatasetDeserializer<ClaraTrainconfi
                 case "type":
                     configuration.setType(parser.getText());
                     break;
-                case "collectionId":
-                    configuration.setCollectionId(parser.getText());
-                    break;
-                case "epochs":
-                    configuration.setEpochs(parser.getIntValue());
-                    break;
-                case "num_training_epoch_per_valid":
-                    configuration.setNumTrainingEpochPerValid(parser.getIntValue());
-                    break;
-                case "learning_rate":
-                    configuration.setLearningRate(parser.getDoubleValue());
-                    break;
-                case "multi_gpu":
-                    configuration.setMultiGpu(parser.getBooleanValue());
-                    break;
-                case "use_scanning_window":
-                    configuration.setUseScanningWindow(parser.getBooleanValue());
-                    break;
                 case "configuration":
                     log.info("Trying to do the configuration now");
                     try {

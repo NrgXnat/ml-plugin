@@ -20,13 +20,7 @@ public class TrainconfigSerializer extends DatasetSerializer<ClaraTrainconfig> {
         writeNonBlankField(generator, "label", trainConfig.getLabel());
         writeNonBlankField(generator, "description", trainConfig.getDescription());
         writeNonBlankField(generator, "project", trainConfig.getProject());
-        writeNonBlankField(generator, "collectionId", trainConfig.getCollectionId());
         writeNonBlankField(generator, "type", trainConfig.getType());
-        writeNonNullNumber(generator, "epochs", trainConfig.getEpochs());
-        writeNonNullNumber(generator, "num_training_epoch_per_valid", trainConfig.getNumTrainingEpochPerValid());
-        writeNonNullNumber(generator, "learning_rate", trainConfig.getLearningRate());
-        writeNonNullBoolean(generator, "multi_gpu", trainConfig.getMultiGpu());
-        writeNonNullBoolean(generator, "use_scanning_window", trainConfig.getMultiGpu());
         generator.writeObjectField("configuration", trainConfig.getConfiguration());
         generator.writeObjectField("dataset", trainConfig.getDataset());
         generator.writeEndObject();

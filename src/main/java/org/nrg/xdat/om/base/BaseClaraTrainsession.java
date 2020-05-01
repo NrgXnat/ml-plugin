@@ -28,6 +28,7 @@ import org.nrg.xdat.model.ClaraTrainsessionI;
 import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xdat.om.ClaraTrainconfig;
+import org.nrg.xdat.om.SetsCollection;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.om.base.auto.AutoClaraTrainsession;
 import org.nrg.xft.ItemI;
@@ -94,6 +95,10 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
         final String modelId = getModelId();
         if (StringUtils.isNotBlank(modelId) && !ClaraModel.validateModelId(modelId)) {
             throw new DataFormatException("Training sessions must be saved with either a valid model ID or a blank value for that field: " + modelId + " is neither blank nor a valid model ID");
+        }
+        final String collectionId = getCollectionId();
+        if (StringUtils.isNotBlank(collectionId) && !SetsCollection.validateCollectionId(collectionId)) {
+            throw new DataFormatException("Training sessions must be saved with either a valid collection ID or a blank value for that field: " + collectionId + " is neither blank nor a valid collection ID");
         }
     }
 

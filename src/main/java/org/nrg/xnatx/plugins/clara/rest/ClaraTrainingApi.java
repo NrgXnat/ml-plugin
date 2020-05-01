@@ -272,7 +272,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestBody ClaraTrainsession session) throws DataFormatException {
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestBody ClaraTrainsession session) throws DataFormatException, NotFoundException {
         validateExperiment(sessionId, session);
         return getService().updateTrainingSession(getSessionUser(), session);
     }
@@ -285,7 +285,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody ClaraTrainsession session) throws DataFormatException {
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody ClaraTrainsession session) throws DataFormatException, NotFoundException {
         validateExperiment(project, idOrLabel, session);
         return getService().updateTrainingSession(getSessionUser(), session);
     }
@@ -298,7 +298,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException {
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
         validateExperiment(sessionId, session);
         return getService().updateTrainingSession(getSessionUser(), session, parameters);
     }
@@ -311,7 +311,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException {
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
         validateExperiment(project, idOrLabel, session);
         return getService().updateTrainingSession(getSessionUser(), session, parameters);
     }

@@ -21,6 +21,7 @@ import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.om.ClaraTrainconfig;
+import org.nrg.xdat.om.SetsCollection;
 import org.nrg.xft.security.UserI;
 
 @SuppressWarnings("unused")
@@ -315,7 +316,9 @@ public interface ClaraConfigurationService {
     JsonNode renderTrainingConfiguration(final UserI user, final String id, final Map<String, String> parameters) throws NotFoundException;
 
     /**
-     * Renders the indicated training configuration, substituting values from the submitted map for the corresponding JSON paths.
+     * Renders the indicated training configuration, substituting values from the submitted map for the corresponding JSON paths. Note that this method does
+     * <i>not</i> return the rendered dataset. If you want to render the full configuration with dataset, call {@link #renderTrainingConfiguration(UserI,
+     * ClaraTrainconfig, SetsCollection, Map)} instead.
      *
      * @param user       The user requesting the rendered configuration.
      * @param project    The ID of the configuration's project.
@@ -328,7 +331,9 @@ public interface ClaraConfigurationService {
     JsonNode renderTrainingConfiguration(final UserI user, final String project, final String idOrLabel, final Map<String, String> parameters) throws NotFoundException;
 
     /**
-     * Renders the indicated training configuration, substituting values from the submitted map for the corresponding JSON paths.
+     * Renders the indicated training configuration, substituting values from the submitted map for the corresponding JSON paths. Note that this method does
+     * <i>not</i> return the rendered dataset. If you want to render the full configuration with dataset, call {@link #renderTrainingConfiguration(UserI,
+     * ClaraTrainconfig, SetsCollection, Map)} instead.
      *
      * @param user        The user requesting the rendered configuration.
      * @param trainConfig The training configuration.
@@ -337,17 +342,18 @@ public interface ClaraConfigurationService {
      * @return The rendered Clara training configuration.
      */
     @Nonnull
-    JsonNode renderConfiguration(final UserI user, final ClaraTrainconfig trainConfig, final Map<String, String> parameters);
+    JsonNode renderTrainingConfiguration(final UserI user, final ClaraTrainconfig trainConfig, final Map<String, String> parameters);
 
     /**
-     * Renders the indicated training configuration dataset, substituting values from the submitted map for any existing partition mapping.
+     * Renders the indicated training configuration, including the partitioned dataset, substituting values from the submitted map for the corresponding JSON paths.
      *
-     * @param user        The user requesting the rendered dataset.
+     * @param user        The user requesting the rendered configuration.
      * @param trainConfig The training configuration.
-     * @param parameters  A map of partition names and values to be used when allocating resources in the dataset.
+     * @param collection  The dataset to use for rendering.
+     * @param parameters  A map of JSON paths and values to be rendered into the training configuration template.
      *
-     * @return The rendered Clara training configuration dataset.
+     * @return The rendered Clara training configuration.
      */
     @Nonnull
-    JsonNode renderDataset(final UserI user, final ClaraTrainconfig trainConfig, final Map<String, String> parameters) throws NotFoundException;
+    JsonNode renderTrainingConfiguration(final UserI user, final ClaraTrainconfig trainConfig, final SetsCollection collection, final Map<String, String> parameters);
 }

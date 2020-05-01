@@ -40,6 +40,9 @@ public class TrainsessionDeserializer extends DatasetDeserializer<ClaraTrainsess
                 case "modelId":
                     session.setModelId(parser.getText());
                     break;
+                case "collectionId":
+                    session.setCollectionId(parser.getText());
+                    break;
                 case "parameters":
                     session.setParameters(parser.getText());
                     break;

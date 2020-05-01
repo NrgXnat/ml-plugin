@@ -42,6 +42,7 @@ import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
 import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
+import org.nrg.xnatx.plugins.collection.services.DatasetCollectionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,9 +59,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Slf4j
 public class ClaraConfigurationApi extends AbstractClaraRestController {
     @Autowired
-    protected ClaraConfigurationApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraConfigurationService service) {
+    protected ClaraConfigurationApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraConfigurationService service, final DatasetCollectionService collections) {
         super(userManagementService, roleHolder, template);
         _service = service;
+        _collections = collections;
     }
 
     @ApiOperation(value = "Get list of all training configurations accessible to the current user.", response = String.class, responseContainer = "Map")
@@ -126,8 +128,8 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{project}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = POST)
     @ResponseBody
-    public ClaraTrainconfig createTrainingConfiguration(final @PathVariable String project, final @PathVariable String label, final @RequestParam String collectionId, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterizable, final @RequestParam(required = false) JsonNode dataset) throws ResourceAlreadyExistsException, NotFoundException, DataFormatException {
-        final ClaraTrainconfig config = getClaraTrainconfigWithProperties(null, project, label, collectionId, configuration, parameterizable, dataset);
+    public ClaraTrainconfig createTrainingConfiguration(final @PathVariable String project, final @PathVariable String label, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterizable, final @RequestParam(required = false) JsonNode dataset) throws ResourceAlreadyExistsException, NotFoundException, DataFormatException {
+        final ClaraTrainconfig config = getClaraTrainconfigWithProperties(null, project, label, configuration, parameterizable, dataset);
         return getService().createTrainingConfiguration(getSessionUser(), config);
     }
 
@@ -285,9 +287,9 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{id}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String id, final @RequestParam(required = false) String label, final @RequestParam(required = false) String collectionId, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized, final @RequestParam(required = false) JsonNode dataset) throws NotFoundException, DataFormatException {
+    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String id, final @RequestParam(required = false) String label, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized, final @RequestParam(required = false) JsonNode dataset) throws NotFoundException, DataFormatException {
         validateExperiment(id, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        final ClaraTrainconfig trainConfig = getClaraTrainconfigWithProperties(id, null, label, collectionId, configuration, parameterized, dataset);
+        final ClaraTrainconfig trainConfig = getClaraTrainconfigWithProperties(id, null, label, configuration, parameterized, dataset);
         return getService().updateTrainingConfiguration(getSessionUser(), trainConfig);
     }
 
@@ -299,9 +301,9 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "projects/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam(required = false) String label, final @RequestParam(required = false) String collectionId, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized, final @RequestParam(required = false) JsonNode dataset) throws NotFoundException, DataFormatException {
+    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam(required = false) String label, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized, final @RequestParam(required = false) JsonNode dataset) throws NotFoundException, DataFormatException {
         validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        final ClaraTrainconfig trainConfig = getClaraTrainconfigWithProperties(idOrLabel, project, label, collectionId, configuration, parameterized, dataset);
+        final ClaraTrainconfig trainConfig = getClaraTrainconfigWithProperties(idOrLabel, project, label, configuration, parameterized, dataset);
         return getService().updateTrainingConfiguration(getSessionUser(), trainConfig);
     }
 
@@ -444,6 +446,31 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
         return getService().renderTrainingConfiguration(getSessionUser(), project, idOrLabel, parameters);
     }
 
+    @ApiOperation(value = "Renders the project training configuration.", notes = "This returns the training configuration template, substituting the values in the parameter map for the value in the JSON training configuration template at the specified path.", response = JsonNode.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully rendered."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "{id}/render/{collectionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
+    @ResponseBody
+    public JsonNode renderFullTrainingConfiguration(final @PathVariable String id, final @PathVariable String collectionId, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
+        validateExperiment(id, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        return getService().renderTrainingConfiguration(getSessionUser(), retrieveTrainingConfiguration(id), getCollections().findById(getSessionUser(), collectionId), parameters);
+    }
+
+    @ApiOperation(value = "Renders the project training configuration.", notes = "This returns the training configuration template, substituting the values in the parameter map for the value in the JSON training configuration template at the specified path.", response = JsonNode.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Training configuration successfully retrieved."),
+                   @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
+                   @ApiResponse(code = 403, message = "Not authorized to access this function."),
+                   @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
+                   @ApiResponse(code = 500, message = "Unexpected error")})
+    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/render/{collectionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
+    @ResponseBody
+    public JsonNode renderFullTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @PathVariable String collectionId, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
+        return getService().renderTrainingConfiguration(getSessionUser(), validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME), collectionId, parameters);
+    }
+
     private ClaraTrainconfig updateDatasetTemplate(final ClaraTrainconfig config, final JsonNode template) throws NotFoundException, DataFormatException {
         config.getDataset().setJsonTemplate(template);
         getService().updateTrainingConfiguration(getSessionUser(), config);
@@ -457,7 +484,7 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     }
 
     @NotNull
-    private ClaraTrainconfig getClaraTrainconfigWithProperties(final String id, final String project, final String label, final String collectionId, final JsonNode configuration, final List<String> parameterizable, final JsonNode dataset) throws NotFoundException, DataFormatException {
+    private ClaraTrainconfig getClaraTrainconfigWithProperties(final String id, final String project, final String label, final JsonNode configuration, final List<String> parameterizable, final JsonNode dataset) throws NotFoundException, DataFormatException {
         final boolean          hasId      = StringUtils.isNotBlank(id);
         final boolean          hasProject = StringUtils.isNotBlank(project);
         final boolean          hasLabel   = StringUtils.isNotBlank(label);
@@ -471,9 +498,6 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
         }
         if (hasLabel && !StringUtils.equals(label, config.getLabel())) {
             config.setLabel(label);
-        }
-        if (StringUtils.isNotBlank(collectionId) && !StringUtils.equals(collectionId, config.getCollectionId())) {
-            config.setCollectionId(collectionId);
         }
         if (configuration != null) {
             config.setConfiguration(configuration.asText(), parameterizable);
@@ -491,4 +515,5 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
     }
 
     private final ClaraConfigurationService _service;
+    private final DatasetCollectionService  _collections;
 }

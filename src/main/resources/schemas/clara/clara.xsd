@@ -73,29 +73,7 @@
             <xs:extension base="clara:abstractClaraConfig">
                 <xs:sequence>
                     <xs:element name="dataset" type="clara:parameterizedConfig"/>
-                    <xs:element name="collection_id" type="xs:string">
-                        <xs:annotation>
-                            <xs:documentation>
-                                References the ID (primary key) of the dataset entity.
-                            </xs:documentation>
-                            <xs:appinfo>
-                                <xdat:field baseElement="sets:collection" baseCol="id"/>
-                            </xs:appinfo>
-                        </xs:annotation>
-                    </xs:element>
                 </xs:sequence>
-                <xs:attribute name="epochs" type="xs:integer" use="required"/>
-                <xs:attribute name="num_training_epoch_per_valid" type="xs:integer" use="required"/>
-                <xs:attribute name="learning_rate" use="required">
-                    <xs:simpleType>
-                        <xs:restriction base="xs:double">
-                            <xs:minInclusive value="0.0"/>
-                            <xs:maxInclusive value="1.0"/>
-                        </xs:restriction>
-                    </xs:simpleType>
-                </xs:attribute>
-                <xs:attribute name="multi_gpu" type="xs:boolean" default="false"/>
-                <xs:attribute name="use_scanning_window" type="xs:boolean" default="false"/>
                 <xs:attribute name="type" type="xs:string"/>
             </xs:extension>
         </xs:complexContent>
@@ -142,6 +120,16 @@
                         <xs:annotation>
                             <xs:appinfo>
                                 <xdat:field baseElement="clara:model" baseCol="id"/>
+                            </xs:appinfo>
+                        </xs:annotation>
+                    </xs:element>
+                    <xs:element name="collection_id" type="xs:string">
+                        <xs:annotation>
+                            <xs:documentation>
+                                References the ID (primary key) of the dataset entity.
+                            </xs:documentation>
+                            <xs:appinfo>
+                                <xdat:field baseElement="sets:collection" baseCol="id"/>
                             </xs:appinfo>
                         </xs:annotation>
                     </xs:element>
