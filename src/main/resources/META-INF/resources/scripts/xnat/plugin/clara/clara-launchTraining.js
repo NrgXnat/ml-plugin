@@ -97,7 +97,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         var configs = XNAT.plugin.clara.projectTrainingConfigs.installedConfigs || [];
         var datasets = XNAT.plugin.collection.projDatasets.savedDatasets || [];
 
-        if (!models.length || !configs.length || !datasets.length) {
+        if (!models.length || !datasets.length || !datasets.length) {
             errorHandler({
                 status: 'Clara Component Check',
                 statusText: 'Incomplete',
@@ -170,6 +170,48 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
         }
 
+        function datasetSelector(datasets){
+
+            var NAME = 'collectionId';
+            if (!datasets.length) {
+                errorHandler({status: 'No Datasets Found'},'Cannot Launch Training',true);
+                return false;
+            }
+
+            var oneItem = datasets.length === 1;
+
+            if (!oneItem) {
+                var options = [
+                    ['option', { selected: true, value: '' }, 'Select Dataset']
+                ];
+
+                datasets.forEach(function(dataset, i){
+                    var VALUE = dataset.id;
+                    options.push(['option', {
+                        value: VALUE
+                    }, dataset.label])
+                });
+
+            } else {
+                var id = datasets[0].id;
+                options = [
+                    ['option',
+                        {
+                            value: id,
+                            selected: true
+                        }, datasets[0].label
+                    ]
+                ];
+            }
+            return XNAT.ui.panel.element({
+                label: 'Select Dataset',
+                body: spawn('select.required.dataset-selector', {
+                    name: NAME
+                }, options)
+            }).get()
+
+        }
+
         function commandSelector(commands){
 
             var selector;
@@ -228,6 +270,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     commandSelector(claraTrain.commands),
                     modelSelector(models),
                     configSelector(configs),
+                    datasetSelector(datasets),
                     ['div.selectedDataset.launchParams.hidden'],
                     ['div.datasetParams.launchParams.hidden'],
                     ['div.configParams.launchParams.hidden'],
@@ -362,20 +405,20 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
 
         }
-        function populateDatasetId(id){
-            var $inputArea = $(document).find('form.trainingRunParams').find('div.selectedDataset');
-            $inputArea.append(spawn('!',[
-                XNAT.ui.panel.element({
-                    label: 'Selected Dataset',
-                    body: id
-                }).get(),
-                XNAT.ui.panel.input.hidden({
-                    name: 'collectionId',
-                    value: id
-                })
-            ]));
-            $inputArea.removeClass('hidden');
-        }
+        // function populateDatasetId(id){
+        //     var $inputArea = $(document).find('form.trainingRunParams').find('div.selectedDataset');
+        //     $inputArea.append(spawn('!',[
+        //         XNAT.ui.panel.element({
+        //             label: 'Selected Dataset',
+        //             body: id
+        //         }).get(),
+        //         XNAT.ui.panel.input.hidden({
+        //             name: 'collectionId',
+        //             value: id
+        //         })
+        //     ]));
+        //     $inputArea.removeClass('hidden');
+        // }
         function populateDatasetParams(params){
             var $inputArea = $(document).find('form.trainingRunParams').find('div.datasetParams');
             $inputArea.append(spawn('!',[
@@ -392,7 +435,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             url: rootUrl('/xapi/clara/config/'+configId),
             success: function(data){
                 populateConfigParams(data.configuration.parameterizable);
-                populateDatasetId(data.collectionId);
+                // populateDatasetId(data.collectionId);
                 populateDatasetParams(data.dataset.parameterizable);
             }
         });
@@ -434,7 +477,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 return false;
             }
         }
-        
+
         var json = JSON.parse(editorContent);
         // // replace hand-coded collectionId with the value of the select menu
         // json.collectionId = selectedDataset;
