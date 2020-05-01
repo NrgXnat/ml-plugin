@@ -215,15 +215,17 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         okLabel: 'Upload',
                         okClose: false,
                         okAction: function(obj){
-                            var modelName = modelNameInput.value;
+                            var modelName = modelNameInput.value.replace(/([!@#$%^&*\'\"\[\]]|\-|\s)+/g,'_'); // replace all spaces and special chars
                             if (!modelName) {
                                 XNAT.dialog.message('Error', 'The Model Name is required');
                                 modelNameInput.classList.add('error');
                                 modelNameInput.classList.add('invalid');
                                 return false;
                             }
+                            xmodal.loading.open('Installing Model...');
+
                             var postModel = XNAT.xhr.post({
-                                url: rootUrl('/xapi/clara/models/model/' + projectId + '/' + modelNameInput.value),
+                                url: rootUrl('/xapi/clara/models/model/' + projectId + '/' + modelName),
                                 data: (new FormData(fileForm)),
                                 cache: false,
                                 contentType: false,
@@ -232,10 +234,13 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 success: function(data){
                                     console.log(data);
                                     var results = [];
+                                    xmodal.loading.close();
                                     obj.close();
                                     XNAT.ui.banner.top(3000, 'Training Model uploaded.', 'success');
+                                    XNAT.plugin.clara.projectModels.init('refresh');
                                 },
                                 failure: function(){
+                                    xmodal.loading.close();
                                     console.warn('error...');
                                     console.warn(arguments);
                                     XNAT.dialog.message('Error', 'An error occurred uploading the Training Model.');
