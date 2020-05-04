@@ -298,7 +298,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         ptcTable.thead();
         ptcTable.tr()
             .th({addClass: 'left', html: '<b>Training Config Name</b>'})
-            .th('<b>Dataset</b>')
             .th('<b>Config Template</b>')
             .th('<b>Config Params</b>')
             .th('<b>Dataset Template</b>')
@@ -685,12 +684,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     'config': config.label
                                 }
                             })
-                            .td([['!', [configLink(config.id, config.label)]]])
-                            .td(config.collectionId)
-                            .td(null, [viewConfigTemplate(config.id, config.label)])
-                            .td(null, [cfgParams])
-                            .td(null, [viewDatasetTemplate(config.id)])
-                            .td(null, [viewDatasetParams(config.id)])
+                            .td(configLink(config.id, config.label))
+                            .td([['div.center', [viewConfigTemplate(config.id, config.label)]]])
+                            .td([['div.center', [cfgParams]]])
+                            .td([['div.center', [viewDatasetTemplate(config.id)]]])
+                            .td([['div.center', [viewDatasetParams(config.id)]]])
                             .td([['div.center', [editConfigButton(config.id, config.label), spacer(6), deleteConfigButton(config.id, config.label)]]]);
 
                         // get the config params and render them to the cell

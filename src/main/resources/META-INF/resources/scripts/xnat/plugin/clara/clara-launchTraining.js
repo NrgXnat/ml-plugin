@@ -293,6 +293,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                         var trainingObj = {
                             configurationId: configMenu$.val(),
+                            collectionId: obj.$modal.find('select[name=collectionId]').find('option:selected').val(),
                             label: createLabel(),
                             modelId: modelMenu$.val(),
                             parameters: {},

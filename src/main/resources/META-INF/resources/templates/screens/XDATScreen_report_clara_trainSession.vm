@@ -43,8 +43,12 @@
     <tr>
         <th>Model</th>
         #set($modelId = $!om.getProperty("clara:trainSession.model_id"))
-        <td><a href="$content.getURI("/data/experiments/${modelId}?format=html")">
-            View Model</a>
+        <td>
+            #if ($!modelId)
+                <a href="$content.getURI("/data/experiments/${modelId}?format=html")">View Model</a>
+            #else
+                Error, no Model ID found. Was it deleted?
+            #end
         </td>
     </tr>
     <tr>
