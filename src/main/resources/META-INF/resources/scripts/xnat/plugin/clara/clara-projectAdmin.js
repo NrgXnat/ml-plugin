@@ -684,7 +684,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     'config': config.label
                                 }
                             })
-                            .td(configLink(config.id, config.label))
+                            .td([configLink(config.id, config.label)])
                             .td([['div.center', [viewConfigTemplate(config.id, config.label)]]])
                             .td([['div.center', [cfgParams]]])
                             .td([['div.center', [viewDatasetTemplate(config.id)]]])
