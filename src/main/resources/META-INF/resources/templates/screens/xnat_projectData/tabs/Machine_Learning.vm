@@ -16,7 +16,6 @@
                 <div class="element-label">Models Installed</div>
                 <div class="element-wrapper">
                     <span id="clara-tab-model-count">0</span>
-                    <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-clara-model-tab")">Manage</a>
                 </div>
                 <br class="clear">
             </div>
@@ -24,7 +23,6 @@
                 <div class="element-label">Configs Installed</div>
                 <div class="element-wrapper">
                     <span id="clara-tab-config-count">0</span>
-                    <a style="font-weight:bold" href="$content.getURI("/app/template/Page.vm?view=project/settings&id=$project.getId()#tab=project-clara-training-config-tab")">Manage</a>
                 </div>
                 <br class="clear">
             </div>
@@ -37,7 +35,7 @@
                 <a href="$link.setAction("XDATActionRouter").addPathInfo("xdataction","TrainingDashboard").addPathInfo(
                     "search_element","xnat:projectData").addPathInfo("search_field","xnat:projectData.ID").addPathInfo(
                     "search_value","$!{project.getId()}").addPathInfo("popup","$!popup")">
-                    <button class="btn btn-primary">Open Clara Training Dashboard</button>
+                    <button class="btn btn-primary">Open Machine Learning Dashboard</button>
                 </a>
             </p>
         </div>

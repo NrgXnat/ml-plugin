@@ -1,0 +1,242 @@
+$page.setTitle("Add/Update Machine Learning Model")
+
+#if($!item.getProperty("ID"))
+<h2 class="edit_title">Edit Training Configuration</h2>
+#else
+<h2 class="edit_title">Add Training Configuration</h2>
+#end
+
+<div class="message">
+    <p style="margin-top: 0">The XNAT training configuration object must include several objects: </p>
+    <ol>
+        <li>The model configuration JSON (<b>configuration.template</b>)</li>
+        <li>Optional user-settable config parameters (<b>configuration.parameterizable</b>)</li>
+        <li>A set of model-specific JSON that is packaged around the dataset for training (<b>dataset.template</b>)</li>
+        <li>A set of parameters for how the dataset will be submitted for training (<b>dataset.parameters</b>)</li>
+    </ol>
+</div>
+<br class="clear" />
+<div class="panel page-panel">
+    <form id="upload-config-form">
+    #if($!item.getProperty("ID"))
+        <input name="id" type="hidden" value="$!item.getProperty("ID")" />
+    #end
+        <input name="project" type="hidden" value="$!item.getProperty("project")" />
+
+        <div class="panel-element" data-name="label">
+            <div class="element-label">Config Label</div>
+            <div class="element-wrapper">
+                <input type="text" name="config-label" required="required" value="$!item.getProperty("label")" />
+            </div>
+            <br class="clear" />
+        </div>
+        <div class="panel-element" data-name="configTemplate">
+            <div class="element-label">Config Template</div>
+            <div class="element-wrapper">
+                <textarea name="config-template" class="open-editor" style="width:100%" rows="10" required="required">$!item.getProperty("configuration/template")</textarea>
+                <div class="description">Paste the contents of your model's "config.json" file here</div>
+            </div>
+            <br class="clear" />
+        </div>
+        <div class="panel-element" data-name="configParameterizable">
+            <div class="element-label">Config Parameters</div>
+            <div class="element-wrapper">
+                <label><input type="checkbox" name="config-parameterizable" value="epochs" />&nbsp;Epochs</label><br>
+                <label><input type="checkbox" name="config-parameterizable" value="learning_rate" />&nbsp;Learning Rate</label><br>
+                <label><input type="checkbox" name="config-parameterizable" value="num_training_epoch_per_valid" />&nbsp;Validation Frequency in Epochs</label><br>
+                <label><input type="checkbox" name="config-parameterizable" value="train_summary_recording_interval" />&nbsp;Training Summary Recording Interval</label><br>
+                <label><input type="checkbox" name="config-parameterizable" value="use_scanning_window" />&nbsp;Use Scanning Window</label><br>
+                <div class="description">Select which parameters should be user-settable when launching training.</div>
+            </div>
+            <br class="clear" />
+        </div>
+        <div class="panel-element" data-name="datasetTemplate">
+            <div class="element-label">Dataset Template</div>
+            <div class="element-wrapper">
+                <textarea name="dataset-template" class="open-editor" style="width:100%" rows="10" required="required">$!item.getProperty("dataset/template")</textarea>
+                <div class="description">Paste the contents of your model's example "dataset.json" file here, minus the lists of files or file counts</div>
+            </div>
+            <br class="clear" />
+        </div>
+        <div class="panel-element" data-name="datasetParameterizable">
+            <div class="element-label">Dataset Parameters</div>
+            <div class="element-wrapper">
+                <div class="grouped-input">
+                    <label>Training</label>
+                    <input type="text" name="dataset-param-training" data-grouping="training" size="4" />
+                </div>
+                <br class="clear" />
+                <div class="grouped-input">
+                    <label>Validation</label>
+                    <input type="text" name="dataset-param-validation" data-grouping="validation" size="4" />
+                </div>
+                <br class="clear" />
+                <div class="grouped-input">
+                    <label>Test</label>
+                    <input type="text" name="dataset-param-test" data-grouping="test" size="4" />
+                </div>
+                <br class="clear" />
+
+                <div class="description">Determine what number or percentage of submitted files will be sorted into buckets for training, validation, and testing. The form expects integer values, i.e. "70" for 70%. If left blank, all experiments will be submitted for training.</div>
+            </div>
+            <br class="clear" />
+        </div>
+
+        <p>
+            <button id="submit-form" class="btn submit">Save Config</button>
+        </p>
+        <p><a href="#!" onclick="javascript:history.back()">Cancel</a></p>
+    </form>
+</div>
+
+<script>
+    console.log('create_config.js');
+
+    #if($!item.getProperty("ID"))
+    jq(document).ready(function(){
+        var configParams = JSON.parse('$item.getStringProperty("clara:trainConfig/configuration/parameterizable")');
+        configParams.forEach(function(param){
+            $('input[value='+param+']').prop('checked','checked');
+        });
+
+        var datasetParams = JSON.parse('$item.getStringProperty("clara:trainConfig/dataset/parameterizable")');
+        Object.keys(datasetParams).forEach(function(param){
+            $('input[name=dataset-param-'+param+']').val(datasetParams[param]);
+        });
+    });
+    #end
+
+    jq(document).on('click','#submit-form',function(e){
+        e.preventDefault();
+        XNAT.plugin.clara.submitConfig();
+    });
+    jq(document).on('focus','.open-editor',function(){
+        XNAT.plugin.clara.configEditor(jq(this));
+    })
+
+
+    var XNAT = getObject(XNAT || {});
+    XNAT.plugin = getObject(XNAT.plugin || {});
+    XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+
+    (function(factory){
+        if (typeof define === 'function' && define.amd) {
+            define(factory);
+        }
+        else if (typeof exports === 'object') {
+            module.exports = factory();
+        }
+        else {
+            return factory();
+        }
+    }(function() {
+
+        XNAT.plugin.clara.configEditor = function(el){
+            var source = jq(el);
+            var _editor = XNAT.app.codeEditor.init(source, { language: 'json' });
+            _editor.openEditor({
+                title: 'Edit JSON Code',
+                buttons: {
+                    update: {
+                        label: 'Update',
+                        isDefault: true,
+                        close: false,
+                        action: function(dialog){
+                            var code = _editor.getValue().code;
+                            jq(el).html(code);
+                            dialog.close();
+                        }
+                    },
+                    close: {
+                        label: 'Close',
+                        close: true
+                    }
+                },
+            })
+        }
+
+        XNAT.plugin.clara.submitConfig = function(){
+            var projectId = XNAT.data.context.project,
+                configParams = [],
+                datasetParams = {},
+                landingPage = XNAT.url.rootUrl('/app/action/XDATActionRouter/xdataction/TrainingDashboard/search_element/xnat%3AprojectData/search_field/xnat%3AprojectData.ID/search_value/'+projectId+'/popup/false');
+
+            var label = jq('input[name=config-label]').val();
+            if (!label) {
+                XNAT.ui.dialog.message('Please enter a value for the config label');
+                return false;
+            }
+
+            jq('input[name=config-parameterizable]:checked').each(function(){
+                configParams.push(jq(this).val());
+            })
+            jq('input[name*=dataset-param-]').each(function(){
+                if (jq(this).val()) {
+                    var key = jq(this).data('grouping');
+                    datasetParams[key] = jq(this).val();
+                }
+            })
+            var configTemplate = {
+                project: projectId,
+                label: label,
+                configuration: {
+                    template: JSON.parse(jq('textarea[name=config-template]').html()),
+                    parameterizable: configParams
+                },
+                dataset: {
+                    template: JSON.parse(jq('textarea[name=dataset-template]').html()),
+                    parameterizable: datasetParams
+                }
+            };
+
+            console.log(configTemplate);
+
+            function updateConfig(obj,id){
+                obj.id = id;
+                XNAT.xhr.putJSON({
+                    url: XNAT.url.csrfUrl('/xapi/clara/config/project/'+projectId+'/'+id),
+                    data: JSON.stringify(obj),
+                    processData: false,
+                    success: function(data){
+                        XNAT.ui.dialog.message({
+                            content: 'Config successfully updated',
+                            okAction: function(){
+                                window.location.assign(landingPage);
+                            }
+                        })
+                    },
+                    fail: function(e){
+                        XNAT.ui.dialog.message(JSON.stringify(e));
+                    }
+                });
+            }
+
+            function saveNewConfig(obj){
+                var label = obj.label;
+                XNAT.xhr.postJSON({
+                    url: XNAT.url.csrfUrl('/xapi/clara/config/project/'+projectId+'/'+label),
+                    data: JSON.stringify(obj),
+                    processData: false,
+                    success: function(data){
+                        XNAT.ui.dialog.message({
+                            content: 'Config successfully created',
+                            okAction: function(){
+                                window.location.assign(landingPage);
+                            }
+                        })
+                    },
+                    fail: function(e){
+                        XNAT.ui.dialog.message(JSON.stringify(e));
+                    }
+                })
+            }
+
+        #if($!item.getProperty("ID"))
+            updateConfig(configTemplate,'$!item.getProperty("ID")');
+        #else
+            saveNewConfig(configTemplate);
+        #end
+        }
+
+    }));
+</script>

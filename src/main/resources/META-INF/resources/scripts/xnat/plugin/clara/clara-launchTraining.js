@@ -661,7 +661,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     ['div.message', [
                                         'The XNAT training configuration object must include several objects:',
                                         ['ol',[
-                                            ['li','A pre-selected dataset (<b>collectionId</b>)'],
                                             ['li','The model configuration JSON (<b>configuration.template</b>)'],
                                             ['li','Optional user-settable config parameters (<b>configuration.parameterizable</b>)'],
                                             ['li','A set of model-specific JSON that is packaged around the dataset for training (<b>dataset.template</b>)'],
@@ -670,12 +669,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     ]]
                                 ]]
                             ]],
-                            // ['tr', [
-                            //     ['td.top', '<b>Dataset</b> &nbsp;'],
-                            //     ['td', [
-                            //         ['select.collectionId|name=collectionId', datasetOptions(config.collectionId)]
-                            //     ]]
-                            // ]],
                             ['tr', [
                                 ['td.top|colspan=2', '<b>Full Configuration JSON</b> &nbsp;']
                             ]]

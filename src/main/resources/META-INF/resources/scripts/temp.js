@@ -1,7 +1,6 @@
 var config = {
     "project": "project",
     "label": "label",
-    "collectionId": "XNAT_E00102",
     "configuration": {
         "parameterizable": ["epochs", "multi_gpu", "learning_rate"],
         "template": {

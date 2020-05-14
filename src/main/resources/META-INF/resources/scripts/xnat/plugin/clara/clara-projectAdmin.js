@@ -307,12 +307,14 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         // make sure there's a <tbody>
         ptcTable.tbody();
 
-        function editConfigButton(configId,label){
+        function editConfigButton(configId){
+            var configEditPage = XNAT.url.rootUrl('/app/action/XDATActionRouter/xdataction/edit/search_element/clara%3AtrainConfig/search_field/clara%3AtrainConfig.ID/search_value/'+configId+'/popup/false/project/'+projectId);
+
             return spawn('button.btn.btn-sm.edit-config-button',{
                 html: "<i class='fa fa-pencil' title='Edit Full Config'></i>",
                 data: { "configid":configId },
                 onclick: function(){
-                    XNAT.plugin.clara.claraTrain.editConfig(configId, {"readonly": false, "label": label})
+                    window.location.assign(configEditPage);
                 }
             });
         }
@@ -751,7 +753,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 ['button.new-config.btn.btn-sm.submit', {
                     html: 'New Training Config',
                     onclick: function(){
-                        XNAT.plugin.clara.claraTrain.createConfig();
+                        // XNAT.plugin.clara.claraTrain.createConfig();
+                        window.location.assign(XNAT.url.rootUrl('/app/template/XDATScreen_edit_clara_trainConfig.vm/project/'+projectId));
                     }
                 }]
             ]],

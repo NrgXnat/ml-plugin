@@ -15,16 +15,16 @@
         <ul class="nav tab-group" id="clara-ui-project-tab-group" style="display: block;">
             <li class="label">Models and Training</li>
             <li class="tab active" data-tab="project-clara-model">
-                <a title="Installed Models" href="#project-clara-model">Installed Models <span class="model-count"></span></a>
+                <a title="Installed Models" href="#project-clara-model">Installed Models</a>
             </li>
             <li class="tab" data-tab="project-clara-training-config">
-                <a title="Training Configs" href="#project-clara-training-config">Training Configs <span class="config-count"></span></a>
+                <a title="Training Configs" href="#project-clara-training-config">Training Configs </a>
             </li>
         </ul>
         <ul class="nav tab-group" id="clara-ui-dataset-tab-group" style="display: block;">
             <li class="label">Data Curation</li>
             <li class="tab" data-tab="project-clara-data-collection">
-                <a title="Saved Datasets" href="#project-clara-data-collection">Saved Datasets <span class="dataset-count"></span></a>
+                <a title="Saved Datasets" href="#project-clara-data-collection">Saved Datasets </a>
             </li>
         </ul>
     </div>
@@ -59,15 +59,6 @@
                     <h3 class="panel-title">Training Configurations</h3>
                 </div>
                 <div class="panel-body" style="">
-                    <div class="message">The XNAT training configuration object must include several objects:
-                        <ol>
-                            <li>A pre-selected dataset (<b>collectionId</b>)</li>
-                            <li>The model configuration JSON (<b>configuration.template</b>)</li>
-                            <li>Optional user-settable config parameters (<b>configuration.parameterizable</b>)</li>
-                            <li>A set of model-specific JSON that is packaged around the dataset for training (<b>dataset.template</b>)</li>
-                            <li>A set of parameters for how the dataset will be submitted for training (<b>dataset.parameters</b>)</li>
-                        </ol>
-                    </div>
                     <div id="proj-clara-training-config-list-container">
                         <p>No training configs have been installed.</p>
                     </div>

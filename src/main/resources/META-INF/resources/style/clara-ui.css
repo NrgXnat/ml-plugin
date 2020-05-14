@@ -38,14 +38,19 @@
 
 /* Panel Style Enhancements for Dashboards */
 .project-panel {}
-.project-panel .col-2 {
+.project-panel .col-2,
+.page-panel .col-2 {
     box-sizing: border-box;
     float: left !important;
     margin-right: 5%;
     width: 45%;
 }
+.panel.page-panel .panel-element { margin: 2em 0; }
 .panel.project-panel .panel-element .element-label { text-align: left; width: 50%; }
 .panel.project-panel .panel-element .element-wrapper { width: 50%; }
+
+.panel.page-panel .panel-element .element-label { text-align: left; width: 20% }
+.panel.page-panel .panel-element .element-wrapper { width: 80%; }
 
 .panel-heading .btn { margin-top: -4px; }
 .panel-default.disabled .panel-heading {
@@ -53,6 +58,16 @@
 }
 .panel-default.disabled .panel-heading:after {
     content: ' (Inactive)';
+}
+
+.panel .grouped-input { }
+.panel .grouped-input label {
+    display: inline-block;
+    font-weight: bold;
+    width: 100px;
+}
+.panel .grouped-input input {
+    display: inline-block;
 }
 
 /* icon statuses */
