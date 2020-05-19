@@ -920,14 +920,14 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 onClose: function () {
                                     // kill the container that runs the TensorBoard view
                                     XNAT.xhr.ajax({
-                                        url: csrfUrl('/xapi/projects/'+projectId+'/containers/' + containerId + '/kill'),
+                                        url: csrfUrl('/xapi/projects/'+projectId+'/containers/' + sessionId + '/kill'),
                                         method: 'POST',
                                         fail: function (e) {
                                             errorHandler(e, "Could not kill TensorBoard container")
                                         },
                                         success: function () {
                                             XNAT.ui.dialog.closeAll();
-                                            console.log('TensorBoard container killed', containerId);
+                                            console.log('TensorBoard container killed', sessionId);
                                         }
                                     })
                                 },
