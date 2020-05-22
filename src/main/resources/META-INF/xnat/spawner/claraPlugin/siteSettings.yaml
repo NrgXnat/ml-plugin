@@ -32,4 +32,4 @@ siteClaraPrefsPanel:
         siteClaraPrefsContainer:
             tag: "div#site-clara-prefs-container"
         siteClaraPrefsScript:
-            tag: script|src="/scripts/xnat/plugin/clara/clara-siteAdmin.js"
+            tag: script|src="/scripts/xnat/plugin/clara/ml-siteAdmin.js"

@@ -1,0 +1,24 @@
+$page.setTitle("Add/Update Machine Learning Model")
+
+#if($!item.getProperty("ID"))
+<h2 class="edit_title">Edit Training Run</h2>
+<div class="error">Error: Editing training data via the XNAT UI is not currently supported in XNAT</div>
+<br class="clear" />
+<p>You can access training results using the Manage Files interface on the <a href="$content.getURI("/data/experiments/${item.getProperty('ID')}")?format=html">Training Run Report Page</a>.</p>
+
+#else
+<h2 class="edit_title">Add Training Run</h2>
+<p>New training can be managed via the Machine Learning dashboard for your project.</p>
+<p>Go there now to launch training:
+    <a href="javascript:void" onclick="window.location.assign(dashboardUrl())">
+        <button class="btn btn-primary">Open Machine Learning Dashboard</button>
+    </a>
+</p>
+    <script>
+        function dashboardUrl() {
+            var URI = "/app/action/XDATActionRouter/xdataction/TrainingDashboard/search_element/xnat%3AprojectData/search_field/xnat%3AprojectData.ID/search_value/"+XNAT.data.context.projectID+"/popup/false"
+            return XNAT.url.rootUrl(URI);
+        }
+    </script>
+
+#end

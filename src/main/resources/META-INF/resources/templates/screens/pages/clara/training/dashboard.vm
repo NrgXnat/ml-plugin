@@ -4,6 +4,10 @@
 <!--suppress HtmlUnknownAnchorTarget -->
 <!-- BEGIN META-INF/resources/templates/screens/pages/clara/training/dashboard.vm -->
 #set ($SITE_ROOT = $content.getURI(""))
+<link rel="stylesheet" href="$content.getURI("scripts/xnat/app/scanTable/scanTable.css")" />
+<style>
+    .data-table-container { width: 100%; }
+</style>
 
 <h2 class="edit_header1">
     Training Dashboard for <a href="${SITE_ROOT}/data/projects/$!{projectId}?format=html">$!{projectId}</a>
@@ -37,8 +41,8 @@
                     <h3 class="panel-title">Installed Models</h3>
                 </div>
                 <div class="panel-body" style="">
-                    <div class="message">This panel lists all installed models associated with this project, and allows you to install new ones.</div>
                     <div id="proj-clara-model-list-container">
+                        <div class="message">This panel lists all installed models associated with this project, and allows you to install new ones.</div>
                         <p>No models installed.</p>
                     </div>
                     <div id="proj-clara-model-config-template" class="html-template">
@@ -98,8 +102,9 @@
     </div>
 </div>
 
-<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/clara-projectAdmin.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/ml-manageModels.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/ml-trainConfig.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/collection-projectAdmin.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/create-collection.js"></script>
-<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/clara-launchTraining.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/ml-launchTraining.js"></script>
 <!-- END META-INF/resources/templates/screens/pages/clara/training/dashboard.vm -->

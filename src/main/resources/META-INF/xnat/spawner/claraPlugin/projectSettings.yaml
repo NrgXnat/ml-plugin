@@ -2,73 +2,73 @@
 ####  Project Settings Spawner Config              ####
 #######################################################
 
-projectSettings:
-    kind: tabs
-    groups:
-        claraUiProjectTabGroup: XNAT-CLARA Controls
-    contents:
-        ${projectClaraModelTab}
-        ${projectClaraTrainingConfigTab}
-
-projectClaraModelTab:
-    kind: tab
-    name: project-clara-model
-    label: Installed Models
-    group: claraUiProjectTabGroup
-    active: true
-    contents:
-        ${projectClaraModelPanel}
-
-projectClaraTrainingConfigTab:
-    kind: tab
-    name: project-clara-training
-    label: Training Configs
-    group: claraUiProjectTabGroup
-    contents:
-        ${projectClaraTrainingConfigPanel}
-
-projectClaraModelPanel:
-    kind: panel
-    label: Installed Models
-    contents:
-        projectClaraModelDescription:
-            tag: div.message
-            contents: >
-                This panel lists all installed models associated with this project,
-                and allows you to install new ones.
-        projectClaraModelContainer:
-            tag: "div#proj-clara-model-list-container"
-        projectClaraModelConfigTemplate:
-            tag: "div#proj-clara-model-config-template.html-template"
-            contents:
-                projClaraModelViewer:
-                    kind: panel
-                    id: proj-clara-model-viewer
-                    header: false
-                    footer: false
-        projectClaraAdminScript:
-            tag: script|src="/scripts/xnat/plugin/clara/clara-projectAdmin.js"
-        projectClaraTrainScript:
-            tag: script|src="/scripts/xnat/plugin/clara/clara-launchTraining.js"
-
-projectClaraTrainingConfigPanel:
-    kind: panel
-    label: Training Configurations
-    contents:
-        projectClaraTrainingConfigDescription:
-            tag: div.message
-            contents: >
-                This panel shows all defined training configurations. There is no
-                enforced 1:1 relationship or validation between models and configs.
-                It is assumed that you have the appropriate JSON configuration to
-                apply training to a given model."
-        projectClaraTrainingConfigContainer:
-            tag: "div#proj-clara-training-config-list-container"
-        projectClaraTrainingConfigTemplate:
-            tag: "div#proj-clara-training-config-setup-template.html-template"
-            contents:
-                projClaraTrainingConfigViewer:
-                    kind: panel
-                    id: proj-clara-training-config-viewer
-                    header: false
-                    footer: false
+#projectSettings:
+#    kind: tabs
+#    groups:
+#        claraUiProjectTabGroup: XNAT-CLARA Controls
+#    contents:
+#        ${projectClaraModelTab}
+#        ${projectClaraTrainingConfigTab}
+#
+#projectClaraModelTab:
+#    kind: tab
+#    name: project-clara-model
+#    label: Installed Models
+#    group: claraUiProjectTabGroup
+#    active: true
+#    contents:
+#        ${projectClaraModelPanel}
+#
+#projectClaraTrainingConfigTab:
+#    kind: tab
+#    name: project-clara-training
+#    label: Training Configs
+#    group: claraUiProjectTabGroup
+#    contents:
+#        ${projectClaraTrainingConfigPanel}
+#
+#projectClaraModelPanel:
+#    kind: panel
+#    label: Installed Models
+#    contents:
+#        projectClaraModelDescription:
+#            tag: div.message
+#            contents: >
+#                This panel lists all installed models associated with this project,
+#                and allows you to install new ones.
+#        projectClaraModelContainer:
+#            tag: "div#proj-clara-model-list-container"
+#        projectClaraModelConfigTemplate:
+#            tag: "div#proj-clara-model-config-template.html-template"
+#            contents:
+#                projClaraModelViewer:
+#                    kind: panel
+#                    id: proj-clara-model-viewer
+#                    header: false
+#                    footer: false
+#        projectClaraAdminScript:
+#            tag: script|src="/scripts/xnat/plugin/clara/ml-manageModels.js"
+#        projectClaraTrainScript:
+#            tag: script|src="/scripts/xnat/plugin/clara/ml-launchTraining.js"
+#
+#projectClaraTrainingConfigPanel:
+#    kind: panel
+#    label: Training Configurations
+#    contents:
+#        projectClaraTrainingConfigDescription:
+#            tag: div.message
+#            contents: >
+#                This panel shows all defined training configurations. There is no
+#                enforced 1:1 relationship or validation between models and configs.
+#                It is assumed that you have the appropriate JSON configuration to
+#                apply training to a given model."
+#        projectClaraTrainingConfigContainer:
+#            tag: "div#proj-clara-training-config-list-container"
+#        projectClaraTrainingConfigTemplate:
+#            tag: "div#proj-clara-training-config-setup-template.html-template"
+#            contents:
+#                projClaraTrainingConfigViewer:
+#                    kind: panel
+#                    id: proj-clara-training-config-viewer
+#                    header: false
+#                    footer: false
