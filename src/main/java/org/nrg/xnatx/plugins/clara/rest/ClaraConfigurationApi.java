@@ -237,8 +237,8 @@ public class ClaraConfigurationApi extends AbstractClaraRestController {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{id}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, Map<String, String>> retrieveTrainingConfigurationDatasetParameters(final @PathVariable String id) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), id).getDataset().getParameterValues();
+    public Map<String, String> retrieveTrainingConfigurationDatasetParameters(final @PathVariable String id) throws NotFoundException {
+        return getService().retrieveTrainingConfiguration(getSessionUser(), id).getDataset().getParameterMap();
     }
 
     @ApiOperation(value = "Get training configuration dataset parameters.", notes = "This returns the list of parameters for which the user can supply values when rendering the JSON training configuration dataset template.", response = String.class, responseContainer = "Map")

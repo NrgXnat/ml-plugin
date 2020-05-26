@@ -5,17 +5,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.PathNotFoundException;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Hashtable;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -29,6 +18,12 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.nrg.xnatx.plugins.clara.preferences.ClaraResources;
 import org.nrg.xnatx.plugins.clara.utils.ValueConvertingParameterMap;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
  * Override of generated implementation of this class to provide configuration rendering.
@@ -97,19 +92,24 @@ public abstract class BaseClaraParameterizedconfig extends AutoClaraParameterize
     }
 
     public Collection<String> getParameterPaths() {
-        final List<String> persisted = convertToPaths(getParameterizable());
-        return persisted.isEmpty() && !_parameterPaths.isEmpty() ? _parameterPaths : persisted;
+        return convertToPaths(getParameterizable());
     }
 
     public void setParameterPaths(final Collection<String> paths) {
-        final String parameterizable = convertToParameterizable(paths);
-        super.setParameterizable(parameterizable);
-        _parameterPaths.clear();
-        _parameterPaths.addAll(paths);
+        super.setParameterizable(convertToParameterizable(paths));
     }
 
     public Map<String, Map<String, String>> getParameterValues() {
         return getParameterPaths().stream().collect(Collectors.toMap(Function.identity(), this::getMap));
+    }
+
+    public Map<String, String> getParameterMap() {
+        try {
+            return getSerializer().deserializeJsonToMapOfStrings(getParameterizable());
+        } catch (IOException e) {
+            log.error("An error occurred trying to deserialize the value: {}", getParameterizable(), e);
+            return Collections.emptyMap();
+        }
     }
 
     @SuppressWarnings("unused")
@@ -208,7 +208,7 @@ public abstract class BaseClaraParameterizedconfig extends AutoClaraParameterize
     private Map<String, String> getMap(final String path) {
         final Map<String, String> values = new HashMap<>();
         values.put("display", _resources.getMessage("training.attributes." + path));
-        values.put("default", getSerializer().getObjectMapper().convertValue(getDocumentContext().read(path), JsonNode.class).toString());
+        values.put("default", StringUtils.unwrap(getSerializer().getObjectMapper().convertValue(getDocumentContext().read(path), JsonNode.class).toString(), '"'));
         return values;
     }
 
@@ -221,7 +221,8 @@ public abstract class BaseClaraParameterizedconfig extends AutoClaraParameterize
         try {
             return _serializer.deserializeJson(work, STRING_LIST_REFERENCE);
         } catch (IOException e) {
-            throw new ClaraException(e, "An error occurred trying to convert a value into a list of strings: \"" + parameterizable + "\"");
+            log.error("An error occurred trying to convert a value into a list of strings: \"{}\"", parameterizable, e);
+            return Collections.emptyList();
         }
     }
 
@@ -230,8 +231,6 @@ public abstract class BaseClaraParameterizedconfig extends AutoClaraParameterize
     }
 
     private static final TypeReference<ArrayList<String>> STRING_LIST_REFERENCE = new TypeReference<ArrayList<String>>() {};
-
-    private final List<String> _parameterPaths = new ArrayList<>();
 
     private final SerializerService _serializer;
     private final ClaraResources    _resources;
