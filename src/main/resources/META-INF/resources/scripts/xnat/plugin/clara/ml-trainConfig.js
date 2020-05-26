@@ -96,6 +96,23 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return rootUrl("/xapi/clara/config/" + id + "/parameters");
     };
 
+    projectTrainingConfigs.deleteConfig = function(id,label){
+        XNAT.ui.dialog.confirm({
+            title: 'Delete Config?',
+            content: 'Are you sure you want to delete the training config <b>'+label+'</b>? This operation cannot be undone.',
+            okAction: function(){
+                XNAT.xhr.ajax({
+                    url: csrfUrl('/xapi/clara/config/' + configId),
+                    method: 'DELETE',
+                    success: function () {
+                        XNAT.ui.banner.top(3000, 'Successfully Deleted Config ' + label, 'success');
+                        XNAT.plugin.clara.projectTrainingConfigs.init('refresh');
+                    }
+                })
+            }
+        })
+    };
+
     // create data table
     projectTrainingConfigs.table = function (container, callback) {
 
@@ -139,14 +156,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 html: "<i class='fa fa-trash-o' title='Delete Config'></i>",
                 data: {"configid": configId},
                 onclick: function () {
-                    XNAT.xhr.ajax({
-                        url: csrfUrl('/xapi/clara/config/' + configId),
-                        method: 'DELETE',
-                        success: function () {
-                            XNAT.ui.banner.top(3000, 'Successfully Deleted Config ' + label, 'success');
-                            XNAT.plugin.clara.projectTrainingConfigs.init('refresh');
-                        }
-                    })
+                    XNAT.plugin.clara.projectTrainingConfigs.deleteConfig(configId,label)
                 }
             })
         }

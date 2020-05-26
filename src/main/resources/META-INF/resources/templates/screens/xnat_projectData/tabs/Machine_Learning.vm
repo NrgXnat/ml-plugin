@@ -1,4 +1,5 @@
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
+<!-- title: Machine Learning -->
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
     <h3>Manage Machine Learning Capabilities in this Project</h3>
     <div class="message">

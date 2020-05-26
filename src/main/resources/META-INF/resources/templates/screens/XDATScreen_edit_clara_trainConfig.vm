@@ -133,6 +133,7 @@ $page.setTitle("Add/Update Machine Learning Model")
 
         XNAT.plugin.clara.configEditor = function(el){
             var source = jq(el);
+            if (!source.html().length) source.html('{}');
             var _editor = XNAT.app.codeEditor.init(source, { language: 'json' });
             _editor.openEditor({
                 title: 'Edit JSON Code',

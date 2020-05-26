@@ -106,7 +106,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     function viewModelReportButton(model){
         var id = model.id;
         return spawn('button.btn.btn-sm.viewModel', {
-            style: { 'margin-right': '6px' },
             onclick: function(e){
                 e.preventDefault();
                 window.location.assign(rootUrl('/data/experiments/'+id+'?format=html'));
@@ -128,16 +127,28 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 e.preventDefault();
                 XNAT.plugin.clara.projectModels.deleteModel(model)
             }
-        },[
-            spawn('i.fa.fa-trash.failure',{ title: 'Delete Model' }),
-            spacer(4),
-            'Delete Model'
-        ])
+        },'Delete Model')
+    }
+    function exportModelButton(model){
+        return spawn('button.btn.btn-sm.export-model-button.disabled',{
+            id: 'export-'+model.id,
+            onclick: function(e){
+                e.preventDefault();
+                XNAT.plugin.clara.projectModels.exportModel(model)
+            }
+        },'Export Model')
     }
 
     function showModelCounts(){
         showCounts("model")
     }
+
+    projectModels.exportModel = function(model){
+        XNAT.ui.dialog.message({
+            title: 'Export Model',
+            content: 'To export the desired state of a model, please select a completed training run and click the "Download" button to get a package of the training outputs.'
+        })
+    };
 
     projectModels.deleteModel = function(model){
         XNAT.ui.dialog.message({
@@ -189,11 +200,13 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 if (projectModels.installedModels.length){
                     projectModels.installedModels.forEach(function(model){
                         container.append(spawn(null,[
-                            spawn('div.data-table-container',[
+                            spawn('div.data-table-container.model-container',{ data: { 'modelid': model.id }}, [
                                 spawn('div.data-table-titlerow',[
                                     spawn('h3.data-table-title', model.label ),
                                     spawn('div.data-table-actionsrow',[
                                         viewModelReportButton(model),
+                                        spacer(6),
+                                        exportModelButton(model),
                                         spacer(6),
                                         deleteModelButton(model),
                                         spacer(6),
@@ -240,10 +253,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     }, [
                         ['p', ['Training Model Name: ', modelNameInput]],
                         ['p', 'Select a Training Model to upload:'],
-                        // ['input|type=hidden|name=projectId', {
-                        //     // pick up value of selected PACS
-                        //     value: $('#select-pacs').val()
-                        // }],
                         ['br'],
                         ['input|type=file|name=modelFile|accept=.zip,.tgz,.tar.gz|required']
                     ]);
@@ -333,6 +342,18 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     function viewTrainingExperimentLink(run){
         return spawn('a',{ href: rootUrl('/data/experiments/'+run.id+'?format=html') },run.label );
     }
+    function viewTrainingDatasetLink(run){
+        if (run.collectionId) {
+            return spawn('a.view-dataset',{ href: 'javascript:void', data: { id: run.collectionId }},'View Dataset');
+        }
+    }
+    function viewTrainingDatasetButton(run){
+        if (run.collectionId) {
+            return spawn('button.view-dataset.btn.btn-sm',{ href: 'javascript:void', data: { id: run.collectionId }, title: 'View Dataset'},[
+                spawn('i.fa.fa-table')
+            ]);
+        }
+    }
     function viewLiveTensorBoardButton(sessionId){
         return spawn('button.btn.btn-sm.view-training-board-button',{
             style: { color: '#393' },
@@ -389,14 +410,19 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         ])
     }
 
-    function viewTensorBoardButton(sessionId){
-        return spawn('button.btn.btn-sm.view-training-board-button',{
-            onclick: function(){
-                projectTrainingRuns.viewTensorBoard(sessionId)
-            }
-        }, [
-            spawn('i.fa.fa-bar-chart',{ title: 'View Archived Tensor Board' })
-        ])
+    function viewTensorBoardButton(run){
+        var sessionId = run.id;
+        if (run.status === "created") {
+            return viewLiveTensorBoardButton()
+        } else {
+            return spawn('button.btn.btn-sm.view-training-board-button',{
+                onclick: function(){
+                    projectTrainingRuns.viewTensorBoard(sessionId)
+                }
+            }, [
+                spawn('i.fa.fa-bar-chart',{ title: 'View Archived Tensor Board' })
+            ])
+        }
     }
     function downloadResultsButton(id,resourceName){
         return spawn('button.btn.btn-sm.download-training-run-button',{
@@ -503,22 +529,27 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
         // add table header row
         ptrTable.tr()
-                .th({addClass: 'left', html: '<b>Training Run</b>'})
-                .th('<b>Parameters</b>')
-                .th('<b>Launch Date</b>')
-            // .th('<b>Status</b>')
-                .th('<b>Actions</b>');
+            .th({addClass: 'left', html: '<b>Training Run</b>'})
+            .th('<b>Parameters</b>')
+            // .th('<b>Dataset</b>')
+            .th('<b>Launch Date</b>')
+            .th('<b>Status</b>')
+            .th('<b>Actions</b>');
 
         var modelTrainingList = model.training.sort(function(a,b){ return (a.id < b.id) ? -1 : 1 });
 
         if(modelTrainingList.length){
+            // enable "export" button
+            $('#export-'+model.id).removeClass('disabled');
+
             modelTrainingList.forEach(function(run){
                 ptrTable.tr({ id: run.id, data: {"training-run" : run.label }})
-                        .td({ style: { 'word-break':'break-all', 'max-width':'360px'}},viewTrainingExperimentLink(run))
-                        .td({ addClass: 'training-run-params'})
-                        .td({ addClass: 'training-run-date' })
-                    // .td({ addClass: 'training-run-status' })
-                        .td([[ 'div.center.training-run-actions', [viewLiveTensorBoardButton(run.id), spacer(6), viewTensorBoardButton(run.id) ]]])
+                    .td({ style: { 'word-break':'break-all', 'max-width':'360px'}},viewTrainingExperimentLink(run))
+                    .td({ addClass: 'training-run-params'})
+                    // .td({ addClass: 'training-run-dataset'}, viewTrainingDatasetLink(run))
+                    .td({ addClass: 'training-run-date' })
+                    .td([[ 'div.center.training-run-status', [ run.status ]]])
+                    .td([[ 'div.training-run-actions', [ viewTensorBoardButton(run), spacer(6), viewTrainingDatasetButton(run) ]]])
             });
         }
         else {
@@ -756,11 +787,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     downloadResultsButton(run.id,'Results'),
                                     spacer(6),
                                     promoteModelButton(run.modelId, run.id),
-                                    spacer(6),
-                                    publishModelButton(run)
+                                    // spacer(6),
+                                    // publishModelButton(run)
                                 ]));
-                                // manually set status
-                                // status = 'complete';
                             }
                         }
 
