@@ -8,8 +8,11 @@
 
 <style type="text/css">
     .json-to-display pre {
+        background: #f0f0f0;
+        border: 1px solid #ccc;
         max-height: 350px;
         overflow-y: scroll;
+        padding: 6px;
     }
 </style>
 
@@ -56,16 +59,14 @@
 </div>
 <div class="clearfix clear" style="margin: 1.5em 0"></div>
 
-<h3>Saved Dataset to Apply</h3>
-<p><strong>XNAT_E00102</strong></p>
-
 
 <script>
     // prettify JSON outputs
     $(document).ready(function(){
         $('.json-to-display').each(function(){
             var code = $(this).html();
-            $(this).html(prettifyJSON(JSON.parse(code)));
+//            $(this).html(prettifyJSON(JSON.parse(code)));
+            $(this).html(spawn('pre',JSON.stringify(JSON.parse(code),null,4)))
         })
     });
 </script>

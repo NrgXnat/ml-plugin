@@ -95,6 +95,12 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     var getConfigParamsUrl = function (id) {
         return rootUrl("/xapi/clara/config/" + id + "/parameters");
     };
+    var getDatasetParamsUrl = function(id){
+        return rootUrl("/xapi/clara/config/" + id + "/dataset/parameters")
+    };
+    var getConfigEditUrl = function(id){
+        return XNAT.url.rootUrl('/app/action/XDATActionRouter/xdataction/edit/search_element/clara%3AtrainConfig/search_field/clara%3AtrainConfig.ID/search_value/' + id + '/popup/false/project/' + projectId);
+    };
 
     projectTrainingConfigs.deleteConfig = function(id,label){
         XNAT.ui.dialog.confirm({
@@ -140,13 +146,12 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         ptcTable.tbody();
 
         function editConfigButton(configId) {
-            var configEditPage = XNAT.url.rootUrl('/app/action/XDATActionRouter/xdataction/edit/search_element/clara%3AtrainConfig/search_field/clara%3AtrainConfig.ID/search_value/' + configId + '/popup/false/project/' + projectId);
 
             return spawn('button.btn.btn-sm.edit-config-button', {
                 html: "<i class='fa fa-pencil' title='Edit Full Config'></i>",
                 data: {"configid": configId},
                 onclick: function () {
-                    window.location.assign(configEditPage);
+                    window.location.assign(getConfigEditUrl(configId));
                 }
             });
         }
@@ -176,7 +181,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 content: '<div id="config-json"></div>',
                                 beforeShow: function (obj) {
                                     var container = obj.$modal.find('div#config-json');
-                                    container.empty().append(prettifyJSON(data));
+                                    // container.empty().append(prettifyJSON(data));
+                                    container.empty().append(spawn('pre',JSON.stringify(data,null,4)));
                                 },
                                 buttons: [
                                     {
@@ -188,10 +194,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                         label: 'Edit Config',
                                         close: true,
                                         action: function () {
-                                            XNAT.plugin.clara.claraTrain.editConfigTemplate(configId, {
-                                                "readonly": false,
-                                                "label": label
-                                            })
+                                            window.location.assign(getConfigEditUrl(configId));
+                                            // XNAT.plugin.clara.claraTrain.editConfigTemplate(configId, {
+                                            //     "readonly": false,
+                                            //     "label": label
+                                            // })
                                         }
                                     }
                                 ]
@@ -264,11 +271,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     display: "Learning Rate",
                     description: ''
                 },
-                {
-                    name: 'multi_gpu',
-                    display: "Multi-GPU",
-                    description: ''
-                },
+                // {
+                //     name: 'multi_gpu',
+                //     display: "Multi-GPU",
+                //     description: ''
+                // },
                 {
                     name: 'num_training_epoch_per_valid',
                     display: "Validation Frequency in Epochs",
@@ -276,12 +283,12 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 },
                 {
                     name: 'train_summary_recording_interval',
-                    display: "!training.attributes.train_summary_recording_interval!",
+                    display: "Training Summary Recording Interval",
                     description: ''
                 },
                 {
                     name: 'use_scanning_window',
-                    display: "!training.attributes.use_scanning_window!",
+                    display: "Use Scanning Window",
                     description: ''
                 },
                 // {
@@ -322,17 +329,18 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         th: ['th', {style: {background: 'none'}}, [
                             ['b', 'Configurable?']
                         ]],
-                        td: ['td.center', [
-                            XNAT.ui.input.switchbox({
-                                value: param.name,
-                                name: param.name,
-                                title: param.display,
-                                checked: defaults.hasOwnProperty(param.name),
-                                // onText: param.onText || 'Configurable',
-                                // offText: param.offText || 'Not Configurable',
-                                _____: null
-                            }).get()
-                        ]]
+                        // td: ['td.center', [
+                        //     XNAT.ui.input.switchbox({
+                        //         value: param.name,
+                        //         name: param.name,
+                        //         title: param.display,
+                        //         checked: defaults.hasOwnProperty(param.name),
+                        //         // onText: param.onText || 'Configurable',
+                        //         // offText: param.offText || 'Not Configurable',
+                        //         _____: null
+                        //     }).get()
+                        // ]]
+                        td: ['td.center',defaults.hasOwnProperty(param.name)]
                     }
                 ];
             }
@@ -383,32 +391,45 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 }).get(),
                 buttons: [
                     {
-                        label: 'Save',
+                        label: 'OK',
                         isDefault: true,
-                        close: false,
-                        action: function (dlg) {
-                            var setDefaults = dlg.dialog$.find('input:checked').toArray().map(function (input) {
-                                return input.name
-                            });
-                            console.log(setDefaults);
-                            XNAT.xhr.putJSON({
-                                url: rootUrl('/xapi/clara/config/project/' + projectId + '/' + id + '/parameters'),
-                                data: JSON.stringify(setDefaults)
-                            }).done(function () {
-                                dlg.close(100);
-                            });
-                            // XNAT.dialog.message('Saving...', 'Going to save now...', 'Save', function(msg){
-                            //     console.log('do the save');
-                            //     obj.dialog$.fadeOut(2000, function(){
-                            //         obj.destroy()
-                            //     });
-                            // })
-                        }
+                        close: true
                     },
                     {
-                        label: 'Cancel',
-                        close: true
+                        label: 'Edit Config Params',
+                        isDefault: false,
+                        close: false,
+                        action: function(dlg){
+                            window.location.assign(getConfigEditUrl(id));
+                        }
                     }
+                    // {
+                    //     label: 'Save',
+                    //     isDefault: true,
+                    //     close: false,
+                    //     action: function (dlg) {
+                    //         var setDefaults = dlg.dialog$.find('input:checked').toArray().map(function (input) {
+                    //             return input.name
+                    //         });
+                    //         console.log(setDefaults);
+                    //         XNAT.xhr.putJSON({
+                    //             url: rootUrl('/xapi/clara/config/project/' + projectId + '/' + id + '/parameters'),
+                    //             data: JSON.stringify(setDefaults)
+                    //         }).done(function () {
+                    //             dlg.close(100);
+                    //         });
+                    //         // XNAT.dialog.message('Saving...', 'Going to save now...', 'Save', function(msg){
+                    //         //     console.log('do the save');
+                    //         //     obj.dialog$.fadeOut(2000, function(){
+                    //         //         obj.destroy()
+                    //         //     });
+                    //         // })
+                    //     }
+                    // },
+                    // {
+                    //     label: 'Cancel',
+                    //     close: true
+                    // }
                 ]
             })
         }
@@ -438,7 +459,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 content: '<div id="dataset-json"></div>',
                                 beforeShow: function (obj) {
                                     var container = obj.$modal.find('div#dataset-json');
-                                    container.empty().append(prettifyJSON(data));
+                                    // container.empty().append(prettifyJSON(data));
+                                    container.empty().append(spawn('pre',JSON.stringify(data,null,4)));
                                 },
                                 buttons: [
                                     {
@@ -459,7 +481,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 onclick: function (e) {
                     e.preventDefault();
                     XNAT.xhr.getJSON({
-                        url: rootUrl('/xapi/clara/config/project/' + projectId + '/' + id + '/dataset/parameters'),
+                        url: getDatasetParamsUrl(id),
                         success: function (data) {
                             XNAT.dialog.open({
                                 title: 'View Dataset Parameters',
@@ -467,7 +489,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 content: '<div id="param-json"></div>',
                                 beforeShow: function (obj) {
                                     var container = obj.$modal.find('div#param-json');
-                                    container.append(prettifyJSON(data));
+                                    // container.append(prettifyJSON(data));
+                                    container.append(spawn('pre',JSON.stringify(data,null,4)));
                                 },
                                 buttons: [
                                     {
@@ -500,7 +523,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         var cfgParams = spawn('div.config-params.center', [
                             ['button.enable-params.btn.btn-sm', {
                                 title: config.id + ': Defaults',
-                                html: 'View / Enable',
+                                html: 'View Params',
                                 // data: {
                                 //     params: obj.paramKeys.join(',')
                                 // },

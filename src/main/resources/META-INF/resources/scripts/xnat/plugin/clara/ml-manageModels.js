@@ -544,7 +544,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
             modelTrainingList.forEach(function(run){
                 ptrTable.tr({ id: run.id, data: {"training-run" : run.label }})
-                    .td({ style: { 'word-break':'break-all', 'max-width':'360px'}},viewTrainingExperimentLink(run))
+                    .td({ style: { 'word-break':'break-all', 'max-width':'360px', 'font-weight':'bold'}},viewTrainingExperimentLink(run))
                     .td({ addClass: 'training-run-params'})
                     // .td({ addClass: 'training-run-dataset'}, viewTrainingDatasetLink(run))
                     .td({ addClass: 'training-run-date' })
