@@ -295,7 +295,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                             collection = obj.$modal.find('select[name=collectionId]').find('option:selected').val(),
                             command = obj.$modal.find('select[name=processingId]').find('option:selected').val();
 
-                        if (!model || config !== 'null' || collection !=='null' || command !== 'null') {
+                        if (!model || config === 'null' || collection ==='null' || command === 'null') {
                             XNAT.ui.dialog.message('Please be sure a config, collection, and processing command are selected.');
                             return false;
                         }
