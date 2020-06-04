@@ -396,7 +396,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         params.forEach(function(param){
                             var label = defaults[param].display,
                                 value = defaults[param].default;
-                            $inputArea.append(spawn('!',[
+                            $inputArea.empty().append(spawn('!',[
                                 XNAT.ui.panel.input({
                                     name: param,
                                     label: label,
@@ -435,7 +435,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         // }
         function populateDatasetParams(params){
             var $inputArea = $(document).find('form.trainingRunParams').find('div.datasetParams');
-            $inputArea.append(spawn('!',[
+            $inputArea.empty().append(spawn('!',[
                 XNAT.ui.panel.element({
                     style: { 'padding-top:':'1em'},
                     label: 'Dataset Parameters',
