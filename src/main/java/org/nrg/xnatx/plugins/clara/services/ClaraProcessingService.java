@@ -123,54 +123,6 @@ public interface ClaraProcessingService {
     ClaraTrainsession queueTrainingSession(final UserI user, final ClaraTrainsession session) throws DataFormatException;
 
     /**
-     * Gets the status of the training session indicated by the ID.
-     *
-     * @param user      The user requesting the training session status.
-     * @param sessionId The ID of the training session.
-     *
-     * @return The status of the specified training session.
-     */
-    @Nonnull
-    String getSessionStatus(final UserI user, final String sessionId) throws NotFoundException;
-
-    /**
-     * Gets the status of the training session indicated by the ID.
-     *
-     * @param user      The user requesting the training session status.
-     * @param project   The ID of the project containing the training session object.
-     * @param idOrLabel The ID or label of the training session within the specified project.
-     *
-     * @return The status of the specified training session.
-     */
-    @Nonnull
-    String getSessionStatus(final UserI user, final String project, final String idOrLabel) throws NotFoundException;
-
-    /**
-     * Sets the status of the training session indicated by the ID.
-     *
-     * @param user      The user updating the training session status.
-     * @param sessionId The ID of the training session.
-     * @param status    The status to set for the training session.
-     *
-     * @return The status of the specified training session.
-     */
-    @Nonnull
-    String setSessionStatus(final UserI user, final String sessionId, final String status) throws NotFoundException, DataFormatException;
-
-    /**
-     * Sets the status of the training session indicated by the ID.
-     *
-     * @param user      The user updating the training session status.
-     * @param project   The ID of the project containing the training session object.
-     * @param idOrLabel The ID or label of the training session within the specified project.
-     * @param status    The status to set for the training session.
-     *
-     * @return The status of the specified training session.
-     */
-    @Nonnull
-    String setSessionStatus(final UserI user, final String project, final String idOrLabel, final String status) throws NotFoundException, DataFormatException;
-
-    /**
      * Gets the annotation of the training session indicated by the ID.
      *
      * @param user      The user requesting the training session annotation.
@@ -199,11 +151,8 @@ public interface ClaraProcessingService {
      * @param user      The user updating the training session notes.
      * @param sessionId The ID of the training session.
      * @param notes     The notes to add to the training session.
-     *
-     * @return The status of the specified training session.
      */
-    @Nonnull
-    String annotateSession(final UserI user, final String sessionId, final String notes) throws NotFoundException;
+    void annotateSession(final UserI user, final String sessionId, final String notes) throws NotFoundException, DataFormatException;
 
     /**
      * Updates the notes on the training session indicated by the ID.
@@ -212,11 +161,8 @@ public interface ClaraProcessingService {
      * @param project   The ID of the project containing the training session object.
      * @param idOrLabel The ID or label of the training session within the specified project.
      * @param notes     The notes to add to the training session.
-     *
-     * @return The status of the specified training session.
      */
-    @Nonnull
-    String annotateSession(final UserI user, final String project, final String idOrLabel, final String notes) throws NotFoundException;
+    void annotateSession(final UserI user, final String project, final String idOrLabel, final String notes) throws NotFoundException, DataFormatException;
 
     /**
      * Returns all training sessions in the specified project that match the specified status or statuses.

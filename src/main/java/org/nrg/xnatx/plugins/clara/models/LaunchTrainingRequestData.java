@@ -21,6 +21,8 @@ import lombok.NonNull;
 import lombok.experimental.Accessors;
 import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequestData;
 
+import javax.annotation.Nullable;
+
 @ApiModel(description = "Provides a container for the properties required to launch a Clara training session.")
 @Data
 @NoArgsConstructor
@@ -28,13 +30,14 @@ import org.nrg.xnat.services.messaging.processing.ProcessingOperationRequestData
 @Accessors(prefix = "_")
 public class LaunchTrainingRequestData extends ProcessingOperationRequestData implements Serializable {
     @Builder
-    public LaunchTrainingRequestData(final String label, final String sessionId, final String modelId, final String configurationId, final String collectionId, final String processingId, final String username, final Map<String, String> parameters) {
-        super(processingId, username, parameters);
+    public LaunchTrainingRequestData(final String label, final String sessionId, final String modelId, final String configurationId, final String collectionId, final String processingId, final String username, final String workflowId, final Map<String, String> parameters) {
+        super(processingId, username, parameters, workflowId);
         setLabel(label);
         setSessionId(sessionId);
         setModelId(modelId);
         setConfigurationId(configurationId);
         setCollectionId(collectionId);
+        setWorkflowId(workflowId);
     }
 
     @ApiModelProperty("Provides a label for the training session instance. If no value is provided, a label is generated automatically.")
@@ -56,4 +59,8 @@ public class LaunchTrainingRequestData extends ProcessingOperationRequestData im
     @ApiModelProperty(value = "Indicates the dataset to use for the training session.", required = true)
     @NonNull
     private String _collectionId;
+
+    @ApiModelProperty(value = "Indicates the workflow to update for training session progress.")
+    @Nullable
+    private String _workflowId;
 }

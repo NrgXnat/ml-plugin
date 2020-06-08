@@ -11,11 +11,7 @@ package org.nrg.xdat.om.base;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Hashtable;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import javax.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -44,14 +40,7 @@ import org.springframework.core.io.InputStreamSource;
 @SuppressWarnings({"DeprecatedIsStillUsed", "unused"})
 public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
     public static final String       SESSION_FORMAT                 = "Clara Training Session";
-    public static final String       STATUS_CREATED                 = "created";
-    public static final String       STATUS_QUEUED                  = "queued";
-    public static final String       STATUS_RUNNING                 = "running";
-    public static final String       STATUS_FAILED                  = "failed";
-    public static final String       STATUS_CANCELLED               = "cancelled";
-    public static final String       STATUS_COMPLETED               = "completed";
-    public static final List<String> CONTINUING_STATUSES            = Arrays.asList(STATUS_CREATED, STATUS_QUEUED, STATUS_RUNNING);
-    public static final List<String> TERMINAL_STATUSES              = Arrays.asList(STATUS_FAILED, STATUS_CANCELLED, STATUS_COMPLETED);
+    public static final String       STATUS_IN_PROGRESS             = "in_progress";
     public static final String       CONFIGURATION_RESOURCE_NAME    = "Configuration";
     public static final String       CONFIGURATION_RESOURCE_FORMAT  = "JSON";
     public static final String       CONFIGURATION_RESOURCE_CONTENT = "Training and data configuration files";
@@ -99,42 +88,6 @@ public abstract class BaseClaraTrainsession extends AutoClaraTrainsession {
         final String collectionId = getCollectionId();
         if (StringUtils.isNotBlank(collectionId) && !SetsCollection.validateCollectionId(collectionId)) {
             throw new DataFormatException("Training sessions must be saved with either a valid collection ID or a blank value for that field: " + collectionId + " is neither blank nor a valid collection ID");
-        }
-    }
-
-    /**
-     * Sets the status value. This must be a {@link #CONTINUING_STATUSES valid status value}.
-     *
-     * @param status The status to set for the session.
-     */
-    @Override
-    public void setStatus(final String status) {
-        final String normalized = StringUtils.lowerCase(status);
-        if (!CONTINUING_STATUSES.contains(normalized)) {
-            throw new ClaraException("The value \"" + status + "\" is an invalid continuing status. You must specify one of the following values: " + StringUtils.join(CONTINUING_STATUSES, ", "));
-        }
-        super.setStatus(status);
-    }
-
-    /**
-     * Finishes the training session by setting the status value and refreshing the associated
-     * resources. The status must be a {@link #TERMINAL_STATUSES valid terminal status value}.
-     *
-     * @param user   The user marking the session as finished.
-     * @param status The status to set for the session.
-     */
-    public void finish(final UserI user, final String status) {
-        final String normalized = StringUtils.lowerCase(status);
-        if (!TERMINAL_STATUSES.contains(normalized)) {
-            throw new ClaraException("The value \"" + status + "\" is an invalid terminal status. You must specify one of the following values: " + StringUtils.join(TERMINAL_STATUSES, ", "));
-        }
-        super.setStatus(status);
-        final CatalogService service = XDAT.getContextService().getBean(CatalogService.class);
-        try {
-            final String rootPath = getArchiveRootPath();
-            getResources_resource().stream().map(resource -> ((XnatResourcecatalog) resource).getFullPath(rootPath)).forEach(resource -> refreshCatalog(user, resource));
-        } catch (UnknownPrimaryProjectException e) {
-            log.warn("An error occurred when user {} tried to find the root archive path for training session {}", user.getUsername(), getId());
         }
     }
 

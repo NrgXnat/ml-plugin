@@ -411,19 +411,23 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     }
 
     function viewTensorBoardButton(run){
+        if (!run.status) {
+            return;
+        }
         var sessionId = run.id;
-        if (run.status === "created") {
-            return viewLiveTensorBoardButton()
-        } else {
-            return spawn('button.btn.btn-sm.view-training-board-button',{
+        if (run.status.toLowerCase() === "running") {
+            return spawn('!',[viewLiveTensorBoardButton(sessionId), spacer(6)]);
+        } else if (run.status.toLowerCase() === "complete") {
+            return spawn('!', [spawn('button.btn.btn-sm.view-training-board-button',{
                 onclick: function(){
-                    projectTrainingRuns.viewTensorBoard(sessionId)
+                    projectTrainingRuns.viewTensorBoard(sessionId);
                 }
             }, [
                 spawn('i.fa.fa-bar-chart',{ title: 'View Archived Tensor Board' })
-            ])
+            ]), spacer(6)]);
         }
     }
+
     function downloadResultsButton(id,resourceName){
         return spawn('button.btn.btn-sm.download-training-run-button',{
             data: { "runid":id },
@@ -458,8 +462,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             var command = tbCommands[0];
             xmodal.loading.open({title: "Launching TensorBoard Container"});
 
+            var launchData = {session: sessionId};
+            launchData['xnat:trainSession'] = '/archive/experiments/' + sessionId;
             XNAT.xhr.ajax({
-                url: csrfUrl('/xapi/wrappers/'+command['wrapper-id']+'/root/xnat:trainSession/launch?session='+sessionId),
+                url: csrfUrl('/xapi/wrappers/'+command['wrapper-id']+'/root/xnat:trainSession/launch'),
+                data: launchData,
                 method: 'POST',
                 fail: function(e){
                     xmodal.loading.close();
@@ -470,9 +477,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     console.log("TensorBoard Launch Error",e);
                 },
                 success: function(data){
-                    window.setTimeout(function(){
-                        xmodal.loading.close();
-                        var containerId = data['container-id'];
+                    xmodal.loading.close();
+                    xmodal.loading.open({title: 'Waiting for TensorBoard launch...'});
+                    waitForWorkflow(data['workflow-id'], function(){
                         XNAT.ui.dialog.iframe(
                             archivedTrainingViewUrl(sessionId),
                             'View TensorBoard for Training Run',
@@ -512,10 +519,36 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 }
                             }
                         )
-                    }, 2000);
+                    });
                 }
             })
         }
+    }
+
+    function waitForWorkflow(workflowId, callback) {
+        XNAT.xhr.getJSON({
+            url: XNAT.url.restUrl('/xapi/workflows/'+workflowId),
+            success: function(data) {
+                if (data['status'].toLowerCase() === 'running') {
+                    // wait 2s for the container to start publishing the IP
+                    window.setTimeout(function() {
+                        xmodal.loading.close();
+                        callback();
+                    }, 2000);
+                } else if (data['status'].toLowerCase().includes('failed')) {
+                    xmodal.loading.close();
+                    XNAT.ui.dialog.alert('Error launching TensorBoard. ' + data['status'] + ': ' + data['details']);
+                } else {
+                    window.setTimeout(function(){
+                        waitForWorkflow(workflowId, callback);
+                    }, 1000);
+                }
+            },
+            error: function(xhr) {
+                xmodal.loading.close();
+                XNAT.ui.dialog.alert('Error getting status for workflow: ' + xhr.status + ' ' + xhr.responseText);
+            }
+        });
     }
 
     // create data table
@@ -536,7 +569,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             .th('<b>Status</b>')
             .th('<b>Actions</b>');
 
-        var modelTrainingList = model.training.sort(function(a,b){ return (a.id < b.id) ? -1 : 1 });
+        var modelTrainingList = model.training.sort(function(a,b){ return (a.launchTime < b.launchTime) ? 1 : -1 });
 
         if(modelTrainingList.length){
             // enable "export" button
@@ -547,9 +580,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     .td({ style: { 'word-break':'break-all', 'max-width':'360px', 'font-weight':'bold'}},viewTrainingExperimentLink(run))
                     .td({ addClass: 'training-run-params'})
                     // .td({ addClass: 'training-run-dataset'}, viewTrainingDatasetLink(run))
-                    .td({ addClass: 'training-run-date' })
+                    .td([[ 'div.center.training-run-date', [ run.launchTime ]]])
                     .td([[ 'div.center.training-run-status', [ run.status ]]])
-                    .td([[ 'div.training-run-actions', [ viewTensorBoardButton(run), spacer(6), viewTrainingDatasetButton(run) ]]])
+                    .td([[ 'div.training-run-actions', [ viewTensorBoardButton(run), viewTrainingDatasetButton(run) ]]])
             });
         }
         else {
@@ -770,31 +803,32 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                         $tr.find('.training-run-params').append(paramsList.join('<br>'));
                         run.params = paramsObj;
 
-                        // show timestamp
-                        var launchDate = jsonData.TrainSession.launchTime.toString().replace('T',' ').replace('Z',' ');
-                        $tr.find('.training-run-date').append(launchDate);
-
                         // show status
                         // var status = jsonData.TrainSession.status.toString();
 
                         // show download if resource files exist
                         var resources = (typeof jsonData.TrainSession.resources !== "undefined") ? jsonData.TrainSession.resources.resource : null;
-                        if (isArray(resources)){
-                            var results = resources.filter(function(r){ return r['_label'] === 'Results' });
-                            if (results.length) {
-                                $tr.find('.training-run-actions').append(spawn('!',[
-                                    spacer(6),
-                                    downloadResultsButton(run.id,'Results'),
-                                    spacer(6),
-                                    promoteModelButton(run.modelId, run.id),
-                                    // spacer(6),
-                                    // publishModelButton(run)
-                                ]));
-                            }
+                        if (!isArray(resources) || resources.length === 0) {
+                            return;
                         }
+                        var results = resources.filter(function(r){ return r['_label'] === 'Results' });
+                        if (results.length !== 1) {
+                            return;
+                        }
+                        var resultRes = results[0];
+                        if (!resultRes._file_count || resultRes._file_count === "0") {
+                            return;
+                        }
+                        $tr.find('.training-run-actions').append(spawn('!',[
+                            spacer(6),
+                            downloadResultsButton(run.id,'Results'),
+                            spacer(6),
+                            promoteModelButton(run.modelId, run.id),
+                            // spacer(6),
+                            // publishModelButton(run)
+                        ]));
 
                         // $tr.find('.training-run-status').append(unCamelCase(status));
-
                     }
                 })
             });

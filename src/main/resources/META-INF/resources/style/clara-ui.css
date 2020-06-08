@@ -78,3 +78,7 @@
     border-top: 1px solid #ccc;
     margin: 1em 0 0;
 }
+
+.training-run-status {
+    text-transform: capitalize;
+}

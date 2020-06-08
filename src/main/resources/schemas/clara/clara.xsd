@@ -160,6 +160,7 @@
                 </xs:sequence>
                 <xs:attribute name="processing_id" type="xs:string"/>
                 <xs:attribute name="status" type="xs:string"/>
+                <xs:attribute name="workflow_id" type="xs:string"/>
             </xs:extension>
         </xs:complexContent>
     </xs:complexType>
