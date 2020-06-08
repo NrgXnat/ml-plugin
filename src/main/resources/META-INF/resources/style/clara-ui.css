@@ -77,6 +77,11 @@
 .launchParams {
     border-top: 1px solid #ccc;
     margin: 1em 0 0;
+    padding: 2em 0 0;
+}
+
+.datasetParams pre {
+    margin: -15px 0 0;
 }
 
 .training-run-status {
