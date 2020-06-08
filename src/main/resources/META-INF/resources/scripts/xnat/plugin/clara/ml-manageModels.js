@@ -576,13 +576,23 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             $('#export-'+model.id).removeClass('disabled');
 
             modelTrainingList.forEach(function(run){
+                var actions = [
+                    viewTensorBoardButton(run),
+                    viewTrainingDatasetButton(run),
+                ];
+                if (run.hasResults === "true") {
+                    actions.push(spacer(6),
+                        downloadResultsButton(run.id,'Results'),
+                        spacer(6),
+                        promoteModelButton(run.modelId, run.id))
+                }
                 ptrTable.tr({ id: run.id, data: {"training-run" : run.label }})
                     .td({ style: { 'word-break':'break-all', 'max-width':'360px', 'font-weight':'bold'}},viewTrainingExperimentLink(run))
-                    .td({ addClass: 'training-run-params'})
+                    .td([[ 'div.center.training-run-params', [ objToArray(JSON.parse(run.parameters)).join('<br/>') ]]])
                     // .td({ addClass: 'training-run-dataset'}, viewTrainingDatasetLink(run))
-                    .td([[ 'div.center.training-run-date', [ run.launchTime ]]])
+                    .td([[ 'div.center.training-run-date', [ new Date(run.launchTime).toLocaleString() ]]])
                     .td([[ 'div.center.training-run-status', [ run.status ]]])
-                    .td([[ 'div.training-run-actions', [ viewTensorBoardButton(run), viewTrainingDatasetButton(run) ]]])
+                    .td([[ 'div.training-run-actions', actions]])
             });
         }
         else {
@@ -781,63 +791,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return array;
     }
 
-    projectTrainingRuns.showXmlAttributes = function(table){
-        // Training experiment data is returned as XML by default. This must be parsed.
-
-        var $table = $(table);
-        // Params
-        if(projectTrainingRuns.list.length){
-            projectTrainingRuns.list.forEach(function(run){
-                XNAT.xhr.ajax({
-                    method: 'GET',
-                    contentType: 'application/xml',
-                    url: getTrainingRunUrl(run.id),
-                    fail: function(e){ errorHandler(e,"Could not retrieve training run "+run.label+" for project "+projectId); },
-                    success: function(data){
-                        var jsonData = xml2json.xml2json(data),
-                            $tr = $table.find('tr#'+run.id);
-
-                        // show params
-                        var paramsObj = JSON.parse(jsonData.TrainSession.parameters.toString());
-                        var paramsList = objToArray(paramsObj);
-                        $tr.find('.training-run-params').append(paramsList.join('<br>'));
-                        run.params = paramsObj;
-
-                        // show status
-                        // var status = jsonData.TrainSession.status.toString();
-
-                        // show download if resource files exist
-                        var resources = (typeof jsonData.TrainSession.resources !== "undefined") ? jsonData.TrainSession.resources.resource : null;
-                        if (!isArray(resources) || resources.length === 0) {
-                            return;
-                        }
-                        var results = resources.filter(function(r){ return r['_label'] === 'Results' });
-                        if (results.length !== 1) {
-                            return;
-                        }
-                        var resultRes = results[0];
-                        if (!resultRes._file_count || resultRes._file_count === "0") {
-                            return;
-                        }
-                        $tr.find('.training-run-actions').append(spawn('!',[
-                            spacer(6),
-                            downloadResultsButton(run.id,'Results'),
-                            spacer(6),
-                            promoteModelButton(run.modelId, run.id),
-                            // spacer(6),
-                            // publishModelButton(run)
-                        ]));
-
-                        // $tr.find('.training-run-status').append(unCamelCase(status));
-                    }
-                })
-            });
-        }
-
-        // also show training run counts
-        showCounts("runs")
-    };
-
     projectTrainingRuns.init = projectTrainingRuns.refresh = function(){
 
         // get training runs for this project, then sort by model.
@@ -863,7 +816,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 // iterate over every model and render a table of training runs for each
                 projectModels.installedModels.forEach(function(model){
                     var $modelTrainingList = $(document).find('#'+model.id+'-training');
-                    projectTrainingRuns.table($modelTrainingList,model,projectTrainingRuns.showXmlAttributes)
+                    projectTrainingRuns.table($modelTrainingList, model, function() {
+                        showCounts("runs");
+                    });
                 });
 
             }

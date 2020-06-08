@@ -38,6 +38,7 @@ import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.model.ClaraTrainconfigI;
 import org.nrg.xdat.model.SetsCollectionI;
+import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.om.SetsCollection;
@@ -408,13 +409,15 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             Date launchTime = (Date) session.getLaunchtime();
             attributes.put("id", session.getId());
             attributes.put("label", session.getLabel());
-            attributes.put("launchTime", new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").format(launchTime));
+            attributes.put("launchTime", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss ZZ").format(launchTime));
             attributes.put("modelId", session.getModelId());
             attributes.put("configId", session.getTrainconfigId());
             attributes.put("collectionId", session.getCollectionId());
             attributes.put("processingId", session.getProcessingId());
             attributes.put("parameters", session.getParameters());
             attributes.put("status", getClaraTrainStatus(user, session));
+            attributes.put("hasResults", Boolean.toString(session.getResources_resource().stream()
+                    .anyMatch(r -> "Results".equals(r.getLabel()) && r.getFileCount() != null && r.getFileCount() > 0)));
         } catch (NotFoundException e) {
             log.warn("Got not found for session ID {}", sessionId);
         }
