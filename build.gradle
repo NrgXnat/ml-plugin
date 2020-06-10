@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.7-ML-SNAPSHOT"
+        vXnat = "ML-BETA"
     }
     repositories {
         mavenLocal()
@@ -21,9 +21,9 @@ buildscript {
     }
     dependencies {
         classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
-        classpath "io.franzbecker:gradle-lombok:3.3.0"
+        classpath "io.franzbecker:gradle-lombok:4.0.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
-        classpath "org.nrg.xnatx.plugins:xnatx-collection:1.0.0-SNAPSHOT"
+        classpath "org.nrg.xnatx.plugins:xnatx-collection:${vXnat}"
     }
 }
 
@@ -79,7 +79,7 @@ dependencyManagement {
 dependencies {
     implementation platform("org.nrg:parent:${vXnat}")
 
-    implementation "org.nrg.xnatx.plugins:xnatx-collection:1.0.0-SNAPSHOT"
+    implementation "org.nrg.xnatx.plugins:xnatx-collection:${vXnat}"
     implementation "org.nrg.xnat:web"
     implementation "org.nrg.xnat:xnat-data-models"
     implementation "org.nrg.xdat:core"
