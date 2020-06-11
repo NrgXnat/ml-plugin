@@ -52,7 +52,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     function errorHandler(e, title, closeAll) {
         console.log(e);
-        title = (title) ? 'Error Found: ' + title : 'Error';
+        title = (title) ? 'Error: ' + title : 'Error';
         closeAll = (closeAll === undef) ? true : closeAll;
         var errormsg = (e.statusText) ? '<p><strong>Error ' + e.status + ': ' + e.statusText + '</strong></p><p>' + e.responseText + '</p>' : e;
         XNAT.dialog.open({
@@ -480,61 +480,79 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     xmodal.loading.close();
                     xmodal.loading.open({title: 'Waiting for TensorBoard launch...'});
                     waitForWorkflow(data['workflow-id'], function(){
-                        XNAT.ui.dialog.iframe(
-                            archivedTrainingViewUrl(sessionId),
-                            'View TensorBoard for Training Run',
-                            800,
-                            '85%',
-                            {
-                                onClose: function () {
-                                    // kill the container that runs the TensorBoard view
-                                    XNAT.xhr.ajax({
-                                        url: csrfUrl('/xapi/projects/'+projectId+'/containers/' + sessionId + '/kill'),
-                                        method: 'POST',
-                                        fail: function (e) {
-                                            errorHandler(e, "Could not kill TensorBoard container")
-                                        },
-                                        success: function () {
-                                            XNAT.ui.dialog.closeAll();
-                                            console.log('TensorBoard container killed', sessionId);
-                                        }
-                                    })
-                                },
-                                footer: {
-                                    content: "If content does not load successfully, try refreshing the window."
-                                },
-                                buttons: {
-                                    close: {
-                                        label: 'Close',
-                                        isDefault: true,
-                                        close: true
-                                    },
-                                    refresh: {
-                                        label: 'Refresh',
-                                        isDefault: false,
-                                        action: function(obj){
-                                            obj.$modal.find('iframe').prop('src',archivedTrainingViewUrl(sessionId));
-                                        }
-                                    }
-                                }
-                            }
-                        )
+                        openTensorboardiFrame(sessionId, projectId);
                     });
                 }
             })
         }
     }
 
+    function openTensorboardiFrame(sessionId, projectId) {
+        XNAT.xhr.ajax({
+            url: archivedTrainingViewUrl(sessionId),
+            method: 'HEAD',
+            success: function() {
+                xmodal.loading.close();
+                XNAT.ui.dialog.iframe(
+                    archivedTrainingViewUrl(sessionId),
+                    'View TensorBoard for Training Run',
+                    800,
+                    '85%',
+                    {
+                        onClose: function () {
+                            // kill the container that runs the TensorBoard view
+                            XNAT.xhr.ajax({
+                                url: csrfUrl('/xapi/projects/'+projectId+'/containers/' + sessionId + '/kill'),
+                                method: 'POST',
+                                fail: function (e) {
+                                    errorHandler(e, "Could not kill TensorBoard container")
+                                },
+                                success: function () {
+                                    XNAT.ui.dialog.closeAll();
+                                    console.log('TensorBoard container killed', sessionId);
+                                }
+                            })
+                        },
+                        footer: {
+                            content: "If content does not load successfully, try refreshing the window."
+                        },
+                        buttons: {
+                            close: {
+                                label: 'Close',
+                                isDefault: true,
+                                close: true
+                            },
+                            refresh: {
+                                label: 'Refresh',
+                                isDefault: false,
+                                action: function(obj){
+                                    obj.$modal.find('iframe').prop('src',archivedTrainingViewUrl(sessionId));
+                                }
+                            }
+                        }
+                    }
+                )
+            },
+            error: function(e) {
+                if (e.status === 404) {
+                    // wait
+                    window.setTimeout(function() {
+                        openTensorboardiFrame(sessionId, projectId);
+                    }, 1000);
+                } else {
+                    errorHandler(e, "Could not open TensorBoard");
+                }
+            }
+        });
+    }
+
     function waitForWorkflow(workflowId, callback) {
+        //NOTE: this does not close any loading modals for you
         XNAT.xhr.getJSON({
             url: XNAT.url.restUrl('/xapi/workflows/'+workflowId),
             success: function(data) {
                 if (data['status'].toLowerCase() === 'running') {
-                    // wait 2s for the container to start publishing the IP
-                    window.setTimeout(function() {
-                        xmodal.loading.close();
-                        callback();
-                    }, 2000);
+                    callback();
                 } else if (data['status'].toLowerCase().includes('failed')) {
                     xmodal.loading.close();
                     XNAT.ui.dialog.alert('Error launching TensorBoard. ' + data['status'] + ': ' + data['details']);
