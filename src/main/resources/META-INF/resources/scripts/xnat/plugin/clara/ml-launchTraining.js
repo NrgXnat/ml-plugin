@@ -393,10 +393,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 success: function(data){
                     var defaults = data;
                     if (params.length){
+                        $inputArea.empty();
                         params.forEach(function(param){
                             var label = defaults[param].display,
                                 value = defaults[param].default;
-                            $inputArea.empty().append(spawn('!',[
+                            $inputArea.append(spawn('!',[
                                 XNAT.ui.panel.input({
                                     name: param,
                                     label: label,
