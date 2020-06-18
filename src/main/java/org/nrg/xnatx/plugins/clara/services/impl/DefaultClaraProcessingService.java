@@ -17,7 +17,6 @@ import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_IN_PROGRESS;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -38,7 +37,6 @@ import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.ClaraModelI;
 import org.nrg.xdat.model.ClaraTrainconfigI;
 import org.nrg.xdat.model.SetsCollectionI;
-import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.om.SetsCollection;
@@ -219,7 +217,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public Map<String, Map<String, Map<String, String>>> findSessionsByStatus(final UserI user, final String project, final String... statuses) throws NotFoundException, InsufficientPrivilegesException {
+    public Map<String, Map<String, Map<String, Object>>> findSessionsByStatus(final UserI user, final String project, final String... statuses) throws NotFoundException, InsufficientPrivilegesException {
         return findSessionsByStatus(user, project, Arrays.asList(statuses));
     }
 
@@ -228,7 +226,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public Map<String, Map<String, Map<String, String>>> findSessionsByStatus(final UserI user, final String project, final List<String> statuses) throws NotFoundException, InsufficientPrivilegesException {
+    public Map<String, Map<String, Map<String, Object>>> findSessionsByStatus(final UserI user, final String project, final List<String> statuses) throws NotFoundException, InsufficientPrivilegesException {
         verifyUserProjectAccess(user, project);
         return getTemplate().queryForList(QUERY_SESSIONS_IN_PROJECT_BY_STATUS, new MapSqlParameterSource("project", project).addValue("statuses", statuses)).stream()
                             .collect(groupingBy(session -> (String) session.get("status"),
@@ -317,7 +315,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      */
     @Nonnull
     @Override
-    public Map<String, Map<String, String>> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException {
+    public Map<String, Map<String, Object>> retrieveTrainingSessions(final UserI user, final String project) throws NotFoundException, InsufficientPrivilegesException {
         final Set<String> sessionIds = getObjectsInProject(user, project).keySet();
         return getSessionModels(user, sessionIds);
     }
@@ -397,19 +395,19 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     }
 
     @Nonnull
-    private Map<String, Map<String, String>> getSessionModels(final UserI user, final Set<String> sessionIds) {
+    private Map<String, Map<String, Object>> getSessionModels(final UserI user, final Set<String> sessionIds) {
         return sessionIds.stream().collect(toMap(Function.identity(), sessionId -> getSessionModel(user, sessionId)));
     }
 
     @Nonnull
-    private Map<String, String> getSessionModel(final UserI user, final String sessionId) {
-        final Map<String, String> attributes = new HashMap<>();
+    private Map<String, Object> getSessionModel(final UserI user, final String sessionId) {
+        final Map<String, Object> attributes = new HashMap<>();
         try {
             final ClaraTrainsession session = retrieveTrainingSession(user, sessionId);
             Date launchTime = (Date) session.getLaunchtime();
             attributes.put("id", session.getId());
             attributes.put("label", session.getLabel());
-            attributes.put("launchTime", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss ZZ").format(launchTime));
+            attributes.put("launchTime", launchTime.getTime());
             attributes.put("modelId", session.getModelId());
             attributes.put("configId", session.getTrainconfigId());
             attributes.put("collectionId", session.getCollectionId());

@@ -608,8 +608,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     .td({ style: { 'word-break':'break-all', 'max-width':'360px', 'font-weight':'bold'}},viewTrainingExperimentLink(run))
                     .td([[ 'div.center.training-run-params', [ objToArray(JSON.parse(run.parameters)).join('<br/>') ]]])
                     // .td({ addClass: 'training-run-dataset'}, viewTrainingDatasetLink(run))
-                    // .td([[ 'div.center.training-run-date', [ new Date(run.launchTime).toLocaleString() ]]])
-                    .td([[ 'div.center.training-run-date', [ run.launchTime ]]])
+                    .td([[ 'div.center.training-run-date', [ new Date(run.launchTime).toLocaleString() ]]])
                     .td([[ 'div.center.training-run-status', [ run.status ]]])
                     .td([[ 'div.training-run-actions', actions]])
             });
