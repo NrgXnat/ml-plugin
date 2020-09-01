@@ -11,9 +11,6 @@ package org.nrg.xnatx.plugins.clara.services.impl;
 
 import static lombok.AccessLevel.PRIVATE;
 
-import java.util.Map;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +30,12 @@ import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.Map;
+
+// TODO: Migrate to extend AbstractXftDatasetObjectService instead of AbstractManagementService
 
 /**
  * Manages Clara data objects and operations.
@@ -108,7 +111,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
     @Nonnull
     @Override
     public ClaraModel retrieveClaraModel(final UserI user, final String modelId) throws NotFoundException {
-        return retrieveExperiment(user, modelId);
+        return getExperiment(user, modelId);
     }
 
     /**
@@ -152,7 +155,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
     @Nonnull
     @Override
     public ClaraModel updateClaraModel(final UserI user, final String modelId, final Map<String, ? extends InputStreamSource> references) throws NotFoundException {
-        return updateClaraModel(user, retrieveExperiment(user, modelId), references);
+        return updateClaraModel(user, getExperiment(user, modelId), references);
     }
 
     /**
@@ -161,7 +164,7 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
     @Nonnull
     @Override
     public ClaraModel updateClaraModel(final UserI user, final String project, final String label, final Map<String, ? extends InputStreamSource> references) throws NotFoundException {
-        return updateClaraModel(user, retrieveExperiment(user, resolveIdOrLabelInProject(project, label)), references);
+        return updateClaraModel(user, getExperiment(user, resolveIdOrLabelInProject(project, label)), references);
     }
 
     /**
@@ -183,16 +186,6 @@ public class DefaultClaraModelService extends AbstractManagementService<ClaraMod
         } catch (Exception e) {
             throw new ClaraException(user, e, getMessage("error.unknown", user.getUsername() + " deleting Clara model " + idOrLabel + " in project " + project));
         }
-    }
-
-    @Nonnull
-    @Override
-    protected ClaraModel retrieveClaraObject(final UserI user, final String id) throws NotFoundException {
-        final ClaraModel claraModel = ClaraModel.getClaraModelsById(id, user, false);
-        if (claraModel == null) {
-            throw new NotFoundException("Could not find Clara model with ID " + id);
-        }
-        return claraModel;
     }
 
     @Nonnull

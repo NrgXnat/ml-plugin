@@ -51,6 +51,7 @@ import org.nrg.xnatx.plugins.collection.services.DatasetCollectionService;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
+// TODO: Migrate to extend AbstractXftDatasetObjectService instead of AbstractManagementService
 /**
  * Manages Clara data objects and operations.
  */
@@ -137,7 +138,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
     @Nonnull
     @Override
     public ClaraTrainconfig retrieveTrainingConfiguration(final UserI user, final String id) throws NotFoundException {
-        return retrieveClaraObject(user, id);
+        return getExperiment(user, id);
     }
 
     /**
@@ -146,7 +147,7 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
     @Nonnull
     @Override
     public ClaraTrainconfig retrieveTrainingConfiguration(@Nonnull final UserI user, @Nullable final String project, @Nonnull final String idOrLabel) throws NotFoundException {
-        return retrieveClaraObject(user, project, idOrLabel);
+        return getExperiment(user, project, idOrLabel);
     }
 
     /**
@@ -314,16 +315,6 @@ public class DefaultClaraConfigurationService extends AbstractManagementService<
     @Override
     public void deleteTrainingConfiguration(final UserI user, final String project, final String idOrLabel) throws NotFoundException {
         deleteClaraObject(user, project, idOrLabel);
-    }
-
-    @Nonnull
-    @Override
-    protected ClaraTrainconfig retrieveClaraObject(final UserI user, final String id) throws NotFoundException {
-        final ClaraTrainconfig claraTrainconfig = ClaraTrainconfig.getClaraTrainconfigsById(id, user, false);
-        if (claraTrainconfig == null) {
-            throw new NotFoundException("Could not find Clara training configuration with ID " + id);
-        }
-        return claraTrainconfig;
     }
 
     /**

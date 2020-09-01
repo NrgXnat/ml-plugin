@@ -9,19 +9,11 @@
 
 package org.nrg.xnatx.plugins.clara.services.impl;
 
-import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.mapping;
-import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.*;
 import static lombok.AccessLevel.PRIVATE;
 import static org.nrg.xdat.om.base.BaseClaraTrainsession.STATUS_IN_PROGRESS;
 
 import com.fasterxml.jackson.databind.JsonNode;
-
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.stream.Stream;
-import javax.annotation.Nonnull;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +54,12 @@ import org.springframework.core.io.InputStreamSource;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Nonnull;
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 @Service
 @Getter(PRIVATE)
@@ -180,7 +178,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @Nonnull
     @Override
     public String getSessionAnnotation(final UserI user, final String sessionId) throws NotFoundException {
-        return retrieveClaraObject(user, sessionId).getNotes();
+        return getExperiment(user, sessionId).getNotes();
     }
 
     /**
@@ -196,9 +194,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
      * {@inheritDoc}
      */
     @Override
-    public void annotateSession(final UserI user, final String sessionId, final String notes)
-            throws NotFoundException, DataFormatException {
-        final ClaraTrainsession session = retrieveClaraObject(user, sessionId);
+    public void annotateSession(final UserI user, final String sessionId, final String notes) throws NotFoundException, DataFormatException {
+        final ClaraTrainsession session = getExperiment(user, sessionId);
         session.setNotes(notes);
         saveClaraObject(user, session);
     }
@@ -254,19 +251,19 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         // Add workflow to Clara session for status tracking
         try {
             PersistentWorkflowI workflow = WorkflowUtils.buildOpenWorkflow(user, session.getItem(),
-                    EventUtils.newEventInstance(EventUtils.CATEGORY.DATA, EventUtils.TYPE.PROCESS,
-                            "Clara train", "Container launch", ""));
+                                                                           EventUtils.newEventInstance(EventUtils.CATEGORY.DATA, EventUtils.TYPE.PROCESS,
+                                                                                                       "Clara train", "Container launch", ""));
             workflow.setStatus(PersistentWorkflowUtils.QUEUED);
             WorkflowUtils.save(workflow, workflow.buildEvent());
 
-            // save workflowid to clara session
+            // save workflow ID to clara session
             resourced.setWorkflowId(workflow.getWorkflowId().toString());
         } catch (Exception e) {
             log.error("Unable to set workflow for clara train session {}", resourced.getId(), e);
         }
 
         log.info("Created new Clara training session {} along with session resources in catalog {} and workflow {}",
-                created.getId(), catalog.getUri(), resourced.getWorkflowId());
+                 created.getId(), catalog.getUri(), resourced.getWorkflowId());
         return saveClaraObject(user, resourced);
     }
 
@@ -326,7 +323,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @Nonnull
     @Override
     public ClaraTrainsession retrieveTrainingSession(final UserI user, final String sessionId) throws NotFoundException {
-        return retrieveClaraObject(user, sessionId);
+        return getExperiment(user, sessionId);
     }
 
     /**
@@ -335,7 +332,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     @Nonnull
     @Override
     public ClaraTrainsession retrieveTrainingSession(final UserI user, final String project, final String idOrLabel) throws NotFoundException {
-        return retrieveClaraObject(user, project, idOrLabel);
+        return getExperiment(user, project, idOrLabel);
     }
 
     /**
@@ -381,19 +378,6 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
         deleteClaraObject(user, project, idOrLabel);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Nonnull
-    @Override
-    protected ClaraTrainsession retrieveClaraObject(final UserI user, final String id) throws NotFoundException {
-        final ClaraTrainsession claraTrainsession = ClaraTrainsession.getClaraTrainsessionsById(id, user, false);
-        if (claraTrainsession == null) {
-            throw new NotFoundException("Could not find Clara training session with ID " + id);
-        }
-        return claraTrainsession;
-    }
-
     @Nonnull
     private Map<String, Map<String, Object>> getSessionModels(final UserI user, final Set<String> sessionIds) {
         return sessionIds.stream().collect(toMap(Function.identity(), sessionId -> getSessionModel(user, sessionId)));
@@ -403,8 +387,8 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     private Map<String, Object> getSessionModel(final UserI user, final String sessionId) {
         final Map<String, Object> attributes = new HashMap<>();
         try {
-            final ClaraTrainsession session = retrieveTrainingSession(user, sessionId);
-            Date launchTime = (Date) session.getLaunchtime();
+            final ClaraTrainsession session    = retrieveTrainingSession(user, sessionId);
+            Date                    launchTime = (Date) session.getLaunchtime();
             attributes.put("id", session.getId());
             attributes.put("label", session.getLabel());
             attributes.put("launchTime", launchTime.getTime());
@@ -415,7 +399,7 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             attributes.put("parameters", session.getParameters());
             attributes.put("status", getClaraTrainStatus(user, session));
             attributes.put("hasResults", Boolean.toString(session.getResources_resource().stream()
-                    .anyMatch(r -> "Results".equals(r.getLabel()) && r.getFileCount() != null && r.getFileCount() > 0)));
+                                                                 .anyMatch(r -> "Results".equals(r.getLabel()) && r.getFileCount() != null && r.getFileCount() > 0)));
         } catch (NotFoundException e) {
             log.warn("Got not found for session ID {}", sessionId);
         }
@@ -425,8 +409,10 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
     /**
      * Get the status for the clara train session If in progress, use the workflow table for live status.
      * Otherwise, use stored value. Update stored value if workflow is complete or failed.
-     * @param user the user
+     *
+     * @param user    the user
      * @param session the session
+     *
      * @return the status
      */
     private String getClaraTrainStatus(final UserI user, ClaraTrainsession session) {
@@ -436,11 +422,11 @@ public class DefaultClaraProcessingService extends AbstractManagementService<Cla
             Calendar oneHourAgo = Calendar.getInstance();
             oneHourAgo.add(Calendar.HOUR, -1);
             //Set the default status to failed if session launched over an hour ago and no workflow associated with it
-            String status = launched.before(oneHourAgo) ? PersistentWorkflowUtils.FAILED : PersistentWorkflowUtils.QUEUED;
-            String workflowId = session.getWorkflowId();
+            String              status     = launched.before(oneHourAgo) ? PersistentWorkflowUtils.FAILED : PersistentWorkflowUtils.QUEUED;
+            String              workflowId = session.getWorkflowId();
             PersistentWorkflowI workflow;
             if (StringUtils.isNotBlank(workflowId) &&
-                    (workflow = WorkflowUtils.getUniqueWorkflow(user, workflowId)) != null) {
+                (workflow = WorkflowUtils.getUniqueWorkflow(user, workflowId)) != null) {
                 status = workflow.getStatus();
                 if (status.contains(PersistentWorkflowUtils.FAILED) || status.equals(PersistentWorkflowUtils.COMPLETE)) {
                     session.setStatus(status);
