@@ -55,7 +55,7 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
         _resources = resources;
         _dataType = getParameterizedType();
         try {
-            _factoryMethod = _dataType.getMethod("get" + _dataType.getName() + "ById", Object.class, UserI.class, Boolean.TYPE);
+            _factoryMethod = _dataType.getMethod("get" + _dataType.getSimpleName() + "ById", Object.class, UserI.class, Boolean.TYPE);
         } catch (NoSuchMethodException e) {
             throw new DatasetObjectException("Got an error trying to get the ItemI constructor for the data type: " + _dataType.getName(), e);
         }
