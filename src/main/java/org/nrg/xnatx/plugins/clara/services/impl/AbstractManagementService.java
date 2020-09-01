@@ -25,7 +25,6 @@ import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xdat.om.XnatExperimentdata;
 import org.nrg.xdat.security.helpers.Permissions;
-import org.nrg.xft.ItemI;
 import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.SaveItemHelper;
@@ -40,8 +39,8 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 import javax.annotation.Nonnull;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -56,7 +55,7 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
         _resources = resources;
         _dataType = getParameterizedType();
         try {
-            _constructor = _dataType.getConstructor(ItemI.class);
+            _factoryMethod = _dataType.getMethod("get" + _dataType.getName() + "ById", Object.class, UserI.class, Boolean.TYPE);
         } catch (NoSuchMethodException e) {
             throw new DatasetObjectException("Got an error trying to get the ItemI constructor for the data type: " + _dataType.getName(), e);
         }
@@ -130,17 +129,10 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
         if (!_template.queryForObject(QUERY_EXPT_ID_WITH_DATA_TYPE_EXISTS, new MapSqlParameterSource(EXPERIMENT_PARAMETER, id).addValue(DATA_TYPE_PARAMETER, _xsiType), Boolean.class)) {
             throw new NotFoundException("User " + user.getUsername() + " requested " + _xsiType + " experiment with ID " + id + ", but that doesn't exist.");
         }
-        final XnatExperimentdata experiment = XnatExperimentdata.getXnatExperimentdatasById(id, user, false);
-        if (experiment == null) {
-            throw new NotFoundException("User " + user.getUsername() + " requested " + _xsiType + " experiment with ID " + id + ", but that doesn't exist.");
-        }
-        if (!StringUtils.equals(T.SCHEMA_ELEMENT_NAME, experiment.getXSIType())) {
-            throw new NotFoundException("Found an experiment with ID " + id + " but it's not the correct data type: expected " + _xsiType + " but found " + experiment.getXSIType() + ".");
-        }
         try {
-            return _constructor.newInstance(experiment.getItem());
-        } catch (IllegalAccessException | InstantiationException | InvocationTargetException e) {
-            throw new DatasetDefinitionHandlingException("An error occurred invoking the XFTItem constructor for the class implementation of the schema element for XSI type " + _xsiType, e);
+            return _dataType.cast(_factoryMethod.invoke(null, id, user, true));
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            throw new DatasetDefinitionHandlingException("An error occurred invoking the factory method " + _dataType.getName() + "." + _factoryMethod.getName() + "() for the class implementation of the schema element for XSI type " + _xsiType, e);
         }
     }
 
@@ -288,7 +280,7 @@ public abstract class AbstractManagementService<T extends XnatExperimentdata> ex
     private final ClaraResources             _resources;
     private final String                     _xsiType;
     private final Class<? extends T>         _dataType;
-    private final Constructor<? extends T>   _constructor;
+    private final Method                     _factoryMethod;
     private final String                     _queryObjectsOfTypeInProject;
     private final String                     _queryObjectById;
     private final String                     _queryObjectExistsById;
