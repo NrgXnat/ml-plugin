@@ -1,3 +1,4 @@
+#if($data.getSession().getAttribute("userHelper").canEdit("xnat:subjectData/project",$om.getId()))
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/actionsBox/claraUiProjectActions.vm -->
 <!-- Sequence: 99 -->
 
@@ -20,3 +21,4 @@
 </ul>
 <ul>
 <!-- END META-INF/resources/templates/screens/xnat_projectData/actionsBox/claraUiProjectActions.vm -->
+#end

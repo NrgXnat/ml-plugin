@@ -1,3 +1,4 @@
+#if($data.getSession().getAttribute("userHelper").canEdit("xnat:subjectData/project",$om.getId()))
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
 <!-- title: Machine Learning -->
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
@@ -112,4 +113,12 @@
     }));
 
 </script>
+#else
+<!-- if not a project owner, hide the tab added to the project page -->
+<script>
+    // jq(document).ready(function(){
+        jq(document).find('a[href=#Machine_Learning]').parents('li').hide();
+    // })
+</script>
+#end
 <!-- END META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
