@@ -557,7 +557,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 }
                 else {
                     ptcTable.tr()
-                        .td({colspan: 3, html: 'No models have been installed in this project.'});
+                        .td({colSpan: 6, html: 'No training configurations have been installed in this project.'});
                 }
                 if (container) {
                     $$(container).append(ptcTable.table);
@@ -573,27 +573,49 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         })
     };
 
-    projectTrainingConfigs.init = function () {
+    projectTrainingConfigs.init = function (refresh) {
 
         var $configList = $('div#proj-clara-training-config-list-container').empty();
 
         projectTrainingConfigs.table($configList);
 
-        var $footer = $configList.closest('.panel').find('.panel-footer').empty();
+        if (!refresh){
+            // add help button to header
+            var $header = $configList.closest('.panel').find('.panel-heading');
+            var helpButton = spawn('button.btn.btn-hover.sm.pull-right', {
+                style: {color: '#fff'},
+                onclick: function(e){
+                    e.preventDefault();
 
-        // add the 'add new' button to the panel footer
-        $footer.append(spawn('!', [
-            ['div.pull-right', [
-                ['button.new-config.btn.btn-sm.submit', {
-                    html: 'New Training Config',
-                    onclick: function () {
-                        // XNAT.plugin.clara.claraTrain.createConfig();
-                        window.location.assign(XNAT.url.rootUrl('/app/template/XDATScreen_edit_clara_trainConfig.vm/project/' + projectId));
-                    }
-                }]
-            ]],
-            ['div.clear.clearfix']
-        ]));
+                    XNAT.dialog.message({
+                        width: 550,
+                        title: 'Help Installing and Managing Training Configs',
+                        content: spawn('!',[
+                            spawn('p','An XNAT ML Training Config contains configuration JSON as well as several other properties, which can be entered via the XNAT UI.'),
+                            spawn('p','For help creating a working configuration, see <a href="https://wiki.xnat.org/ml/creating-a-training-config-for-your-model" target="_blank"><b>XNAT ML Documentation</b></a>')
+                        ])
+                    })
+                }
+            },[ spawn('i.fa.fa-info-circle') ]);
+            $header.prepend(helpButton);
+
+            var $footer = $configList.closest('.panel').find('.panel-footer').empty();
+
+            // add the 'add new' button to the panel footer
+            $footer.append(spawn('!', [
+                ['div.pull-right', [
+                    ['button.new-config.btn.btn-sm.submit', {
+                        html: 'New Training Config',
+                        onclick: function () {
+                            // XNAT.plugin.clara.claraTrain.createConfig();
+                            window.location.assign(XNAT.url.rootUrl('/app/template/XDATScreen_edit_clara_trainConfig.vm/project/' + projectId));
+                        }
+                    }]
+                ]],
+                ['div.clear.clearfix']
+            ]));
+        }
+
 
     };
 

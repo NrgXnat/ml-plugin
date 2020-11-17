@@ -96,9 +96,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
         if (!configs.length || !datasets.length || !claraTrain.commands.length) {
             errorHandler({
-                status: 'Clara Component Check',
+                status: 'ML Component Check',
                 statusText: 'Incomplete',
-                responseText: "Could not launch training. Please ensure that you have at least one installed training config, data collection, and processing command."
+                responseText: "Could not launch training. Please ensure that you have at least one installed model, training config, data collection, and an enabled processing container."
             }, "Could not launch training", true);
             return false;
         }

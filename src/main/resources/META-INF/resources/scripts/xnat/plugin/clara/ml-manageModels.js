@@ -30,7 +30,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
      * ================ */
 
     var undef;
-    var projectId = XNAT.data.context.project || getQueryStringValue('project');
+    var projectId = XNAT.data.context.project || getQueryStringValue('project') || getQueryStringValue('id');
     var rootUrl   = XNAT.url.rootUrl;
     var restUrl   = XNAT.url.restUrl;
     var csrfUrl   = XNAT.url.csrfUrl;
@@ -198,6 +198,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 projectModels.installedModels.sort(function(a,b){ return (a.id > b.id)? -1: 1 });
 
                 if (projectModels.installedModels.length){
+                    container.empty();
                     projectModels.installedModels.forEach(function(model){
                         container.append(spawn(null,[
                             spawn('div.data-table-container.model-container',{ data: { 'modelid': model.id }}, [
@@ -233,16 +234,35 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     projectModels.init = projectModels.refresh = function(refresh){
         refresh = refresh || false;
         var $modelList = $('div#proj-clara-model-list-container');
-        $modelList.empty();
+        // $modelList.empty();
         // projectModels.table($modelList,projectModels.showFiles);
         projectModels.buildList($modelList, projectTrainingRuns.init);
 
         if (!refresh){
+            // add help button to header
+            var $header = $modelList.parents('.panel').find('.panel-heading');
+            var helpButton = spawn('button.btn.btn-hover.sm.pull-right', {
+                style: {color: '#fff'},
+                onclick: function(e){
+                    e.preventDefault();
+
+                    XNAT.dialog.message({
+                        width: 550,
+                        title: 'Help Installing and Managing Models',
+                        content: spawn('!',[
+                            spawn('p','XNAT ML functionality supports a limited number of model formats. Model files should be compressed into a single archive and uploaded to XNAT via the UI.'),
+                            spawn('p','For help installing models or managing them, see <a href="https://wiki.xnat.org/ml/installing-a-model" target="_blank"><b>XNAT ML Documentation</b></a>')
+                        ])
+                    })
+                }
+            },[ spawn('i.fa.fa-info-circle') ]);
+            $header.prepend(helpButton);
+
+            // add functional buttons to footer
             var $footer = $modelList.parents('.panel').find('.panel-footer');
             var newModel = spawn('button.new-model.btn.btn-sm.submit', {
                 html: 'Install New Model',
                 onclick: function(e){
-
                     e.preventDefault();
 
                     // form with file input to render

@@ -96,7 +96,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         prefsPanel.css("margin-top","2em");
         XNAT.xhr.getJSON({
             url: prefsUrl(),
-            fail: function(e){ errorHandler(e,"Could not retrieve Clara preferences")},
+            fail: function(e){ errorHandler(e,"Could not retrieve Machine Learning preferences")},
             success: function(data){
                 // returns an object of key/value pairs
                 var keys = Object.keys(data);
