@@ -10,7 +10,7 @@
 </style>
 
 <h2 class="edit_header1">
-    Training Dashboard for <a href="${SITE_ROOT}/data/projects/$!{projectId}?format=html">$!{projectId}</a>
+    Training Dashboard for <a class="project" href="${SITE_ROOT}/data/projects/$!{projectId}?format=html">$!{projectId}</a>
 </h2>
 
 <div class="content-tabs xnat-tab-container" style="display: block;">

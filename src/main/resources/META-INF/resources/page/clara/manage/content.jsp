@@ -22,7 +22,7 @@
 <c:set var="projectId" value="${fn:escapeXml(not empty param.id ? param.id : (not empty param.project ? param.project : ''))}"/>
 
 <c:choose>
-    <c:when test="${userHelper.canEdit('xnat:subjectData/project', projectId)}">
+    <c:when test="${userHelper.canDelete('xnat:subjectData/project', projectId)}">
         <script>window.userCanEdit = true</script>
         <%-- if an 'id' param is passed, use its value to edit specified project data --%>
         <header id="manage-clara-header" class="hidden">
