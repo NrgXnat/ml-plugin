@@ -34,7 +34,8 @@
 
             #foreach($tab in $tabs)
                 <div id="$tab.getProperty("divName")">
-                    #set($path = "screens/xnat_projectData/tabs/${tab.getProperty('fileName')}")
+                    #set($filename = ${tab.getProperty('fileName')})
+                    #set($path = $content.getURI("screens/clara_trainSession/tabs/${filename}"))
                     #parse($path)
                 </div>
             #end

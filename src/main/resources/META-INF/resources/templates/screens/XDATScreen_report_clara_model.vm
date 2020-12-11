@@ -38,9 +38,9 @@
     <tr><th>Parameter</th><th>Value</th></tr>
     </thead>
 </table>
-
-<h3>Training Runs Launched From This Model:</h3>
-<div id="$item.getProperty("ID")-training">
+##
+##<h3>Training Runs Launched From This Model:</h3>
+##<div id="$item.getProperty("ID")-training">
 
 </div>
 <!-- END META-INF/resources/templates/screens/XDATScreen_report_clara_model.vm -->
