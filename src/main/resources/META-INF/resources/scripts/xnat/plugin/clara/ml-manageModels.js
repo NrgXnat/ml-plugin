@@ -847,9 +847,19 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     if (typeof data[k].modelId !== "undefined") projectTrainingRuns.list.push( data[k] );
                 });
 
-                projectTrainingRuns.list.forEach(function(run){
-                    projectModels.installedModels.filter(function(model){ return model.id === run.modelId})[0].training.push(run)
+                projectModels.installedModels.forEach(function(model){
+                    // find the matching model entry for each training run, if they exist, and add this training run to that model's list of runs.
+                    var modelRuns = projectTrainingRuns.list.filter(function(run){ return run.modelId === model.id });
+                    if (modelRuns.length) model.training = modelRuns;
                 });
+
+                // projectTrainingRuns.list.forEach(function(run){
+                //     // find the matching model entry for each training run, if they exist, and add this training run to that model's list of runs.
+                //     var listedModel = projectModels.installedModels.filter(function(model){ return model.id === run.modelId})[0];
+                //     if (isObject(listedModel)){
+                //         projectModels.installedModels.filter(function(model){ return model.id === listedModel.id })[0].training.push(run);
+                //     }
+                // });
 
                 // iterate over every model and render a table of training runs for each
                 projectModels.installedModels.forEach(function(model){
