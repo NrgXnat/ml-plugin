@@ -39,4 +39,20 @@ public class ClaraPreferencesBean extends AbstractPreferenceBean {
             //
         }
     }
+
+    @NrgPreference(defaultValue = "false")
+    public Boolean getTensorBoardEnabled() {
+        return getBooleanValue("tensorBoardEnabled");
+    }
+
+    public void setTensorBoardEnabled(final Boolean enabled) {
+        if (enabled != null) {
+            try {
+                setBooleanValue(enabled, "tensorBoardEnabled");
+            } catch (InvalidPreferenceName invalidPreferenceName) {
+                //
+            }
+        }
+    }
+
 }
