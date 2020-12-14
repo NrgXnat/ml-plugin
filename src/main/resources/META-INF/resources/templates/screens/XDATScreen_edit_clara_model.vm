@@ -42,14 +42,14 @@ $page.setTitle("Add/Update Machine Learning Model")
     <script>
         $(document).on('click','#submit-form',function(e){
             e.preventDefault();
-            XNAT.plugin.clara.createModel();
+            XNAT.plugin.ml.createModel();
         });
 
         console.log('create_model.js');
 
         var XNAT = getObject(XNAT || {});
         XNAT.plugin = getObject(XNAT.plugin || {});
-        XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+        XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
         (function(factory){
             if (typeof define === 'function' && define.amd) {
@@ -63,7 +63,7 @@ $page.setTitle("Add/Update Machine Learning Model")
             }
         }(function() {
 
-            XNAT.plugin.clara.createModel = function(){
+            XNAT.plugin.ml.createModel = function(){
                 var fileForm = document.getElementById('upload-model-files-form');
                 var modelNameInput = document.getElementById('model-name');
                 var modelFileInput = document.getElementById('model-files');

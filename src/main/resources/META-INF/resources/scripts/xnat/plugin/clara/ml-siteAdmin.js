@@ -11,11 +11,11 @@
  * Site-wide Admin UI functions for Clara UI
  */
 
-console.log('clara-siteAdmin.js');
+console.log('ml-siteAdmin.js');
 
 var XNAT = getObject(XNAT || {});
 XNAT.plugin = getObject(XNAT.plugin || {});
-XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
 (function(factory){
     if (typeof define === 'function' && define.amd) {
@@ -78,8 +78,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     var prefs;
 
-    XNAT.plugin.clara.prefs = prefs =
-        getObject(XNAT.plugin.clara.prefs || {});
+    XNAT.plugin.ml.prefs = prefs =
+        getObject(XNAT.plugin.ml.prefs || {});
+
+    prefs.list = {};
 
     function unCamelCase(string){
         string = string.replace(/([A-Z])/g, " $1"); // insert a space before all capital letters
@@ -87,30 +89,90 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     }
 
     function prefsUrl(pref){
-        var url =  (pref) ? "/xapi/clara/prefs/"+pref : "/xapi/clara/prefs/";
+        var url =  (pref) ? "/xapi/clara/prefs/"+pref : "/xapi/clara/prefs";
         return XNAT.url.rootUrl(url);
     }
 
-    prefs.panelInit = function(){
-        var prefsPanel = $(document).find('div#site-clara-prefs-container');
+    prefs.saveChanges = function(){
+        var prefsPanel = $(document).find('div#site-ml-prefs-container'),
+            keys = Object.keys(prefs.list),
+            error = [],
+            success = [];
+        keys.forEach(function(k){
+            var val = prefsPanel.find('input[name='+k+']').val().toString();
+            prefs.list[k] = val;
+            XNAT.xhr.putJSON({
+                url: csrfUrl('/xapi/clara/prefs/'+k),
+                data: { value: val },
+                processData: false,
+                fail: function(e){
+                    console.warn(e);
+                    error.push(k);
+                },
+                success: function(data) {
+                    success.push(k);
+                }
+            })
+        });
+        console.log('Saving',prefs.list);
+
+        var msg = '';
+        msg += (success.length)? 'Successfully saved settings for '+success.join(', ')+'. ' : '';
+        msg += (error.length) ? 'Errors saving settings for '+error.join(', ')+'. ' : '';
+        XNAT.ui.dialog.message(msg);
+    };
+
+    prefs.panelInit = function(refresh){
+        var prefsPanel = $(document).find('div#site-ml-prefs-container');
         prefsPanel.css("margin-top","2em");
         XNAT.xhr.getJSON({
             url: prefsUrl(),
             fail: function(e){ errorHandler(e,"Could not retrieve Machine Learning preferences")},
             success: function(data){
+                prefs.list = data;
+
                 // returns an object of key/value pairs
                 var keys = Object.keys(data);
                 keys.forEach(function(k){
-                    prefsPanel.append(spawn('!'),[
-                        XNAT.ui.panel.input({
-                            name: k,
-                            label: unCamelCase(k),
-                            value: data[k]
-                        })
-                    ])
+                    if (k === 'tensorBoardEnabled') {
+                        prefsPanel.append(spawn('!'),[
+                            XNAT.ui.panel.switchbox({
+                                name: k,
+                                label: 'TensorBoard Enabled',
+                                description: 'Enables a live TensorBoard view of a running machine learning experiment. Requires a TensorBoard container and appropriate networking setup. Only set this to true if your setup can support this.',
+                                onText: 'Enabled',
+                                offText: 'Disabled (Default)',
+                                value: data[k]
+                            })
+                        ]);
+                    } else {
+                        prefsPanel.append(spawn('!'),[
+                            XNAT.ui.panel.input({
+                                name: k,
+                                label: unCamelCase(k),
+                                value: data[k]
+                            })
+                        ]);
+                    }
+
                 });
             }
-        })
+        });
+
+        if (!refresh) {
+            var footer = $(document).find('#site-ml-prefs-panel').find('.panel-footer');
+            footer.append(
+                spawn('!',[
+                    spawn(
+                        'button.primary.pull-right.submit-dxm-settings',
+                        {onclick: XNAT.plugin.ml.prefs.saveChanges },
+                        'Save Changes'
+                    ),
+                    spawn('div.clearfix.clear')
+                ])
+            );
+
+        }
     };
 
     prefs.panelInit();

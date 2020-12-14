@@ -11,7 +11,7 @@ console.log('ml-launchTraining.js');
 
 var XNAT = getObject(XNAT || {});
 XNAT.plugin = getObject(XNAT.plugin || {});
-XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
 (function(factory){
     if (typeof define === 'function' && define.amd) {
@@ -75,11 +75,11 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     var claraTrain;
 
-    XNAT.plugin.clara.claraTrain = claraTrain =
-        getObject(XNAT.plugin.clara.claraTrain || {});
+    XNAT.plugin.ml.claraTrain = claraTrain =
+        getObject(XNAT.plugin.ml.claraTrain || {});
 
     function getConfig(id){
-        return XNAT.plugin.clara.projectTrainingConfigs.installedConfigs.filter(function(config){ return config.id === id });
+        return XNAT.plugin.ml.projectTrainingConfigs.installedConfigs.filter(function(config){ return config.id === id });
     }
 
     claraTrain.commands = [];
@@ -89,9 +89,9 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         presets = firstObject(presets, JSON.parse(presets));
 
         // check for valid prerequisites for launch
-        // var models = XNAT.plugin.clara.projectModels.installedModels || [];
+        // var models = XNAT.plugin.ml.projectModels.installedModels || [];
         var modelId = presets.model;
-        var configs = XNAT.plugin.clara.projectTrainingConfigs.installedConfigs || [];
+        var configs = XNAT.plugin.ml.projectTrainingConfigs.installedConfigs || [];
         var datasets = XNAT.plugin.collection.projDatasets.savedDatasets || [];
 
         if (!configs.length || !datasets.length || !claraTrain.commands.length) {
@@ -339,7 +339,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                         content: "New training experiment "+e.responseText+" created."
                                     });
                                     console.log(e);
-                                    XNAT.plugin.clara.projectModels.refresh(true);
+                                    XNAT.plugin.ml.projectModels.refresh(true);
                                 }
                                 else {
                                     errorHandler(e, "Could not launch training");
@@ -360,7 +360,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                         }
                                     ]
                                 });
-                                XNAT.plugin.clara.projectModels.refresh(true);
+                                XNAT.plugin.ml.projectModels.refresh(true);
 
                             }
                         })
@@ -371,7 +371,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 //     close: false,
                 //     action: function(obj){
                 //         var selectedConfig = obj.$modal.find('select[name=config]').find('option:selected');
-                //         XNAT.plugin.clara.claraTrain.configEditor(selectedConfig.val(),{ "readonly":false, "label":selectedConfig.html() });
+                //         XNAT.plugin.ml.claraTrain.configEditor(selectedConfig.val(),{ "readonly":false, "label":selectedConfig.html() });
                 //     }
                 // }
             ]
@@ -549,7 +549,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                                 if (200 <= jqXHR.status < 300) {
 
-                                    XNAT.plugin.clara.projectTrainingConfigs.init();
+                                    XNAT.plugin.ml.projectTrainingConfigs.init();
                                     XNAT.ui.banner.top(2000, 'Training config saved.', 'success');
                                     saveDlg.close();
                                     editorDialog.close();
@@ -588,7 +588,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                 if (200 <= jqXHR.status < 300) {
 
-                    XNAT.plugin.clara.projectTrainingConfigs.init();
+                    XNAT.plugin.ml.projectTrainingConfigs.init();
                     XNAT.ui.banner.top(2000, 'Training config updated.', 'success');
                     saveDlg.close();
                     editorDialog.close();
@@ -811,7 +811,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     };
 
     $(document).ready(function(){
-        XNAT.plugin.clara.claraTrain.init();
+        XNAT.plugin.ml.claraTrain.init();
     })
 
 }));

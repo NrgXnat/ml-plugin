@@ -108,16 +108,16 @@ $page.setTitle("Add/Update Machine Learning Model")
 
     jq(document).on('click','#submit-form',function(e){
         e.preventDefault();
-        XNAT.plugin.clara.submitConfig();
+        XNAT.plugin.ml.submitConfig();
     });
     jq(document).on('focus','.open-editor',function(){
-        XNAT.plugin.clara.configEditor(jq(this));
+        XNAT.plugin.ml.configEditor(jq(this));
     })
 
 
     var XNAT = getObject(XNAT || {});
     XNAT.plugin = getObject(XNAT.plugin || {});
-    XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+    XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
     (function(factory){
         if (typeof define === 'function' && define.amd) {
@@ -131,7 +131,7 @@ $page.setTitle("Add/Update Machine Learning Model")
         }
     }(function() {
 
-        XNAT.plugin.clara.configEditor = function(el){
+        XNAT.plugin.ml.configEditor = function(el){
             var source = jq(el);
             if (!source.html().length) source.html('{}');
             var _editor = XNAT.app.codeEditor.init(source, { language: 'json' });
@@ -156,7 +156,7 @@ $page.setTitle("Add/Update Machine Learning Model")
             })
         }
 
-        XNAT.plugin.clara.submitConfig = function(){
+        XNAT.plugin.ml.submitConfig = function(){
             var projectId = XNAT.data.context.project,
                 configParams = [],
                 datasetParams = {},

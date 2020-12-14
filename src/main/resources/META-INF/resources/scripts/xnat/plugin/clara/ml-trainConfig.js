@@ -11,7 +11,7 @@ console.log('ml-trainConfig.js');
 
 var XNAT = getObject(XNAT || {});
 XNAT.plugin = getObject(XNAT.plugin || {});
-XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
 (function(factory){
     if (typeof define === 'function' && define.amd) {
@@ -81,8 +81,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     var projectTrainingConfigs;
 
-    XNAT.plugin.clara.projectTrainingConfigs = projectTrainingConfigs =
-        getObject(XNAT.plugin.clara.projectTrainingConfigs || {});
+    XNAT.plugin.ml.projectTrainingConfigs = projectTrainingConfigs =
+        getObject(XNAT.plugin.ml.projectTrainingConfigs || {});
 
     projectTrainingConfigs.installedConfigs = [];
 
@@ -112,7 +112,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     method: 'DELETE',
                     success: function () {
                         XNAT.ui.banner.top(3000, 'Successfully Deleted Config ' + label, 'success');
-                        XNAT.plugin.clara.projectTrainingConfigs.init('refresh');
+                        XNAT.plugin.ml.projectTrainingConfigs.init('refresh');
                     }
                 })
             }
@@ -161,7 +161,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 html: "<i class='fa fa-trash-o' title='Delete Config'></i>",
                 data: {"configid": configId},
                 onclick: function () {
-                    XNAT.plugin.clara.projectTrainingConfigs.deleteConfig(configId,label)
+                    XNAT.plugin.ml.projectTrainingConfigs.deleteConfig(configId,label)
                 }
             })
         }
@@ -171,7 +171,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                 html: "View Config",
                 data: {"configid": configId},
                 onclick: function () {
-                    // XNAT.plugin.clara.claraTrain.editConfigTemplate(configId, {"readonly": true, "label": label})
+                    // XNAT.plugin.ml.claraTrain.editConfigTemplate(configId, {"readonly": true, "label": label})
                     XNAT.xhr.getJSON({
                         url: rootUrl('/xapi/clara/config/project/' + projectId + '/' + configId + '/template'),
                         success: function (data) {
@@ -195,7 +195,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                         close: true,
                                         action: function () {
                                             window.location.assign(getConfigEditUrl(configId));
-                                            // XNAT.plugin.clara.claraTrain.editConfigTemplate(configId, {
+                                            // XNAT.plugin.ml.claraTrain.editConfigTemplate(configId, {
                                             //     "readonly": false,
                                             //     "label": label
                                             // })
@@ -607,7 +607,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     ['button.new-config.btn.btn-sm.submit', {
                         html: 'New Training Config',
                         onclick: function () {
-                            // XNAT.plugin.clara.claraTrain.createConfig();
+                            // XNAT.plugin.ml.claraTrain.createConfig();
                             window.location.assign(XNAT.url.rootUrl('/app/template/XDATScreen_edit_clara_trainConfig.vm/project/' + projectId));
                         }
                     }]

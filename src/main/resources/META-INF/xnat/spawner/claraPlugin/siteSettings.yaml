@@ -5,31 +5,30 @@
 siteSettings:
     kind: tabs
     groups:
-        claraUiSiteTabGroup: XNAT-CLARA Controls
+        mlUiSiteTabGroup: XNAT ML Controls
     contents:
-        ${siteClaraPrefsTab}
+        ${siteMlPrefsTab}
 
-siteClaraPrefsTab:
+siteMlPrefsTab:
     kind: tab
-    name: site-clara-prefs
-    label: CLARA Prefs
-    group: claraUiSiteTabGroup
+    name: site-ml-prefs
+    label: XNAT ML Prefs
+    group: mlUiSiteTabGroup
     active: false
     contents:
-        ${siteClaraPrefsPanel}
+        ${siteMlPrefsPanel}
 
-siteClaraPrefsPanel:
+siteMlPrefsPanel:
     kind: panel
-    label: NVIDIA Clara Prefs
-    footer: false
+    label: XNAT ML Prefs
     contents:
-        siteClaraPrefsMessage:
+        siteMlPrefsMessage:
             tag: div.message
             contents: >
                 This panel displays all default preferences associated with
-                running Clara training, but does not currently let you set
+                running Machine Learning training, but does not currently let you set
                 new values for these preferences.
-        siteClaraPrefsContainer:
-            tag: "div#site-clara-prefs-container"
-        siteClaraPrefsScript:
+        siteMlPrefsContainer:
+            tag: "div#site-ml-prefs-container"
+        siteMlPrefsScript:
             tag: script|src="/scripts/xnat/plugin/clara/ml-siteAdmin.js"

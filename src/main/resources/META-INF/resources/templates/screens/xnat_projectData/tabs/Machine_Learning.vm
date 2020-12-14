@@ -65,7 +65,7 @@
 
         var XNAT = getObject(window.XNAT || {});
         XNAT.plugin = getObject(XNAT.plugin || {});
-        XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+        XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
         var rootUrl = XNAT.url.rootUrl;
 
@@ -91,7 +91,7 @@
             });
         }
 
-        XNAT.plugin.clara.projectInit = function(projectId) {
+        XNAT.plugin.ml.projectInit = function(projectId) {
             getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:model', "model");
             getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:trainConfig', "config");
             getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:trainSession', "train");
@@ -99,7 +99,7 @@
         };
 
         $(function() {
-            XNAT.plugin.clara.projectInit(XNAT.data.context.projectID);
+            XNAT.plugin.ml.projectInit(XNAT.data.context.projectID);
         });
 
         $(document).on('click','.open-ml-help-dialog',function(e){

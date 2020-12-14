@@ -11,7 +11,7 @@ console.log('ml-manageModels.js');
 
 var XNAT = getObject(XNAT || {});
 XNAT.plugin = getObject(XNAT.plugin || {});
-XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
+XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
 (function(factory){
     if (typeof define === 'function' && define.amd) {
@@ -81,8 +81,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     var projectModels;
 
-    XNAT.plugin.clara.projectModels = projectModels =
-        getObject(XNAT.plugin.clara.projectModels || {});
+    XNAT.plugin.ml.projectModels = projectModels =
+        getObject(XNAT.plugin.ml.projectModels || {});
 
     projectModels.installedModels = [];
 
@@ -99,7 +99,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return spawn('button.btn.btn-sm.primary.launchModel', {
             onclick: function(e){
                 e.preventDefault();
-                XNAT.plugin.clara.claraTrain.openDialog(presets);
+                XNAT.plugin.ml.claraTrain.openDialog(presets);
             }
         }, 'Launch Training');
     }
@@ -125,7 +125,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return spawn('button.btn.btn-sm',{
             onclick: function(e){
                 e.preventDefault();
-                XNAT.plugin.clara.projectModels.deleteModel(model)
+                XNAT.plugin.ml.projectModels.deleteModel(model)
             }
         },'Delete Model')
     }
@@ -134,7 +134,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
             id: 'export-'+model.id,
             onclick: function(e){
                 e.preventDefault();
-                XNAT.plugin.clara.projectModels.exportModel(model)
+                XNAT.plugin.ml.projectModels.exportModel(model)
             }
         },'Export Model')
     }
@@ -168,7 +168,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                 xmodal.loading.close();
                                 XNAT.ui.dialog.closeAll();
                                 XNAT.ui.banner.top(3000,'Model successfully deleted','success');
-                                XNAT.plugin.clara.projectModels.init('refresh')
+                                XNAT.plugin.ml.projectModels.init('refresh')
                             },
                             fail: function(e){
                                 xmodal.loading.close();
@@ -234,9 +234,21 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     projectModels.init = projectModels.refresh = function(refresh){
         refresh = refresh || false;
         var $modelList = $('div#proj-clara-model-list-container');
-        // $modelList.empty();
-        // projectModels.table($modelList,projectModels.showFiles);
-        projectModels.buildList($modelList, projectTrainingRuns.init);
+
+        // attempt to get prefs, then build model list
+        XNAT.xhr.getJSON({
+            url: restUrl('/xapi/clara/prefs'),
+            success: function(data){
+                projectModels.prefs = data;
+                projectModels.buildList($modelList, projectTrainingRuns.init);
+            },
+            fail: function(e){
+                console.log('Could not retrieve XNAT ML preferences');
+                console.warn(e);
+                projectModels.prefs = {  tensorBoardEnabled: 'false' }; // default
+                projectModels.buildList($modelList, projectTrainingRuns.init);
+            }
+        });
 
         if (!refresh){
             // add help button to header
@@ -312,7 +324,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                     xmodal.loading.close();
                                     obj.close();
                                     XNAT.ui.banner.top(3000, 'Training Model uploaded.', 'success');
-                                    XNAT.plugin.clara.projectModels.init('refresh');
+                                    XNAT.plugin.ml.projectModels.init('refresh');
                                 },
                                 failure: function(){
                                     xmodal.loading.close();
@@ -341,8 +353,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
     var projectTrainingRuns;
 
-    XNAT.plugin.clara.projectTrainingRuns = projectTrainingRuns =
-        getObject(XNAT.plugin.clara.projectTrainingRuns || {});
+    XNAT.plugin.ml.projectTrainingRuns = projectTrainingRuns =
+        getObject(XNAT.plugin.ml.projectTrainingRuns || {});
 
     projectTrainingRuns.list = [];
 
@@ -462,8 +474,8 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
         return spawn('button.btn.btn-sm.promote-model-button',{
             data: { 'sessionid': sessionId, 'modelid': modelId },
             onclick: function(){
-                // XNAT.plugin.clara.projectTrainingRuns.verifyTrainingFiles(id,projectTrainingRuns.promoteModel)
-                XNAT.plugin.clara.projectTrainingRuns.promoteModel(modelId,sessionId)
+                // XNAT.plugin.ml.projectTrainingRuns.verifyTrainingFiles(id,projectTrainingRuns.promoteModel)
+                XNAT.plugin.ml.projectTrainingRuns.promoteModel(modelId,sessionId)
             }
         },[
             spawn('i.fa.fa-hand-o-up',{ title: 'Promote Training Results to New Model' })
@@ -471,7 +483,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
     }
     projectTrainingRuns.viewTensorBoard = function(sessionId){
         // check for the existence of the tensorboard command
-        var tbCommands = XNAT.plugin.clara.claraTrain.commands
+        var tbCommands = XNAT.plugin.ml.claraTrain.commands
                              .filter(function(command){ return command['wrapper-name'] === "tensorboard-session" });
 
         if (!tbCommands.length) {
@@ -615,9 +627,10 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
             modelTrainingList.forEach(function(run){
                 var actions = [
-                    viewTensorBoardButton(run),
                     viewTrainingDatasetButton(run),
                 ];
+                if (projectModels.prefs.tensorBoardEnabled.toString() === 'true') actions.push(viewTensorBoardButton(run));
+
                 if (run.hasResults === "true") {
                     actions.push(spacer(6),
                         downloadResultsButton(run.id,'Results'),
@@ -767,7 +780,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
 
                         // ensure that model names are not duplicated
                         // validate()
-                        if  (XNAT.plugin.clara.projectModels.installedModels.filter(function(model){ return model.label === formInputs.label }).length) {
+                        if  (XNAT.plugin.ml.projectModels.installedModels.filter(function(model){ return model.label === formInputs.label }).length) {
                             obj.$modal.find('input[name=label]').addClass('invalid');
                             XNAT.dialog.message({
                                 title: 'Error',
@@ -801,7 +814,7 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                                         }
                                     ]
                                 });
-                                XNAT.plugin.clara.projectModels.refresh(true);
+                                XNAT.plugin.ml.projectModels.refresh(true);
                             }
                         })
                     }
@@ -852,14 +865,6 @@ XNAT.plugin.clara = getObject(XNAT.plugin.clara || {});
                     var modelRuns = projectTrainingRuns.list.filter(function(run){ return run.modelId === model.id });
                     if (modelRuns.length) model.training = modelRuns;
                 });
-
-                // projectTrainingRuns.list.forEach(function(run){
-                //     // find the matching model entry for each training run, if they exist, and add this training run to that model's list of runs.
-                //     var listedModel = projectModels.installedModels.filter(function(model){ return model.id === run.modelId})[0];
-                //     if (isObject(listedModel)){
-                //         projectModels.installedModels.filter(function(model){ return model.id === listedModel.id })[0].training.push(run);
-                //     }
-                // });
 
                 // iterate over every model and render a table of training runs for each
                 projectModels.installedModels.forEach(function(model){
