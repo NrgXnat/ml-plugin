@@ -103,23 +103,18 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             prefs.list[k] = val;
             XNAT.xhr.putJSON({
                 url: csrfUrl('/xapi/clara/prefs/'+k),
-                data: { value: val },
-                processData: false,
+                data: val,
                 fail: function(e){
                     console.warn(e);
-                    error.push(k);
+                    errorHandler(e,'Could not save preferences');
                 },
                 success: function(data) {
                     success.push(k);
+                    XNAT.ui.banner.top(3000,'Saved preferences','success')
                 }
             })
         });
         console.log('Saving',prefs.list);
-
-        var msg = '';
-        msg += (success.length)? 'Successfully saved settings for '+success.join(', ')+'. ' : '';
-        msg += (error.length) ? 'Errors saving settings for '+error.join(', ')+'. ' : '';
-        XNAT.ui.dialog.message(msg);
     };
 
     prefs.panelInit = function(refresh){
@@ -142,7 +137,8 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                                 description: 'Enables a live TensorBoard view of a running machine learning experiment. Requires a TensorBoard container and appropriate networking setup. Only set this to true if your setup can support this.',
                                 onText: 'Enabled',
                                 offText: 'Disabled (Default)',
-                                value: data[k]
+                                value: 'true',
+                                checked: data[k]
                             })
                         ]);
                     } else {

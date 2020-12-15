@@ -444,6 +444,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
     function viewTensorBoardButton(run){
         if (!run.status) {
+            console.log('Cannot place Tensorboard Button, run has no status');
             return;
         }
         var sessionId = run.id;
@@ -457,6 +458,8 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             }, [
                 spawn('i.fa.fa-bar-chart',{ title: 'View Archived Tensor Board' })
             ]), spacer(6)]);
+        } else {
+            console.log('Cannot place TensorBoard button, run status: '+run.status);
         }
     }
 
