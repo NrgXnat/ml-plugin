@@ -309,6 +309,14 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                                 modelNameInput.classList.add('invalid');
                                 return false;
                             }
+
+                            var modelFile = obj.$dialog.find('input[name=modelFile]');
+                            if (!modelFile.val()) {
+                                XNAT.dialog.message('Error', 'A Model File is required');
+                                modelFile.classList.add('error');
+                                modelFile.classList.add('invalid');
+                                return false;
+                            }
                             xmodal.loading.open('Installing Model...');
 
                             var postModel = XNAT.xhr.post({
