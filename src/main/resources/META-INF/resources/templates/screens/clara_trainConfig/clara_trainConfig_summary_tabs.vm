@@ -1,4 +1,13 @@
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="om" type="org.nrg.xdat.om.ClaraTrainconfig" *#
+#* @vtlvariable name="project" type="java.lang.String" *#
+#* @vtlvariable name="tab" type="java.util.Properties" *#
+#* @vtlvariable name="tabs" type="java.util.List" *#
 <!-- BEGIN META-INF/resources/templates/screens/clara_trainConfig/clara_trainConfig_summary_tabs.vm -->
+#if($project)
+#else
+    #set($project=$om.project)
+#end
 <div>
     <div id="configSummary" class="yui-navset">
         <ul class="yui-nav">
@@ -17,38 +26,15 @@
                     <table>
                         <tr>
                             <th align="left">ID:</th>
-                            <td>$!item.getStringProperty("clara:trainConfig/ID")</td>
+                            <td>$!om.id</td>
                         </tr>
                         <tr>
                             <th align="left">Date Added:</th>
-                            <td>$!item.getStringProperty("clara:trainConfig/date")</td>
+                            <td>$!om.date</td>
                         </tr>
                     </table>
                 </div>
                 <div class="col-2">
-##                    <h4 style="margin:0">Default Values</h4>
-##                    <table>
-##                        <tr>
-##                            <th align="left">Epochs</th>
-##                            <td>$!item.getStringProperty("clara:trainConfig/epochs")</td>
-##                        </tr>
-##                        <tr>
-##                            <th align="left">Training Epochs Per Validation:</th>
-##                            <td>$!item.getStringProperty("clara:trainConfig/num_training_epoch_per_valid")</td>
-##                        </tr>
-##                        <tr>
-##                            <th align="left">Learning Rate:</th>
-##                            <td>$!item.getStringProperty("clara:trainConfig/learning_rate")</td>
-##                        </tr>
-##                        <tr>
-##                            <th align="left">Multi GPU:</th>
-##                            <td>$!item.getStringProperty("clara:trainConfig/multi_gpu")</td>
-##                        </tr>
-##                        <tr>
-##                            <th align="left">Use Scanning Window:</th>
-##                            <td>$!item.getStringProperty("clara:trainConfig/use_scanning_window")</td>
-##                        </tr>
-##                    </table>
                 </div>
             </div>
 
@@ -65,18 +51,13 @@
 <script type="text/javascript">
     function summaryIndexChanged(){
         var activeIndex=this.get("activeIndex");
-        #define($projectIdEsc)#escapeJS("$!project.getId()")#end
-        YAHOO.util.Cookie.set("${projectIdEsc.trim()}.summary.index",activeIndex);
+        #define($projectIdEsc)#escapeJS("$!project.trim()")#end
+        YAHOO.util.Cookie.set("${projectIdEsc}.summary.index",activeIndex);
     }
     function toggleLI(_name){
-        var elements = document.getElementsByName("li_"+_name);
-        for(var trI=0;trI<elements.length;trI++){
-            if(elements[trI].style.display=="none"){
-                elements[trI].style.display="block";
-            }else{
-                elements[trI].style.display="none";
-            }
-        }
+        document.getElementsByName("li_"+_name).forEach(element => {
+            element.style.display = element.style.display === "none" ? "block" : "none";
+        })
     }
 
     function summaryTabManagerInit(){
@@ -84,11 +65,11 @@
 
         window.expt_summary_module = new YAHOO.widget.Module("expt_summary_module",{visible:false,zIndex:5});
 
-        #addCustomScreenJS($om.getXSIType() "report/tabs_js")
+        #addCustomScreenJS($om.xSIType "report/tabs_js")
 
         window.expt_summary_module.show();
-        #define($omIdEsc)#escapeJS("$!om.getId()")#end
-        var tabIndex=YAHOO.util.Cookie.get("${omIdEsc.trim()}.summary.index}");
+        #define($omIdEsc)#escapeJS("$!om.id.trim()")#end
+        var tabIndex=YAHOO.util.Cookie.get("${omIdEsc}.summary.index}");
         window.summaryTabView.set('activeIndex',tabIndex||0);
 
         window.summaryTabView.subscribe("activeTabChange",summaryIndexChanged);

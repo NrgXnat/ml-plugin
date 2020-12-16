@@ -1,4 +1,5 @@
 #* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="project" type="org.nrg.xdat.om.XnatProjectdata" *#
 #* @vtlvariable name="projectId" type="java.lang.String" *#
 #* @vtlvariable name="data" type="org.apache.turbine.util.RunData" *#
 <!--suppress HtmlUnknownAnchorTarget -->

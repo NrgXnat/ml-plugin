@@ -1,6 +1,10 @@
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="om" type="org.nrg.xdat.om.ClaraTrainconfig" *#
+#* @vtlvariable name="page" type="org.apache.turbine.util.template.HtmlPageAttributes" *#
+<!-- BEGIN META-INF/resources/templates/screens/XDATScreen_edit_clara_trainConfig.vm -->
 $page.setTitle("Add/Update Machine Learning Model")
 
-#if($!item.getProperty("ID"))
+#if($!om.id)
 <h2 class="edit_title">Edit Training Configuration</h2>
 #else
 <h2 class="edit_title">Add Training Configuration</h2>
@@ -18,22 +22,22 @@ $page.setTitle("Add/Update Machine Learning Model")
 <br class="clear" />
 <div class="panel page-panel">
     <form id="upload-config-form">
-    #if($!item.getProperty("ID"))
-        <input name="id" type="hidden" value="$!item.getProperty("ID")" />
+    #if($!om.id)
+        <input name="id" type="hidden" value="$!om.id" />
     #end
-        <input name="project" type="hidden" value="$!item.getProperty("project")" />
+        <input name="project" type="hidden" value="$!om.project" />
 
         <div class="panel-element" data-name="label">
             <div class="element-label">Config Label</div>
             <div class="element-wrapper">
-                <input type="text" name="config-label" required="required" value="$!item.getProperty("label")" />
+                <input type="text" name="config-label" required="required" value="$!om.label" />
             </div>
             <br class="clear" />
         </div>
         <div class="panel-element" data-name="configTemplate">
             <div class="element-label">Config Template</div>
             <div class="element-wrapper">
-                <textarea name="config-template" class="open-editor" style="width:100%" rows="10" required="required">$!item.getProperty("configuration/template")</textarea>
+                <textarea name="config-template" class="open-editor" style="width:100%" rows="10" required="required">$!om.configuration.template</textarea>
                 <div class="description">Paste the contents of your model's "config.json" file here</div>
             </div>
             <br class="clear" />
@@ -53,7 +57,7 @@ $page.setTitle("Add/Update Machine Learning Model")
         <div class="panel-element" data-name="datasetTemplate">
             <div class="element-label">Dataset Template</div>
             <div class="element-wrapper">
-                <textarea name="dataset-template" class="open-editor" style="width:100%" rows="10" required="required">$!item.getProperty("dataset/template")</textarea>
+                <textarea name="dataset-template" class="open-editor" style="width:100%" rows="10" required="required">$!om.dataset.template</textarea>
                 <div class="description">Paste the contents of your model's example "dataset.json" file here, minus the lists of files or file counts</div>
             </div>
             <br class="clear" />
@@ -92,14 +96,14 @@ $page.setTitle("Add/Update Machine Learning Model")
 <script>
     console.log('create_config.js');
 
-    #if($!item.getProperty("ID"))
+    #if($!om.id)
     jq(document).ready(function(){
-        var configParams = JSON.parse('$item.getStringProperty("clara:trainConfig/configuration/parameterizable")');
+        var configParams = JSON.parse('$om.configuration.parameterizable');
         configParams.forEach(function(param){
             $('input[value='+param+']').prop('checked','checked');
         });
 
-        var datasetParams = JSON.parse('$item.getStringProperty("clara:trainConfig/dataset/parameterizable")');
+        var datasetParams = JSON.parse('$om.dataset.parameterizable');
         Object.keys(datasetParams).forEach(function(param){
             $('input[name=dataset-param-'+param+']').val(datasetParams[param]);
         });
@@ -232,8 +236,8 @@ $page.setTitle("Add/Update Machine Learning Model")
                 })
             }
 
-        #if($!item.getProperty("ID"))
-            updateConfig(configTemplate,'$!item.getProperty("ID")');
+        #if($!om.id)
+            updateConfig(configTemplate,'$!om.id');
         #else
             saveNewConfig(configTemplate);
         #end
@@ -241,3 +245,4 @@ $page.setTitle("Add/Update Machine Learning Model")
 
     }));
 </script>
+<!-- END META-INF/resources/templates/screens/XDATScreen_edit_clara_trainConfig.vm -->

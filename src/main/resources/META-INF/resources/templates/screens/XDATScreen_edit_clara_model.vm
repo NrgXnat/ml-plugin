@@ -1,8 +1,12 @@
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="om" type="org.nrg.xdat.om.ClaraModel" *#
+#* @vtlvariable name="page" type="org.apache.turbine.util.template.HtmlPageAttributes" *#
+<!-- BEGIN META-INF/resources/templates/screens/XDATScreen_edit_clara_model.vm -->
 $page.setTitle("Add/Update Machine Learning Model")
 
-#if($!item.getProperty("ID"))
+#if($!om.id)
     <h2 class="edit_title">Edit Model</h2>
-    <p>Error: Editing model metadata is not currently supported in XNAT. You can edit model files using the Manage Files interface on the <a href="$content.getURI("/data/experiments/${item.getProperty('ID')}")?format=html">Model Report Page</a>.</p>
+    <p>Error: Editing model metadata is not currently supported in XNAT. You can edit model files using the Manage Files interface on the <a href="$content.getURI("/data/experiments/${om.id}")?format=html">Model Report Page</a>.</p>
 
 #else
     <h2 class="edit_title">Add Model</h2>
@@ -67,7 +71,7 @@ $page.setTitle("Add/Update Machine Learning Model")
                 var fileForm = document.getElementById('upload-model-files-form');
                 var modelNameInput = document.getElementById('model-name');
                 var modelFileInput = document.getElementById('model-files');
-                var modelName = modelNameInput.value.replace(/([!@#$%^&*\'\"\[\]]|\-|\s)+/g,'_'); // replace all spaces and special chars
+                var modelName = modelNameInput.value.replace(/([!@#$%^&*'"\[\]]|-|\s)+/g,'_'); // replace all spaces and special chars
                 var projectId = XNAT.data.context.project;
 
                 if (!modelName) {
@@ -118,3 +122,4 @@ $page.setTitle("Add/Update Machine Learning Model")
 
     </script>
 #end
+<!-- END META-INF/resources/templates/screens/XDATScreen_edit_clara_model.vm -->

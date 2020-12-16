@@ -1,4 +1,13 @@
 /*
+ * Clara Plugin: org.nrg.xdat.om.base.BaseClaraAbstractclaraconfig
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ */
+
+/*
  * GENERATED FILE
  * Created on Mon Oct 21 21:40:20 CDT 2019
  *

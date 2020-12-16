@@ -1,10 +1,14 @@
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="om" type="org.nrg.xdat.om.ClaraModel" *#
+#* @vtlvariable name="page" type="org.apache.turbine.util.template.HtmlPageAttributes" *#
+<!-- BEGIN META-INF/resources/templates/screens/XDATScreen_edit_clara_trainSession.vm -->
 $page.setTitle("Add/Update Machine Learning Model")
 
-#if($!item.getProperty("ID"))
+#if($!om.id)
 <h2 class="edit_title">Edit Training Run</h2>
 <div class="error">Error: Editing training data via the XNAT UI is not currently supported in XNAT</div>
 <br class="clear" />
-<p>You can access training results using the Manage Files interface on the <a href="$content.getURI("/data/experiments/${item.getProperty('ID')}")?format=html">Training Run Report Page</a>.</p>
+<p>You can access training results using the Manage Files interface on the <a href="$content.getURI("/data/experiments/${om.id}")?format=html">Training Run Report Page</a>.</p>
 
 #else
 <h2 class="edit_title">Add Training Run</h2>
@@ -22,3 +26,4 @@ $page.setTitle("Add/Update Machine Learning Model")
     </script>
 
 #end
+<!-- END META-INF/resources/templates/screens/XDATScreen_edit_clara_trainSession.vm -->
