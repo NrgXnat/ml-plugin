@@ -2,9 +2,9 @@
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
 <!-- title: Machine Learning -->
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
-    <h3>Manage Machine Learning Capabilities in this Project</h3>
+    <h3>Manage Machine Learning Capabilities in this <span style="text-transform:capitalize">$displayManager.getSingularDisplayNameForProject()</span></h3>
     <div class="message">
-        Setting up your project for Machine Learning requires multiple steps. This panel provides a simple summary of the status of your project's readiness. There are dashboard pages for managing specific components of data curation and model training.  <a href="javascript:void" class="open-ml-help-dialog">Need&nbsp;Help?</a>
+        Setting up your $displayManager.getSingularDisplayNameForProject() for Machine Learning requires multiple steps. This panel provides a simple summary of the status of your ${displayManager.getSingularDisplayNameForProject()}'s readiness. There are dashboard pages for managing specific components of data curation and model training.  <a href="javascript:void" class="open-ml-help-dialog">Need&nbsp;Help?</a>
     </div>
     <br>
     <div class="panel project-panel">

@@ -43,7 +43,7 @@
                 </div>
                 <div class="panel-body" style="">
                     <div id="proj-clara-model-list-container">
-                        <div class="message">This panel lists all installed models associated with this project, and allows you to install new ones.</div>
+                        <div class="message">This panel lists all installed models associated with this $displayManager.getSingularDisplayNameForProject(), and allows you to install new ones.</div>
                         <p>No models installed.</p>
                     </div>
                     <div id="proj-clara-model-config-template" class="html-template">
@@ -87,13 +87,13 @@
                 </div>
                 <div class="panel-body" style="">
                     <div class="message">
-                        This panel shows all saved datasets for this project.
+                        This panel shows all saved datasets for this $displayManager.getSingularDisplayNameForProject().
                         <a class="btn btn-sm pull-right" style="color: #484848" href="$content.getURI("/app/template/Page.vm?view=datasets/dashboard&project=$!{project.getId()}")">Manage Datasets</a>
                         <div class="clearfix clear"></div>
                     </div>
                     <br>
                     <div id="proj-saved-datasets-list-container">
-                        <p>No datasets have been saved in this project.</p>
+                        <p>No datasets have been saved in this $displayManager.getSingularDisplayNameForProject().</p>
                     </div>
                 </div>
                 <div class="panel-footer"></div>

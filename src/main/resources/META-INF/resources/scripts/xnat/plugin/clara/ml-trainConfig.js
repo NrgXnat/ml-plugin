@@ -254,7 +254,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                 if (failure && isFunction(failure)) {
                     failure.apply(this, arguments);
                 }
-                errorHandler(e, 'Could not retrieve params for config ' + config.label + ' for project ' + projectId);
+                errorHandler(e, 'Could not retrieve params for config ' + config.label + ' for ' + XNAT.app.displayNames.singular.project + ' ' + projectId);
             });
         }
 
@@ -557,7 +557,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                 }
                 else {
                     ptcTable.tr()
-                        .td({colSpan: 6, html: 'No training configurations have been installed in this project.'});
+                        .td({colSpan: 6, html: 'No training configurations have been installed in this '+XNAT.app.displayNames.singular.project+'.'});
                 }
                 if (container) {
                     $$(container).append(ptcTable.table);

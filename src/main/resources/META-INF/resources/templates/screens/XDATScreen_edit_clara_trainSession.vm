@@ -12,7 +12,7 @@ $page.setTitle("Add/Update Machine Learning Model")
 
 #else
 <h2 class="edit_title">Add Training Run</h2>
-<p>New training can be managed via the Machine Learning dashboard for your project.</p>
+<p>New training can be managed via the Machine Learning dashboard for your $displayManager.getSingularDisplayNameForProject().</p>
 <p>Go there now to launch training:
     <a href="javascript:void" onclick="window.location.assign(dashboardUrl())">
         <button class="btn btn-primary">Open Machine Learning Dashboard</button>

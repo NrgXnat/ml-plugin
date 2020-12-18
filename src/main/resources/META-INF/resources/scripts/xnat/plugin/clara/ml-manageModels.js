@@ -498,7 +498,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                              .filter(function(command){ return command['wrapper-name'] === "tensorboard-session" });
 
         if (!tbCommands.length) {
-            XNAT.dialog.message('This project needs the "tensorboard-session" command enabled.');
+            XNAT.dialog.message('This '+XNAT.app.displayNames.singular.project+ ' needs the "tensorboard-session" command enabled.');
             return false;
         }
         else {
