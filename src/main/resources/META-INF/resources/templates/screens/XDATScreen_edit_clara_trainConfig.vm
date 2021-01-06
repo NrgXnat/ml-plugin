@@ -199,7 +199,7 @@ $page.setTitle("Add/Update Machine Learning Model")
             function updateConfig(obj,id){
                 obj.id = id;
                 XNAT.xhr.putJSON({
-                    url: XNAT.url.csrfUrl('/xapi/clara/config/project/'+projectId+'/'+id),
+                    url: XNAT.url.csrfUrl('/xapi/ml/config/project/'+projectId+'/'+id),
                     data: JSON.stringify(obj),
                     processData: false,
                     success: function(data){
@@ -219,7 +219,7 @@ $page.setTitle("Add/Update Machine Learning Model")
             function saveNewConfig(obj){
                 var label = obj.label;
                 XNAT.xhr.postJSON({
-                    url: XNAT.url.csrfUrl('/xapi/clara/config/project/'+projectId+'/'+label),
+                    url: XNAT.url.csrfUrl('/xapi/ml/config/project/'+projectId+'/'+label),
                     data: JSON.stringify(obj),
                     processData: false,
                     success: function(data){

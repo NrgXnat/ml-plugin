@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: ml-launchTraining.js
+ * Machine Learning Plugin: ml-launchTraining.js
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -73,18 +73,19 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
      * TRAINING RUN CONFIG *
      * =================== */
 
-    var claraTrain;
+    var trainingRun
+    ;
 
-    XNAT.plugin.ml.claraTrain = claraTrain =
-        getObject(XNAT.plugin.ml.claraTrain || {});
+    XNAT.plugin.ml.trainingRun = trainingRun =
+        getObject(XNAT.plugin.ml.trainingRun || {});
 
     function getConfig(id){
         return XNAT.plugin.ml.projectTrainingConfigs.installedConfigs.filter(function(config){ return config.id === id });
     }
 
-    claraTrain.commands = [];
+    trainingRun.commands = [];
 
-    claraTrain.openDialog = function(presets){
+    trainingRun.openDialog = function(presets){
 
         presets = firstObject(presets, JSON.parse(presets));
 
@@ -94,7 +95,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         var configs = XNAT.plugin.ml.projectTrainingConfigs.installedConfigs || [];
         var datasets = XNAT.plugin.collection.projDatasets.savedDatasets || [];
 
-        if (!configs.length || !datasets.length || !claraTrain.commands.length) {
+        if (!configs.length || !datasets.length || !trainingRun.commands.length) {
             errorHandler({
                 status: 'ML Component Check',
                 statusText: 'Incomplete',
@@ -163,7 +164,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                     ]
                 ];
                 // if only one option exists, we must automatically trigger the reading of launch params from the config
-                claraTrain.renderConfigTrainingParams(configId);
+                trainingRun.renderConfigTrainingParams(configId);
             }
             return XNAT.ui.panel.element({
                 label: 'Select Training Configuration',
@@ -271,7 +272,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             width: 600,
             content: spawn('form.trainingRunParams', [
                 ['div.panel', [
-                    commandSelector(claraTrain.commands),
+                    commandSelector(trainingRun.commands),
                     // modelSelector(models),
                     modelInput(modelId),
                     configSelector(configs),
@@ -328,7 +329,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                             // method: 'POST',
                             // contentType: 'application/json',
                             // processData: false,
-                            url: csrfUrl('/xapi/clara/train/launch'),
+                            url: csrfUrl('/xapi/ml/train/launch'),
                             data: JSON.stringify( trainingObj ),
                             fail: function(e){
                                 xmodal.loading.close();
@@ -371,14 +372,14 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                 //     close: false,
                 //     action: function(obj){
                 //         var selectedConfig = obj.$modal.find('select[name=config]').find('option:selected');
-                //         XNAT.plugin.ml.claraTrain.configEditor(selectedConfig.val(),{ "readonly":false, "label":selectedConfig.html() });
+                //         XNAT.plugin.ml.trainingRun.configEditor(selectedConfig.val(),{ "readonly":false, "label":selectedConfig.html() });
                 //     }
                 // }
             ]
         });
     };
 
-    claraTrain.renderConfigTrainingParams = function(configId){
+    trainingRun.renderConfigTrainingParams = function(configId){
         // the training config contains the following launch parameters that must be populated in the launch dialog:
         // - config params ( configuration.parameterizable )
         // - dataset ID ( collectionId )
@@ -389,7 +390,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
             // get parameter defaults for this config from the API, rather than hunt and peck through the full configuration template
             XNAT.xhr.getJSON({
-                url: rootUrl('/xapi/clara/config/'+configId+'/parameters'),
+                url: rootUrl('/xapi/ml/config/'+configId+'/parameters'),
                 success: function(data){
                     var defaults = data;
                     if (params.length){
@@ -447,7 +448,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         }
 
         XNAT.xhr.getJSON({
-            url: rootUrl('/xapi/clara/config/'+configId),
+            url: rootUrl('/xapi/ml/config/'+configId),
             success: function(data){
                 populateConfigParams(data.configuration.parameterizable);
                 // populateDatasetId(data.collectionId);
@@ -457,7 +458,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     };
 
 
-    claraTrain.saveConfig = function(obj){
+    trainingRun.saveConfig = function(obj){
 
         // params:
 
@@ -506,7 +507,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             });
 
             function submitConfigUrl(label){
-                return rootUrl('/xapi/clara/config/project/' + projectId + '/' + label)
+                return rootUrl('/xapi/ml/config/project/' + projectId + '/' + label)
             }
 
             XNAT.dialog.confirm({
@@ -578,7 +579,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         }
         else {
             XNAT.xhr.putJSON({
-                url: rootUrl('/xapi/clara/config/'+configId),
+                url: rootUrl('/xapi/ml/config/'+configId),
                 data: JSON.stringify(json),
                 processData: false
             }).done(function(response, statusText, jqXHR){
@@ -615,7 +616,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     };
 
 
-    claraTrain.configEditor = function(cfgId, config, opts){
+    trainingRun.configEditor = function(cfgId, config, opts){
 
         var readonly = (opts && opts.readonly) ? opts.readonly : false;
         var cfgLabel = opts.label;
@@ -708,7 +709,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                     isDefault: true,
                     close: false,
                     action: function(dlgObj){
-                        claraTrain.saveConfig({
+                        trainingRun.saveConfig({
                             id: cfgId,
                             label: cfgLabel,
                             dialog: dlgObj,
@@ -730,11 +731,11 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     };
 
 
-    claraTrain.editConfig = function(cfgId, opts){
+    trainingRun.editConfig = function(cfgId, opts){
         return XNAT.xhr.getJSON({
-            url: XNAT.url.rootUrl('/xapi/clara/config/' + cfgId),
+            url: XNAT.url.rootUrl('/xapi/ml/config/' + cfgId),
             success: function(data){
-                claraTrain.configEditor(cfgId, data, opts)
+                trainingRun.configEditor(cfgId, data, opts)
             },
             failure: function(e){
                 errorHandler(e, "Could not retrieve configuration for " + cfgId)
@@ -742,11 +743,11 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         })
     };
 
-    claraTrain.editConfigTemplate = function(cfgId, opts){
+    trainingRun.editConfigTemplate = function(cfgId, opts){
         return XNAT.xhr.getJSON({
-            url: XNAT.url.rootUrl('/xapi/clara/config/' + cfgId + '/template'),
+            url: XNAT.url.rootUrl('/xapi/ml/config/' + cfgId + '/template'),
             success: function(data){
-                claraTrain.configEditor(cfgId, data, opts)
+                trainingRun.configEditor(cfgId, data, opts)
             },
             failure: function(e){
                 errorHandler(e, "Could not retrieve configuration for " + cfgId)
@@ -755,7 +756,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     };
 
     // create a NEW config from scratch
-    claraTrain.createConfig = function(opts){
+    trainingRun.createConfig = function(opts){
         var defaultConfigObject = {
             project: projectId,
             configuration: {
@@ -771,10 +772,10 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                 template: {}
             }
         };
-        return claraTrain.configEditor('', defaultConfigObject, opts || {});
+        return trainingRun.configEditor('', defaultConfigObject, opts || {});
     };
 
-    claraTrain.setConfigParams = function(event,select){
+    trainingRun.setConfigParams = function(event,select){
         var configId = $(select).val();
         var config = getConfig(configId)[0];
         XNAT.form.setValues(select.form, config.params);
@@ -784,24 +785,24 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
     $(document).on('click','.launch-training',function(){
         var presets = $(this).data("presets");
-        claraTrain.openDialog(presets);
+        trainingRun.openDialog(presets);
     });
 
     $(document).on('change','.train-config-selector',function(e){
         console.log(e,this);
         var configId = $(this).find('option:selected').val();
-        claraTrain.renderConfigTrainingParams(configId);
-        // claraTrain.setConfigParams(e,this);
+        trainingRun.renderConfigTrainingParams(configId);
+        // trainingRun.setConfigParams(e,this);
     });
 
     // init -- find containers that can be run in training
     // requires container service
-    claraTrain.init = function () {
+    trainingRun.init = function () {
         XNAT.xhr.getJSON({
             url: rootUrl('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession'),
             success: function (data) {
                 if (data.length) {
-                    claraTrain.commands = [].concat(data);
+                    trainingRun.commands = [].concat(data);
                 }
             },
             fail: function (e) {
@@ -811,7 +812,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     };
 
     $(document).ready(function(){
-        XNAT.plugin.ml.claraTrain.init();
+        XNAT.plugin.ml.trainingRun.init();
     })
 
 }));

@@ -1,10 +1,10 @@
-# XNAT Clara Development Plugin #
+# XNAT Machine Learning Development Plugin #
 
-Support for running Clara training and deploy pipelines.
+Offers support for running training experiments on models to support machine learning in XNAT. Currently supports NVIDIA Clara and other TLT models.
 
 ## Building ##
 
-To build the XNAT Clara plugin:
+To build the XNAT Machine Learning plugin:
 
 1. If you haven't already, clone this repository and cd to the newly cloned folder.
 1. Build the plugin: `./gradlew jar` (on Windows, you can use the batch file: `gradlew.bat jar`). This should build the plugin in the file **build/libs/xnat-template-plugin-1.0.0.jar** (the version may differ based on updates to the code).
@@ -102,7 +102,7 @@ $ http --session=username POST https://xnatdev.xnat.org/xapi/sets/definitions/pr
 
 ### Create a new model ###
 
-To create a new model, you can post to the REST endpoint **http://xnat/xapi/clara/models/model/_PROJECT_/_MODEL_**, where:
+To create a new model, you can post to the REST endpoint **http://xnat/xapi/ml/models/model/_PROJECT_/_MODEL_**, where:
 
 * _PROJECT_ indicates the project in which the model should be created
 * _MODEL_ indicates the label for the new model object
@@ -116,8 +116,8 @@ From the command-line, these calls might look like this:
 
 
 ```bash
-$ http --session=username --form http://xnat/xapi/clara/models/model/AbSegCT/model_1 modelFile@checkpoint modelFile@model.ckpt.data-00000-of-00001 modelFile@model.ckpt.index modelFile@model.ckpt.meta modelFile@model.fzn.pb modelFile@model.trt.pb
-$ http --session=username --form http://xnat/xapi/clara/models/model/AbSegCT/model_2 @model.zip
+$ http --session=username --form http://xnat/xapi/ml/models/model/AbSegCT/model_1 modelFile@checkpoint modelFile@model.ckpt.data-00000-of-00001 modelFile@model.ckpt.index modelFile@model.ckpt.meta modelFile@model.fzn.pb modelFile@model.trt.pb
+$ http --session=username --form http://xnat/xapi/ml/models/model/AbSegCT/model_2 @model.zip
 ```
 
 ### Create a training configuration ###
@@ -155,12 +155,12 @@ A training configuration can be most easily created by POSTing a JSON body that 
 ```
 
 If you specify both _project_ and _label_ in the training configuration JSON, you can simply POST the JSON to the REST endpoint 
-**http://xnat/xapi/clara/config**. You can omit the _project_ and _label_ fields in the JSON to allow easier re-use of the same 
+**http://xnat/xapi/ml/config**. You can omit the _project_ and _label_ fields in the JSON to allow easier re-use of the same 
 configuration template, but then need to specify these values with the REST URL:
 
 ```bash
-$ cat config_train.json | http --session=username POST http://xnat/xapi/clara/config
-$ cat config_train.json | http --session=username POST http://xnat/xapi/clara/config/project/AbSegCT/AbSegCT_config_train
+$ cat config_train.json | http --session=username POST http://xnat/xapi/ml/config
+$ cat config_train.json | http --session=username POST http://xnat/xapi/ml/config/project/AbSegCT/AbSegCT_config_train
 ```
 
 Note that the second form of this REST call uses the values for _project_ and _label_ from the URL, even if these have different values in the POSTed object!
@@ -264,8 +264,8 @@ Once you have a model, its training configuration, and a dataset, you can begin 
 | **parameters**        | Any parameters and arguments for the training session. |
 | **sessionId**         | The training session ID. This is optional and can be used when updating a training session that has been queued but not yet launched. |
 
-The REST endpoint to launch a training session is **http://xnat/xapi/clara/train/launch**:
+The REST endpoint to launch a training session is **http://xnat/xapi/ml/train/launch**:
 
 ```bash
-http --session=username POST http://xnat/xapi/clara/train/launch processingId="abSegCt-model-20200413153659" label="AbSegCt model epochs 50 LR 0.5 multi-gpu" modelId=XNAT_E00100 configurationId=XNAT_E00101 parameters:='{"epochs": "50", "learning_rate": "0.5", "multi_gpu": "true"}'
+http --session=username POST http://xnat/xapi/ml/train/launch processingId="abSegCt-model-20200413153659" label="AbSegCt model epochs 50 LR 0.5 multi-gpu" modelId=XNAT_E00100 configurationId=XNAT_E00101 parameters:='{"epochs": "50", "learning_rate": "0.5", "multi_gpu": "true"}'
 ```

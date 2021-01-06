@@ -5,7 +5,7 @@
 #projectSettings:
 #    kind: tabs
 #    groups:
-#        claraUiProjectTabGroup: XNAT-CLARA Controls
+#        claraUiProjectTabGroup: Machine Learning Controls
 #    contents:
 #        ${projectClaraModelTab}
 #        ${projectClaraTrainingConfigTab}
@@ -47,9 +47,9 @@
 #                    header: false
 #                    footer: false
 #        projectClaraAdminScript:
-#            tag: script|src="/scripts/xnat/plugin/clara/ml-manageModels.js"
+#            tag: script|src="/scripts/xnat/plugin/ml/ml-manageModels.js"
 #        projectClaraTrainScript:
-#            tag: script|src="/scripts/xnat/plugin/clara/ml-launchTraining.js"
+#            tag: script|src="/scripts/xnat/plugin/ml/ml-launchTraining.js"
 #
 #projectClaraTrainingConfigPanel:
 #    kind: panel

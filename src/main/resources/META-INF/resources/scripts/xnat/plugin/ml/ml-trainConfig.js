@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: ml-trainConfig.js
+ * Machine Learning Plugin: ml-trainConfig.js
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -87,16 +87,16 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     projectTrainingConfigs.installedConfigs = [];
 
     var getConfigsUrl = function () {
-        return rootUrl("/xapi/clara/config/project/" + projectId);
+        return rootUrl("/xapi/ml/config/project/" + projectId);
     };
     var getConfigUrl = function (id) {
-        return rootUrl("/xapi/clara/config/" + id + "/template");
+        return rootUrl("/xapi/ml/config/" + id + "/template");
     };
     var getConfigParamsUrl = function (id) {
-        return rootUrl("/xapi/clara/config/" + id + "/parameters");
+        return rootUrl("/xapi/ml/config/" + id + "/parameters");
     };
     var getDatasetParamsUrl = function(id){
-        return rootUrl("/xapi/clara/config/" + id + "/dataset/parameters")
+        return rootUrl("/xapi/ml/config/" + id + "/dataset/parameters")
     };
     var getConfigEditUrl = function(id){
         return XNAT.url.rootUrl('/app/action/XDATActionRouter/xdataction/edit/search_element/clara%3AtrainConfig/search_field/clara%3AtrainConfig.ID/search_value/' + id + '/popup/false/project/' + projectId);
@@ -108,7 +108,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             content: 'Are you sure you want to delete the training config <b>'+label+'</b>? This operation cannot be undone.',
             okAction: function(){
                 XNAT.xhr.ajax({
-                    url: csrfUrl('/xapi/clara/config/' + configId),
+                    url: csrfUrl('/xapi/ml/config/' + configId),
                     method: 'DELETE',
                     success: function () {
                         XNAT.ui.banner.top(3000, 'Successfully Deleted Config ' + label, 'success');
@@ -124,7 +124,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
         // initialize the table - we'll add to it below
         var ptcTable = XNAT.table({
-            className: 'clara-project-training-configs xnat-table',
+            className: 'project-training-configs xnat-table',
             style: {
                 width: '100%',
                 marginTop: '15px',
@@ -173,7 +173,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                 onclick: function () {
                     // XNAT.plugin.ml.claraTrain.editConfigTemplate(configId, {"readonly": true, "label": label})
                     XNAT.xhr.getJSON({
-                        url: rootUrl('/xapi/clara/config/project/' + projectId + '/' + configId + '/template'),
+                        url: rootUrl('/xapi/ml/config/project/' + projectId + '/' + configId + '/template'),
                         success: function (data) {
                             XNAT.dialog.open({
                                 title: 'View Training Config Template',
@@ -413,7 +413,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                     //         });
                     //         console.log(setDefaults);
                     //         XNAT.xhr.putJSON({
-                    //             url: rootUrl('/xapi/clara/config/project/' + projectId + '/' + id + '/parameters'),
+                    //             url: rootUrl('/xapi/ml/config/project/' + projectId + '/' + id + '/parameters'),
                     //             data: JSON.stringify(setDefaults)
                     //         }).done(function () {
                     //             dlg.close(100);
@@ -451,7 +451,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                 onclick: function (e) {
                     e.preventDefault();
                     XNAT.xhr.getJSON({
-                        url: rootUrl('/xapi/clara/config/project/' + projectId + '/' + id + '/dataset/template'),
+                        url: rootUrl('/xapi/ml/config/project/' + projectId + '/' + id + '/dataset/template'),
                         success: function (data) {
                             XNAT.dialog.open({
                                 title: 'View Training Dataset JSON',
@@ -575,7 +575,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
     projectTrainingConfigs.init = function (refresh) {
 
-        var $configList = $('div#proj-clara-training-config-list-container').empty();
+        var $configList = $('div#proj-training-config-list-container').empty();
 
         projectTrainingConfigs.table($configList);
 

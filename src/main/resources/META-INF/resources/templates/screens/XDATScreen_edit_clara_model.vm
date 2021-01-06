@@ -89,7 +89,7 @@ $page.setTitle("Add/Update Machine Learning Model")
                 xmodal.loading.open('Installing Model...');
 
                 var postModel = XNAT.xhr.post({
-                    url: XNAT.url.rootUrl('/xapi/clara/models/model/' + projectId + '/' + modelName),
+                    url: XNAT.url.rootUrl('/xapi/ml/models/model/' + projectId + '/' + modelName),
                     data: (new FormData(fileForm)),
                     cache: false,
                     contentType: false,

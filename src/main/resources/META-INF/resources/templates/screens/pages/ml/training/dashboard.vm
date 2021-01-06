@@ -3,7 +3,7 @@
 #* @vtlvariable name="projectId" type="java.lang.String" *#
 #* @vtlvariable name="data" type="org.apache.turbine.util.RunData" *#
 <!--suppress HtmlUnknownAnchorTarget -->
-<!-- BEGIN META-INF/resources/templates/screens/pages/clara/training/dashboard.vm -->
+<!-- BEGIN META-INF/resources/templates/screens/pages/ml/training/dashboard.vm -->
 #set ($SITE_ROOT = $content.getURI(""))
 <link rel="stylesheet" href="$content.getURI("scripts/xnat/app/scanTable/scanTable.css")" />
 <style>
@@ -17,37 +17,37 @@
 <div class="content-tabs xnat-tab-container" style="display: block;">
 
     <div class="xnat-nav-tabs side left pull-left">
-        <ul class="nav tab-group" id="clara-ui-project-tab-group" style="display: block;">
+        <ul class="nav tab-group" id="ml-ui-project-tab-group" style="display: block;">
             <li class="label">Models and Training</li>
-            <li class="tab active" data-tab="project-clara-model">
-                <a title="Installed Models" href="#project-clara-model">Installed Models</a>
+            <li class="tab active" data-tab="project-model">
+                <a title="Installed Models" href="#project-model">Installed Models</a>
             </li>
-            <li class="tab" data-tab="project-clara-training-config">
-                <a title="Training Configs" href="#project-clara-training-config">Training Configs </a>
+            <li class="tab" data-tab="project-training-config">
+                <a title="Training Configs" href="#project-training-config">Training Configs </a>
             </li>
         </ul>
-        <ul class="nav tab-group" id="clara-ui-dataset-tab-group" style="display: block;">
+        <ul class="nav tab-group" id="ml-ui-dataset-tab-group" style="display: block;">
             <li class="label">Data Curation</li>
-            <li class="tab" data-tab="project-clara-data-collection">
-                <a title="Saved Datasets" href="#project-clara-data-collection">Saved Datasets </a>
+            <li class="tab" data-tab="project-data-collection">
+                <a title="Saved Datasets" href="#project-data-collection">Saved Datasets </a>
             </li>
         </ul>
     </div>
 
 
     <div class="xnat-tab-content side right pull-right">
-        <div class="tab-pane active" data-name="projectClaraModelTab" data-tab="project-clara-model">
-            <div class="panel panel-default" style="" id="project-clara-model-panel">
+        <div class="tab-pane active" data-name="projectModelTab" data-tab="project-model">
+            <div class="panel panel-default" style="" id="project-model-panel">
                 <div class="panel-heading">
                     <h3 class="panel-title">Installed Models</h3>
                 </div>
                 <div class="panel-body" style="">
-                    <div id="proj-clara-model-list-container">
+                    <div id="proj-model-list-container">
                         <div class="message">This panel lists all installed models associated with this $displayManager.getSingularDisplayNameForProject(), and allows you to install new ones.</div>
                         <p>No models installed.</p>
                     </div>
-                    <div id="proj-clara-model-config-template" class="html-template">
-                        <div class="panel panel-default" style="" id="proj-clara-model-viewer">
+                    <div id="proj-model-config-template" class="html-template">
+                        <div class="panel panel-default" style="" id="proj-model-viewer">
                             <div class="hidden"></div>
                             <div class="panel-body" style=""></div>
                             <div class="hidden"></div>
@@ -58,17 +58,17 @@
                 <div class="hidden"></div>
             </div>
         </div>
-        <div class="tab-pane" data-name="projectClaraTrainingConfigTab" data-tab="project-clara-training-config">
-            <div class="panel panel-default" style="" id="project-clara-training-config-panel">
+        <div class="tab-pane" data-name="projectTrainingConfigTab" data-tab="project-training-config">
+            <div class="panel panel-default" style="" id="project-training-config-panel">
                 <div class="panel-heading">
                     <h3 class="panel-title">Training Configurations</h3>
                 </div>
                 <div class="panel-body" style="">
-                    <div id="proj-clara-training-config-list-container">
+                    <div id="proj-training-config-list-container">
                         <p>No training configs have been installed.</p>
                     </div>
-                    <div id="proj-clara-training-config-setup-template" class="html-template">
-                        <div class="panel panel-default" style="" id="proj-clara-training-config-viewer">
+                    <div id="proj-training-config-setup-template" class="html-template">
+                        <div class="panel panel-default" style="" id="proj-training-config-viewer">
                             <div class="hidden"></div>
                             <div class="panel-body" style=""></div>
                             <div class="hidden"></div>
@@ -80,8 +80,8 @@
             </div>
         </div>
 
-        <div class="tab-pane" data-name="projectClaraDataCollectionTab" data-tab="project-clara-data-collection">
-            <div class="panel panel-default" style="" id="project-clara-data-collection-panel">
+        <div class="tab-pane" data-name="projectDataCollectionTab" data-tab="project-data-collection">
+            <div class="panel panel-default" style="" id="project-data-collection-panel">
                 <div class="panel-heading">
                     <h3 class="panel-title">Data Collections</h3>
                 </div>
@@ -103,9 +103,9 @@
     </div>
 </div>
 
-<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/ml-manageModels.js"></script>
-<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/ml-trainConfig.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-manageModels.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-trainConfig.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/collection-projectAdmin.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/create-collection.js"></script>
-<script src="${SITE_ROOT}/scripts/xnat/plugin/clara/ml-launchTraining.js"></script>
-<!-- END META-INF/resources/templates/screens/pages/clara/training/dashboard.vm -->
+<script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-launchTraining.js"></script>
+<!-- END META-INF/resources/templates/screens/pages/ml/training/dashboard.vm -->

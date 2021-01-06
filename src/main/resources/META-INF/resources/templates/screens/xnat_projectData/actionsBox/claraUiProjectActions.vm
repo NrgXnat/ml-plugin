@@ -11,8 +11,8 @@
     <li class="yuimenuitem">
         <a class="yuimenuitemlabel"
             ## eventually change link to:
-            ## /templates/screens/pages/clara/training/dashboard.vm
-            ## href="${SITE_ROOT}/app/template/Page.vm?view=clara/training/dashboard&project=$!{project.getId()}"
+            ## /templates/screens/pages/ml/training/dashboard.vm
+            ## href="${SITE_ROOT}/app/template/Page.vm?view=ml/training/dashboard&project=$!{project.getId()}"
             href="$link.setAction("XDATActionRouter").addPathInfo("xdataction","TrainingDashboard").addPathInfo(
                 "search_element","xnat:projectData").addPathInfo("search_field","xnat:projectData.ID").addPathInfo(
                 "search_value","$!{project.getId()}").addPathInfo("popup","$!popup")"

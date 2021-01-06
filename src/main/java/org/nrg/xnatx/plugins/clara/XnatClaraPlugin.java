@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnatx.plugins.clara.XnatClaraPlugin
+ * Machine Learning Plugin: org.nrg.xnatx.plugins.clara.XnatClaraPlugin
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -27,19 +27,19 @@ import org.nrg.xnatx.plugins.clara.converters.TrainsessionSerializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
-@XnatPlugin(value = "claraPlugin", name = "XNAT Clara Development Plugin",
+@XnatPlugin(value = "claraPlugin", name = "XNAT Machine Learning Development Plugin",
             dataModels = {@XnatDataModel(value = ClaraTrainconfig.SCHEMA_ELEMENT_NAME,
                                          singular = "Training Configuration",
                                          plural = "Training Configurations",
-                                         code = "CTC"),
+                                         code = "TRC"),
                           @XnatDataModel(value = ClaraTrainsession.SCHEMA_ELEMENT_NAME,
-                                         singular = "Clara Training Run",
-                                         plural = "Clara Training Runs",
-                                         code = "CTR"),
+                                         singular = "Training Run",
+                                         plural = "Training Runs",
+                                         code = "TRR"),
                           @XnatDataModel(value = ClaraModel.SCHEMA_ELEMENT_NAME,
-                                         singular = "Clara Model",
-                                         plural = "Clara Models",
-                                         code = "CM")},
+                                         singular = "Model",
+                                         plural = "Models",
+                                         code = "MDL")},
             logConfigurationFile = "clara-plugin-logback.xml")
 @ComponentScan({"org.nrg.xft.serializers",
                 "org.nrg.xnatx.plugins.clara.preferences",

@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnatx.plugins.clara.rest.ClaraConfigurationApi
+ * Machine Learning Plugin: org.nrg.xnatx.plugins.clara.rest.MlConfigurationApi
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -51,15 +51,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-@Api("Clara Training Configuration Management API")
+@Api(description = "Machine Learning Training Configuration API")
 @XapiRestController
-@RequestMapping(value = "/clara/config")
+@RequestMapping(value = "/ml/config")
 @Getter(PROTECTED)
 @Accessors(prefix = "_")
 @Slf4j
-public class ClaraConfigurationApi extends AbstractClaraRestController {
+public class MlConfigurationApi extends AbstractMlRestController {
     @Autowired
-    protected ClaraConfigurationApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraConfigurationService service, final DatasetCollectionService collections) {
+    protected MlConfigurationApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraConfigurationService service, final DatasetCollectionService collections) {
         super(userManagementService, roleHolder, template);
         _service = service;
         _collections = collections;

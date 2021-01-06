@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: ml-siteAdmin.js
+ * Machine Learning Plugin: ml-siteAdmin.js
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -8,7 +8,7 @@
  */
 
 /*!
- * Site-wide Admin UI functions for Clara UI
+ * Site-wide Admin UI functions for Machine Learning UI
  */
 
 console.log('ml-siteAdmin.js');
@@ -73,7 +73,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     };
 
     /* =================== *
-     * DISPLAY CLARA PREFS *
+     *  DISPLAY ML PREFS   *
      * =================== */
 
     var prefs;
@@ -89,7 +89,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     }
 
     function prefsUrl(pref){
-        var url =  (pref) ? "/xapi/clara/prefs/"+pref : "/xapi/clara/prefs";
+        var url =  (pref) ? "/xapi/ml/prefs/"+pref : "/xapi/ml/prefs";
         return XNAT.url.rootUrl(url);
     }
 
@@ -102,7 +102,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             var val = prefsPanel.find('input[name='+k+']').val().toString();
             prefs.list[k] = val;
             XNAT.xhr.putJSON({
-                url: csrfUrl('/xapi/clara/prefs/'+k),
+                url: csrfUrl('/xapi/ml/prefs/'+k),
                 data: val,
                 fail: function(e){
                     console.warn(e);

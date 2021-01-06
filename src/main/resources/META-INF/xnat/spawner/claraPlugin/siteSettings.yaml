@@ -31,4 +31,4 @@ siteMlPrefsPanel:
         siteMlPrefsContainer:
             tag: "div#site-ml-prefs-container"
         siteMlPrefsScript:
-            tag: script|src="/scripts/xnat/plugin/clara/ml-siteAdmin.js"
+            tag: script|src="/scripts/xnat/plugin/ml/ml-siteAdmin.js"

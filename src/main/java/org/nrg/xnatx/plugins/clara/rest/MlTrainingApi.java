@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnatx.plugins.clara.rest.ClaraTrainingApi
+ * Machine Learning Plugin: org.nrg.xnatx.plugins.clara.rest.MlTrainingApi
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -59,15 +59,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-@Api("Clara Training Management API")
+@Api(description = "Machine Learning Training Run API")
 @XapiRestController
-@RequestMapping(value = "/clara/train")
+@RequestMapping(value = "/ml/train")
 @Getter(PROTECTED)
 @Accessors(prefix = "_")
 @Slf4j
-public class ClaraTrainingApi extends AbstractClaraRestController {
+public class MlTrainingApi extends AbstractMlRestController {
     @Autowired
-    protected ClaraTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraProcessingService service, final ClaraModelService models) {
+    protected MlTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraProcessingService service, final ClaraModelService models) {
         super(userManagementService, roleHolder, template);
         _service = service;
         _models = models;
@@ -194,7 +194,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         getService().annotateSession(getSessionUser(), project, idOrLabel, notes);
     }
 
-    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Clara training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
+    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Machine Learning training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -206,7 +206,7 @@ public class ClaraTrainingApi extends AbstractClaraRestController {
         return getService().retrieveTrainingSession(getSessionUser(), sessionId);
     }
 
-    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Clara training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
+    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Machine Learning training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),

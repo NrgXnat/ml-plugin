@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnat.turbine.modules.screens.TrainingDashboard
+ * Machine Learning Plugin: org.nrg.xnat.turbine.modules.screens.TrainingDashboard
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved

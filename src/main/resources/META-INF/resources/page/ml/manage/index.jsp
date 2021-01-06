@@ -3,7 +3,7 @@
 <%@ taglib prefix="pg" tagdir="/WEB-INF/tags/page" %>
 
 <%--
-  ~ Clara Plugin: index.jsp
+  ~ Machine Learning Plugin: index.jsp
   ~ XNAT http://www.xnat.org
   ~ Copyright (c) 2005-2020, Washington University School of Medicine
   ~ All Rights Reserved

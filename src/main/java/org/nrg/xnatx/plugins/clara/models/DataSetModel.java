@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnatx.plugins.clara.models.DataSetModel
+ * Machine Learning Plugin: org.nrg.xnatx.plugins.clara.models.DataSetModel
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved

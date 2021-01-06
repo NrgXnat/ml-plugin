@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnatx.plugins.clara.exceptions.ClaraException
+ * Machine Learning Plugin: org.nrg.xnatx.plugins.clara.exceptions.ClaraException
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved

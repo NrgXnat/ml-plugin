@@ -4,7 +4,7 @@
 <%@ taglib prefix="pg" tagdir="/WEB-INF/tags/page" %>
 
 <%--
-  ~ Clara Plugin: content.jsp
+  ~ Machine Learning Plugin: content.jsp
   ~ XNAT http://www.xnat.org
   ~ Copyright (c) 2005-2020, Washington University School of Medicine
   ~ All Rights Reserved
@@ -25,21 +25,21 @@
     <c:when test="${userHelper.canDelete('xnat:subjectData/project', projectId)}">
         <script>window.userCanEdit = true</script>
         <%-- if an 'id' param is passed, use its value to edit specified project data --%>
-        <header id="manage-clara-header" class="hidden">
+        <header id="manage-ml-header" class="hidden">
             <h2 class="pull-left" style="margin:0 0 20px 0;font-size:16px;">
-                Manage Clara for <span class="project-link"></span>
+                Manage Machine Learning for <span class="project-link"></span>
             </h2>
             <div class="clearfix"></div>
         </header>
 
         <div id="page-body">
             <div class="pad">
-                <div id="manage-clara-page" class="settings-tabs">
+                <div id="manage-ml-page" class="settings-tabs">
                         <%-- show an error if the project isn't specified in the query string or url hash --%>
                     <div id="project-not-specified" class="error hidden">Project not specified.</div>
 
                         <%-- show an error if the project data is not returned from the rest call --%>
-                    <div id="project-data-error" class="error hidden">Clara configuration for "<span class="project-id"></span>" project not found.</div>
+                    <div id="project-data-error" class="error hidden">Machine Learning configuration for "<span class="project-id"></span>" project not found.</div>
 
                     <div id="project-settings-tabs">
                         <div class="content-tabs xnat-tab-container hidden">

@@ -8,8 +8,8 @@
 #set($userHelper = $data.getSession().getAttribute("userHelper"))
 #if($userHelper.isOwner($project.getId()) || $turbineUtils.isSiteAdmin($user))
 <li class="yuimenuitem hidden" id="project-manage-clara-action">
-    #set ($claraAdminUri = $content.getURI("/app/template/Page.vm?view=clara/manage&id=$project.getId()"))
-    <a href="$claraAdminUri">Manage Clara</a>
+    #set ($claraAdminUri = $content.getURI("/app/template/Page.vm?view=ml/manage&id=$project.getId()"))
+    <a href="$claraAdminUri">Manage ML Settings</a>
 </li>
 
 #end

@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnatx.plugins.clara.rest.ClaraModelsApi
+ * Machine Learning Plugin: org.nrg.xnatx.plugins.clara.rest.MlModelsApi
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -63,15 +63,15 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-@Api("Clara Model Management API")
+@Api(description = "Machine Learning Model API")
 @XapiRestController
-@RequestMapping(value = "/clara/models")
+@RequestMapping(value = "/ml/models")
 @Getter(PROTECTED)
 @Accessors(prefix = "_")
 @Slf4j
-public class ClaraModelsApi extends AbstractClaraRestController {
+public class MlModelsApi extends AbstractMlRestController {
     @Autowired
-    protected ClaraModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final SiteConfigPreferences preferences, final ClaraModelService service) {
+    protected MlModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final SiteConfigPreferences preferences, final ClaraModelService service) {
         super(userManagementService, roleHolder, template);
         _archivePath = preferences.getArchivePath();
         _service = service;

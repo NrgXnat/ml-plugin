@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: ml-manageModels.js
+ * Machine Learning Plugin: ml-manageModels.js
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -87,7 +87,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     projectModels.installedModels = [];
 
     var getModelsUrl = function(){
-        return rootUrl("/xapi/clara/models/"+projectId);
+        return rootUrl("/xapi/ml/models/"+projectId);
     };
     var getModelResourcesUrl = function(id,label){
         // return rootUrl("/data/experiments/"+id+"/resources/"+label+"/files?format=json")
@@ -99,7 +99,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         return spawn('button.btn.btn-sm.primary.launchModel', {
             onclick: function(e){
                 e.preventDefault();
-                XNAT.plugin.ml.claraTrain.openDialog(presets);
+                XNAT.plugin.ml.trainingRun.openDialog(presets);
             }
         }, 'Launch Training');
     }
@@ -162,7 +162,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                     action: function(){
                         xmodal.loading.open({title: 'Deleting Model...'});
                         XNAT.xhr.ajax({
-                            url: csrfUrl('/xapi/clara/models/model/'+model.id),
+                            url: csrfUrl('/xapi/ml/models/model/'+model.id),
                             method: 'DELETE',
                             success: function(){
                                 xmodal.loading.close();
@@ -233,11 +233,11 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
     projectModels.init = projectModels.refresh = function(refresh){
         refresh = refresh || false;
-        var $modelList = $('div#proj-clara-model-list-container');
+        var $modelList = $('div#proj-model-list-container');
 
         // attempt to get prefs, then build model list
         XNAT.xhr.getJSON({
-            url: restUrl('/xapi/clara/prefs'),
+            url: restUrl('/xapi/ml/prefs'),
             success: function(data){
                 projectModels.prefs = data;
                 projectModels.buildList($modelList, projectTrainingRuns.init);
@@ -320,7 +320,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                             xmodal.loading.open('Installing Model...');
 
                             var postModel = XNAT.xhr.post({
-                                url: rootUrl('/xapi/clara/models/model/' + projectId + '/' + modelName),
+                                url: rootUrl('/xapi/ml/models/model/' + projectId + '/' + modelName),
                                 data: (new FormData(fileForm)),
                                 cache: false,
                                 contentType: false,
@@ -367,10 +367,10 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     projectTrainingRuns.list = [];
 
     var getTrainingRunsUrl = function(){
-        return rootUrl("/xapi/clara/train/project/"+projectId);
+        return rootUrl("/xapi/ml/train/project/"+projectId);
     };
     var getTrainingRunUrl = function(id){
-        return rootUrl("/xapi/clara/train/project/"+projectId+"/"+id);
+        return rootUrl("/xapi/ml/train/project/"+projectId+"/"+id);
     };
     var liveTrainingViewUrl = function(id){
         return window.location.origin + rootUrl('/training/'+id+'-live'+'/')
@@ -494,7 +494,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     }
     projectTrainingRuns.viewTensorBoard = function(sessionId){
         // check for the existence of the tensorboard command
-        var tbCommands = XNAT.plugin.ml.claraTrain.commands
+        var tbCommands = XNAT.plugin.ml.trainingRun.commands
                              .filter(function(command){ return command['wrapper-name'] === "tensorboard-session" });
 
         if (!tbCommands.length) {
@@ -617,7 +617,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
         // initialize the table - we'll add to it below
         var ptrTable = XNAT.table({
-            className: 'clara-project-training-runs xnat-table',
+            className: 'project-training-runs xnat-table',
             style: { width: '100%' }
         });
 
@@ -806,7 +806,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
 
                         XNAT.xhr.ajax({
                             method: 'POST',
-                            url: csrfUrl('/xapi/clara/train/'+formInputs.sessionId+'/createModel/'+formInputs.project+'/'+formInputs.label)+'&useBestModel='+formInputs.useBestModel,
+                            url: csrfUrl('/xapi/ml/train/'+formInputs.sessionId+'/createModel/'+formInputs.project+'/'+formInputs.label)+'&useBestModel='+formInputs.useBestModel,
                             fail: function(e){
                                 xmodal.loading.close();
                                 errorHandler(e,"Could Not Create New Model")

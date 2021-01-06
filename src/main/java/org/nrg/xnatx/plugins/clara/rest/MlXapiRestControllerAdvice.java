@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnatx.plugins.clara.rest.ClaraXapiRestControllerAdvice
+ * Machine Learning Plugin: org.nrg.xnatx.plugins.clara.rest.MlXapiRestControllerAdvice
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @ControllerAdvice(annotations = XapiRestController.class)
 @Slf4j
-public class ClaraXapiRestControllerAdvice {
+public class MlXapiRestControllerAdvice {
     @ExceptionHandler(ClaraException.class)
     public ResponseEntity<?> handleClaraException(final HttpServletRequest request, final ClaraException exception) {
         final String     message     = exception.getMessage();

@@ -1,5 +1,5 @@
 /*
- * Clara Plugin: org.nrg.xnatx.plugins.clara.rest.AbstractClaraRestController
+ * Machine Learning Plugin: org.nrg.xnatx.plugins.clara.rest.AbstractMlRestController
  * XNAT http://www.xnat.org
  * Copyright (c) 2005-2020, Washington University School of Medicine
  * All Rights Reserved
@@ -25,8 +25,8 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 @Getter(AccessLevel.PROTECTED)
 @Accessors(prefix = "_")
-public class AbstractClaraRestController extends AbstractXapiRestController {
-    protected AbstractClaraRestController(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template) {
+public class AbstractMlRestController extends AbstractXapiRestController {
+    protected AbstractMlRestController(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template) {
         super(userManagementService, roleHolder);
         _template = template;
     }
