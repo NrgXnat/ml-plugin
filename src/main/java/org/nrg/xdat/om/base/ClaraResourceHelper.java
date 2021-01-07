@@ -9,13 +9,6 @@
 
 package org.nrg.xdat.om.base;
 
-import java.nio.file.Path;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.XDAT;
@@ -25,10 +18,19 @@ import org.nrg.xdat.om.XnatExperimentdata;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xft.security.UserI;
+import org.nrg.xnat.helpers.resource.XnatResourceInfoMap;
 import org.nrg.xnat.helpers.uri.UriParserUtils;
 import org.nrg.xnat.services.archive.CatalogService;
 import org.nrg.xnatx.plugins.clara.exceptions.ClaraException;
 import org.springframework.core.io.InputStreamSource;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
 @Slf4j
 public class ClaraResourceHelper<T extends XnatExperimentdataI> {
@@ -128,7 +130,9 @@ public class ClaraResourceHelper<T extends XnatExperimentdataI> {
                 inserted = _catalogService.insertResourceCatalog(user, archiveUri, resource);
                 log.info("User {} inserted resource catalog {} for experiment {} at URI {}", user.getUsername(), inserted.getUri(), _experiment.getId(), archiveUri);
             } else {
-                inserted = _catalogService.insertResourceStreams(user, resource, references);
+                XnatResourceInfoMap xnatResourceInfoMap = new XnatResourceInfoMap(references);
+                xnatResourceInfoMap.setDefaultExtractCompressedResource(true);
+                inserted = _catalogService.insertResourceStreams(user, resource, xnatResourceInfoMap);
                 log.info("User {} inserted resource catalog {} for experiment {} with resources: {}", user.getUsername(), inserted.getUri(), _experiment.getId(), StringUtils.join(references.keySet(), ", "));
             }
             return inserted;
