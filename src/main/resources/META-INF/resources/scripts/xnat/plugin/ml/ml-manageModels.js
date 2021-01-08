@@ -84,7 +84,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     XNAT.plugin.ml.projectModels = projectModels =
         getObject(XNAT.plugin.ml.projectModels || {});
 
-    projectModels.installedModels = [];
+    projectModels.installedModels = [], projectModels.modelNames = [];
 
     var getModelsUrl = function(){
         return rootUrl("/xapi/ml/models/"+projectId);
@@ -190,10 +190,12 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             success: function (data) {
                 // empty array if it was previously populated
                 projectModels.installedModels = [];
+                projectModels.modelNames = [];
 
                 var modelIndex = Object.keys(data);
                 modelIndex.forEach(function (k) {
                     projectModels.installedModels.push({"id": k, "label": data[k], "files": [], "training": []});
+                    projectModels.modelNames.push(data[k]);
                 });
                 projectModels.installedModels.sort(function(a,b){ return (a.id > b.id)? -1: 1 });
 
@@ -305,6 +307,14 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                             var modelName = modelNameInput.value.replace(/([!@#$%^&*\'\"\[\]]|\-|\s)+/g,'_'); // replace all spaces and special chars
                             if (!modelName) {
                                 XNAT.dialog.message('Error', 'The Model Name is required');
+                                modelNameInput.classList.add('error');
+                                modelNameInput.classList.add('invalid');
+                                return false;
+                            }
+
+                            if (XNAT.plugin.ml.projectModels.modelNames.indexOf(modelName) >= 0) {
+                                // prevent saving a model with a duplicate name
+                                XNAT.dialog.message('Error', 'The Model Name cannot duplicate an existing model in this '+XNAT.app.displayNames.singular.project.toLowerCase()+'.');
                                 modelNameInput.classList.add('error');
                                 modelNameInput.classList.add('invalid');
                                 return false;
@@ -498,7 +508,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                              .filter(function(command){ return command['wrapper-name'] === "tensorboard-session" });
 
         if (!tbCommands.length) {
-            XNAT.dialog.message('This '+XNAT.app.displayNames.singular.project+ ' needs the "tensorboard-session" command enabled.');
+            XNAT.dialog.message('This '+XNAT.app.displayNames.singular.project.toLowerCase()+ ' needs the "tensorboard-session" command enabled.');
             return false;
         }
         else {
