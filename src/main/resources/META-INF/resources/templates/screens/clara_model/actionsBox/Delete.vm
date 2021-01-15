@@ -17,16 +17,16 @@
         #if($project)
 
         #else
-            #set($project=$om.getProject())
+            #set($project=$om.project)
         #end
         var _a = [];
         _a.push({
-            label: window.available_elements_getByName('$om.getXSIType()').singular + ' $!om.getLabel() ($!om.getId())',
-            ru: '/REST/projects/$project/experiments/$om.getId()',
+            label: window.available_elements_getByName('$om.xSIType').singular + ' $!om.label ($!om.id)',
+            ru: '/REST/projects/$project/experiments/$om.id',
             canRead: #if($om.canRead($user)) true #else false #end,
             checked: true,
-            xsiType: window.available_elements_getByName("$om.getXSIType()").singular,
-            date: "$!om.getDate()",
+            xsiType: window.available_elements_getByName("$om.xSIType").singular,
+            date: "$!om.insertDate",
             primary_label: "$!om.getIdentifier($project)",
             redirect: document.referrer  // go to last visited page.
         });

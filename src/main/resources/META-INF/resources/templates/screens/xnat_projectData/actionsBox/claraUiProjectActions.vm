@@ -1,4 +1,4 @@
-#if($data.getSession().getAttribute("userHelper").canDelete("xnat:subjectData/project",$om.getId()))
+#if($data.getSession().getAttribute("userHelper").canDelete("xnat:subjectData/project",$om.id))
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/actionsBox/claraUiProjectActions.vm -->
 <!-- Sequence: 99 -->
 

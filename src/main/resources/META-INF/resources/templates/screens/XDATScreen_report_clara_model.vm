@@ -10,7 +10,7 @@
 #if($project)
 
 #else
-    #set($project=$om.getProject())
+    #set($project=$om.project)
 #end
 #parse("/screens/reportPageActionEnablers.vm")
 

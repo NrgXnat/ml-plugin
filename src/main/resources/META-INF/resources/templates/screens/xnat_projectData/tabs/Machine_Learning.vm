@@ -1,4 +1,4 @@
-#if($data.getSession().getAttribute("userHelper").canDelete("xnat:subjectData/project",$om.getId()))
+#if($data.getSession().getAttribute("userHelper").canDelete("xnat:subjectData/project",$om.id))
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
 <!-- title: Machine Learning -->
 <div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">

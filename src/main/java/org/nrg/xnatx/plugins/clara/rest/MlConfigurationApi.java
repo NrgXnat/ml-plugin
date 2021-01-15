@@ -51,7 +51,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-@Api(description = "Machine Learning Training Configuration API")
+@Api("Machine Learning Training Configuration API")
 @XapiRestController
 @RequestMapping(value = "/ml/config")
 @Getter(PROTECTED)

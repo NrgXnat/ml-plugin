@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
-@Api(description = "Machine Learning Preferences API")
+@Api("Machine Learning Preferences API")
 @XapiRestController
 @RequestMapping(value = "/ml/prefs")
 @Slf4j

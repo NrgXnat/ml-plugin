@@ -63,7 +63,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-@Api(description = "Machine Learning Model API")
+@Api("Machine Learning Model API")
 @XapiRestController
 @RequestMapping(value = "/ml/models")
 @Getter(PROTECTED)
