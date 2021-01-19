@@ -22,12 +22,12 @@ siteMlPrefsPanel:
     kind: panel
     label: XNAT ML Prefs
     contents:
-        siteMlPrefsMessage:
-            tag: div.message
-            contents: >
-                This panel displays all default preferences associated with
-                running Machine Learning training, but does not currently let you set
-                new values for these preferences.
+#        siteMlPrefsMessage:
+#            tag: div.message
+#            contents: >
+#                This panel displays all default preferences associated with
+#                running Machine Learning training, but does not currently let you set
+#                new values for these preferences.
         siteMlPrefsContainer:
             tag: "div#site-ml-prefs-container"
         siteMlPrefsScript:

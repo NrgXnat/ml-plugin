@@ -160,7 +160,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             footer.append(
                 spawn('!',[
                     spawn(
-                        'button.primary.pull-right.submit-dxm-settings',
+                        'button.btn.primary.pull-right',
                         {onclick: XNAT.plugin.ml.prefs.saveChanges },
                         'Save Changes'
                     ),
