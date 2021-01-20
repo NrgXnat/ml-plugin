@@ -11,24 +11,13 @@ package org.nrg.xnatx.plugins.clara.rest;
 
 import static java.util.stream.Collectors.toMap;
 import static lombok.AccessLevel.PROTECTED;
-import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-import static org.springframework.http.MediaType.APPLICATION_XML_VALUE;
-import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
-import static org.springframework.web.bind.annotation.RequestMethod.DELETE;
-import static org.springframework.web.bind.annotation.RequestMethod.GET;
-import static org.springframework.web.bind.annotation.RequestMethod.POST;
-import static org.springframework.web.bind.annotation.RequestMethod.PUT;
+import static org.springframework.http.MediaType.*;
+import static org.springframework.web.bind.annotation.RequestMethod.*;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
-import java.io.File;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nonnull;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +26,7 @@ import org.nrg.framework.annotations.XapiRestController;
 import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
+import org.nrg.xapi.rest.AbstractExperimentXapiRestController;
 import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xdat.om.XnatResourcecatalog;
@@ -44,6 +34,8 @@ import org.nrg.xdat.preferences.SiteConfigPreferences;
 import org.nrg.xdat.security.helpers.AccessLevel;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
+import org.nrg.xft.exception.ElementNotFoundException;
+import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xnat.utils.CatalogUtils;
 import org.nrg.xnat.web.http.AbstractZipStreamingResponseBody;
 import org.nrg.xnat.web.http.CatalogZipStreamingResponseBody;
@@ -55,13 +47,16 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+
+import javax.annotation.Nonnull;
+import java.io.File;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Api("Machine Learning Model API")
 @XapiRestController
@@ -69,10 +64,10 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 @Getter(PROTECTED)
 @Accessors(prefix = "_")
 @Slf4j
-public class MlModelsApi extends AbstractMlRestController {
+public class MlModelsApi extends AbstractExperimentXapiRestController<ClaraModel> {
     @Autowired
-    protected MlModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final SiteConfigPreferences preferences, final ClaraModelService service) {
-        super(userManagementService, roleHolder, template);
+    protected MlModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final SiteConfigPreferences preferences, final ClaraModelService service) throws ElementNotFoundException, XFTInitException, IllegalAccessException, NoSuchFieldException {
+        super(template, userManagementService, roleHolder);
         _archivePath = preferences.getArchivePath();
         _service = service;
     }
@@ -83,10 +78,10 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "{project}", produces = APPLICATION_JSON_VALUE, method = GET, restrictTo = AccessLevel.Read)
+    @XapiRequestMapping(value = "{projectId}", produces = APPLICATION_JSON_VALUE, method = GET, restrictTo = AccessLevel.Read)
     @ResponseBody
-    public Map<String, String> getModels(final @PathVariable String project) throws NotFoundException, InsufficientPrivilegesException {
-        return getService().retrieveClaraModels(getSessionUser(), project);
+    public Map<String, String> getModels(final @PathVariable String projectId) throws NotFoundException, InsufficientPrivilegesException {
+        return getService().retrieveClaraModels(getSessionUser(), projectId);
     }
 
     @ApiOperation(value = "Create project model.", response = ClaraModel.class)
@@ -95,10 +90,10 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{label}", produces = APPLICATION_XML_VALUE, method = POST)
+    @XapiRequestMapping(value = "model/{projectId}/{label}", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public String createModel(final @PathVariable String project, final @PathVariable String label) {
-        return getService().createClaraModel(getSessionUser(), project, label).getId();
+    public String createModel(final @PathVariable String projectId, final @PathVariable String label) {
+        return getService().createClaraModel(getSessionUser(), projectId, label).getId();
     }
 
     @ApiOperation(value = "Create project model.", response = ClaraModel.class)
@@ -107,10 +102,10 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = POST)
+    @XapiRequestMapping(value = "model/{projectId}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public String createModel(final @PathVariable String project, final @PathVariable String label, final @RequestParam("modelFile") MultipartFile[] modelFile) {
-        return getService().createClaraModel(getSessionUser(), project, label, getSourcesForMultipartFiles(modelFile)).getId();
+    public String createModel(final @PathVariable String projectId, final @PathVariable String label, final @RequestParam("modelFile") MultipartFile[] modelFile) {
+        return getService().createClaraModel(getSessionUser(), projectId, label, getSourcesForMultipartFiles(modelFile)).getId();
     }
 
     @ApiOperation(value = "Create project model with resources from uploaded zip file.", response = ClaraModel.class)
@@ -119,10 +114,10 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{label}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = POST)
+    @XapiRequestMapping(value = "model/{projectId}/{label}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public String createModel(final @PathVariable String project, final @PathVariable String label, @RequestBody final Map<String, File> modelFiles) {
-        return getService().createClaraModel(getSessionUser(), project, label, getModelFileResourceMap(modelFiles)).getId();
+    public String createModel(final @PathVariable String projectId, final @PathVariable String label, @RequestBody final Map<String, File> modelFiles) {
+        return getService().createClaraModel(getSessionUser(), projectId, label, getModelFileResourceMap(modelFiles)).getId();
     }
 
     @ApiOperation(value = "Get model with the indicated ID.", response = ClaraModel.class)
@@ -143,10 +138,10 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
+    @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public ClaraModel getModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveClaraModel(getSessionUser(), project, idOrLabel);
+    public ClaraModel getModel(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().retrieveClaraModel(getSessionUser(), projectId, idOrLabel);
     }
 
     @ApiOperation(value = "Get data for the model with the indicated ID.", response = StreamingResponseBody.class)
@@ -168,10 +163,10 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "data/{project}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
+    @XapiRequestMapping(value = "data/{projectId}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public ResponseEntity<StreamingResponseBody> getModelData(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getStreamingModelData(getService().retrieveClaraModel(getSessionUser(), project, idOrLabel));
+    public ResponseEntity<StreamingResponseBody> getModelData(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getStreamingModelData(getService().retrieveClaraModel(getSessionUser(), projectId, idOrLabel));
     }
 
     @ApiOperation(value = "Update model.", response = ClaraModel.class)
@@ -183,7 +178,7 @@ public class MlModelsApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "model/{modelId}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String modelId, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
-        validateExperiment(modelId, model);
+        validateEntityId(modelId, model);
         return getService().updateClaraModel(getSessionUser(), model);
     }
 
@@ -193,10 +188,10 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
-        validateExperiment(project, idOrLabel, model);
+    public ClaraModel updateModel(final @PathVariable String projectid, final @PathVariable String idOrLabel, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
+        validateEntityId(projectid, idOrLabel, model);
         return getService().updateClaraModel(getSessionUser(), model);
     }
 
@@ -209,7 +204,7 @@ public class MlModelsApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "model/{modelId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String modelId, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
-        validateExperiment(modelId, ClaraModel.SCHEMA_ELEMENT_NAME);
+        validateId(modelId);
         return getService().updateClaraModel(getSessionUser(), modelId, getSourcesForMultipartFiles(modelFile));
     }
 
@@ -222,7 +217,7 @@ public class MlModelsApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "model/{modelId}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraModel updateModel(final @PathVariable String modelId, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
-        validateExperiment(modelId, ClaraModel.SCHEMA_ELEMENT_NAME);
+        validateId(modelId);
         return getService().updateClaraModel(getSessionUser(), modelId, getModelFileResourceMap(modelFiles));
     }
 
@@ -232,11 +227,11 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
-        validateExperiment(project, idOrLabel, ClaraModel.SCHEMA_ELEMENT_NAME);
-        return getService().updateClaraModel(getSessionUser(), project, idOrLabel, getSourcesForMultipartFiles(modelFile));
+    public ClaraModel updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
+        validateId(projectId, idOrLabel);
+        return getService().updateClaraModel(getSessionUser(), projectId, idOrLabel, getSourcesForMultipartFiles(modelFile));
     }
 
     @ApiOperation(value = "Update data for the specified model.", response = ClaraModel.class)
@@ -245,11 +240,11 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = PUT)
+    @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraModel updateModel(final @PathVariable String project, final @PathVariable String idOrLabel, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
-        validateExperiment(project, idOrLabel, ClaraModel.SCHEMA_ELEMENT_NAME);
-        return getService().updateClaraModel(getSessionUser(), project, idOrLabel, getModelFileResourceMap(modelFiles));
+    public ClaraModel updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
+        validateId(projectId, idOrLabel);
+        return getService().updateClaraModel(getSessionUser(), projectId, idOrLabel, getModelFileResourceMap(modelFiles));
     }
 
     @ApiOperation(value = "Delete model with the specified ID.")
@@ -269,9 +264,9 @@ public class MlModelsApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced model."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "model/{project}/{idOrLabel}", method = DELETE)
-    public void deleteModel(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        getService().deleteClaraModel(getSessionUser(), project, idOrLabel);
+    @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", method = DELETE)
+    public void deleteModel(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        getService().deleteClaraModel(getSessionUser(), projectId, idOrLabel);
     }
 
     @Nonnull

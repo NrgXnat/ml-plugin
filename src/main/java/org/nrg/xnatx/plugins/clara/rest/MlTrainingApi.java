@@ -40,12 +40,15 @@ import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
+import org.nrg.xapi.rest.AbstractExperimentXapiRestController;
 import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.ClaraTrainsession;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
+import org.nrg.xft.exception.ElementNotFoundException;
+import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xnatx.plugins.clara.models.LaunchTrainingRequestData;
 import org.nrg.xnatx.plugins.clara.services.ClaraModelService;
 import org.nrg.xnatx.plugins.clara.services.ClaraProcessingService;
@@ -65,10 +68,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Getter(PROTECTED)
 @Accessors(prefix = "_")
 @Slf4j
-public class MlTrainingApi extends AbstractMlRestController {
+public class MlTrainingApi extends AbstractExperimentXapiRestController<ClaraTrainsession> {
     @Autowired
-    protected MlTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraProcessingService service, final ClaraModelService models) {
-        super(userManagementService, roleHolder, template);
+    protected MlTrainingApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraProcessingService service, final ClaraModelService models) throws ElementNotFoundException, XFTInitException, IllegalAccessException, NoSuchFieldException {
+        super(template, userManagementService, roleHolder);
         _service = service;
         _models = models;
     }
@@ -90,10 +93,10 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find specified project."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, Map<String, Object>> getTrainingSessions(final @PathVariable String project) throws NotFoundException, InsufficientPrivilegesException {
-        return getService().retrieveTrainingSessions(getSessionUser(), project);
+    public Map<String, Map<String, Object>> getTrainingSessions(final @PathVariable String projectId) throws NotFoundException, InsufficientPrivilegesException {
+        return getService().retrieveTrainingSessions(getSessionUser(), projectId);
     }
 
     @ApiOperation(value = "Get map of training sessions organized by status for the specified project.", notes = "The value for status can include multiple statuses separated by commas, e.g. \".../status/failed,successful\".", response = String.class, responseContainer = "Map")
@@ -102,10 +105,10 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find specified project."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/status/{statuses}", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}/status/{statuses}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, Map<String, Map<String, Object>>> getTrainingSessions(final @PathVariable String project, final @PathVariable String statuses) throws NotFoundException, InsufficientPrivilegesException {
-        return getService().findSessionsByStatus(getSessionUser(), project, StringUtils.split(statuses, ","));
+    public Map<String, Map<String, Map<String, Object>>> getTrainingSessions(final @PathVariable String projectId, final @PathVariable String statuses) throws NotFoundException, InsufficientPrivilegesException {
+        return getService().findSessionsByStatus(getSessionUser(), projectId, StringUtils.split(statuses, ","));
     }
 
     @ApiOperation(value = "Launch training session.", notes = "This call returns the ID of the training session instance. That ID can be used to retrieve the status of the training session.", response = String.class)
@@ -138,10 +141,10 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/queue", produces = APPLICATION_XML_VALUE, method = POST)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/queue", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public ClaraTrainsession queueTraining(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException, DataFormatException {
-        return getService().queueTrainingSession(getSessionUser(), project, idOrLabel);
+    public ClaraTrainsession queueTraining(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException, DataFormatException {
+        return getService().queueTrainingSession(getSessionUser(), projectId, idOrLabel);
     }
 
     @ApiOperation(value = "Annotate training session.", response = String.class)
@@ -175,10 +178,10 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/annotate", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/annotate", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public String getTrainingSessionAnnotation(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().getSessionAnnotation(getSessionUser(), project, idOrLabel);
+    public String getTrainingSessionAnnotation(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().getSessionAnnotation(getSessionUser(), projectId, idOrLabel);
     }
 
     @ApiOperation(value = "Annotate training session.", response = String.class)
@@ -187,11 +190,11 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/annotate", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/annotate", produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public void annotateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody String notes)
+    public void annotateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody String notes)
             throws NotFoundException, DataFormatException {
-        getService().annotateSession(getSessionUser(), project, idOrLabel, notes);
+        getService().annotateSession(getSessionUser(), projectId, idOrLabel, notes);
     }
 
     @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Machine Learning training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = ClaraTrainsession.class)
@@ -212,10 +215,10 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public ClaraTrainsession getTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingSession(getSessionUser(), project, idOrLabel);
+    public ClaraTrainsession getTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().retrieveTrainingSession(getSessionUser(), projectId, idOrLabel);
     }
 
     @ApiOperation(value = "Update training session.", response = ClaraTrainsession.class)
@@ -227,7 +230,7 @@ public class MlTrainingApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{sessionId}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestBody ClaraTrainsession session) throws DataFormatException, NotFoundException {
-        validateExperiment(sessionId, session);
+        validateEntityId(sessionId, session);
         return getService().updateTrainingSession(getSessionUser(), session);
     }
 
@@ -237,10 +240,10 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody ClaraTrainsession session) throws DataFormatException, NotFoundException {
-        validateExperiment(project, idOrLabel, session);
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody ClaraTrainsession session) throws DataFormatException, NotFoundException {
+        validateEntityId(projectId, idOrLabel, session);
         return getService().updateTrainingSession(getSessionUser(), session);
     }
 
@@ -253,7 +256,7 @@ public class MlTrainingApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{sessionId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
-        validateExperiment(sessionId, session);
+        validateEntityId(sessionId, session);
         return getService().updateTrainingSession(getSessionUser(), session, parameters);
     }
 
@@ -263,10 +266,10 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
-        validateExperiment(project, idOrLabel, session);
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestParam ClaraTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
+        validateEntityId(projectId, idOrLabel, session);
         return getService().updateTrainingSession(getSessionUser(), session, parameters);
     }
 
@@ -279,7 +282,7 @@ public class MlTrainingApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{sessionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
     public ClaraTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
-        validateExperiment(sessionId, ClaraTrainsession.SCHEMA_ELEMENT_NAME);
+        validateId(sessionId);
         return getService().updateTrainingSession(getSessionUser(), getService().retrieveTrainingSession(getSessionUser(), sessionId), parameters);
     }
 
@@ -289,11 +292,11 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainsession updateTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
-        validateExperiment(project, idOrLabel, ClaraTrainsession.SCHEMA_ELEMENT_NAME);
-        return getService().updateTrainingSession(getSessionUser(), getService().retrieveTrainingSession(getSessionUser(), project, idOrLabel), parameters);
+    public ClaraTrainsession updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
+        validateId(projectId, idOrLabel);
+        return getService().updateTrainingSession(getSessionUser(), getService().retrieveTrainingSession(getSessionUser(), projectId, idOrLabel), parameters);
     }
 
     @ApiOperation(value = "Delete training session.")
@@ -313,9 +316,9 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", produces = APPLICATION_JSON_VALUE, method = DELETE)
-    public void deleteTrainingSession(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        getService().deleteTrainingSession(getSessionUser(), project, idOrLabel);
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", produces = APPLICATION_JSON_VALUE, method = DELETE)
+    public void deleteTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        getService().deleteTrainingSession(getSessionUser(), projectId, idOrLabel);
     }
 
     @ApiOperation(value = "Create a new model from an existing training session.")
@@ -324,9 +327,9 @@ public class MlTrainingApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training session."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "{sessionId}/createModel/{project}/{label}", method = POST)
+    @XapiRequestMapping(value = "{sessionId}/createModel/{projectId}/{label}", method = POST)
     @ResponseBody
-    public String createModel(final @PathVariable String sessionId, final @PathVariable String project, final @PathVariable String label,
+    public String createModel(final @PathVariable String sessionId, final @PathVariable String projectId, final @PathVariable String label,
                               @ApiParam("Indicates whether the best model should be used if it is different than the final model") @RequestParam(name = "useBestModel", required = false, defaultValue = "false") final boolean useBestModel) throws Exception {
         final ClaraTrainsession              existingSession = getService().retrieveTrainingSession(getSessionUser(), sessionId);
         final Map<String, InputStreamSource> sources         = new HashMap<>();
@@ -365,7 +368,7 @@ public class MlTrainingApi extends AbstractMlRestController {
             sources.put(newFilename, new InputStreamResource(new FileInputStream(fileToCopy)));
         }
 
-        return _models.createClaraModel(getSessionUser(), project, label, sources).getId();
+        return _models.createClaraModel(getSessionUser(), projectId, label, sources).getId();
     }
 
     private static String getLastBitFromUri(final String url) {

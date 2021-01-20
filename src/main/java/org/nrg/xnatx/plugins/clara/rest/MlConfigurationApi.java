@@ -10,21 +10,14 @@
 package org.nrg.xnatx.plugins.clara.rest;
 
 import static lombok.AccessLevel.PROTECTED;
-import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-import static org.springframework.http.MediaType.APPLICATION_XML_VALUE;
-import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
-import static org.springframework.web.bind.annotation.RequestMethod.DELETE;
-import static org.springframework.web.bind.annotation.RequestMethod.GET;
-import static org.springframework.web.bind.annotation.RequestMethod.POST;
-import static org.springframework.web.bind.annotation.RequestMethod.PUT;
+import static org.springframework.http.MediaType.*;
+import static org.springframework.web.bind.annotation.RequestMethod.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
-import java.util.List;
-import java.util.Map;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -35,21 +28,24 @@ import org.nrg.xapi.exceptions.DataFormatException;
 import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
+import org.nrg.xapi.rest.AbstractExperimentXapiRestController;
 import org.nrg.xapi.rest.XapiRequestMapping;
 import org.nrg.xdat.model.ClaraParameterizedconfigI;
 import org.nrg.xdat.om.ClaraParameterizedconfig;
 import org.nrg.xdat.om.ClaraTrainconfig;
+import org.nrg.xdat.om.SetsCollection;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
+import org.nrg.xft.exception.ElementNotFoundException;
+import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
 import org.nrg.xnatx.plugins.collection.services.DatasetCollectionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @Api("Machine Learning Training Configuration API")
 @XapiRestController
@@ -57,10 +53,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Getter(PROTECTED)
 @Accessors(prefix = "_")
 @Slf4j
-public class MlConfigurationApi extends AbstractMlRestController {
+public class MlConfigurationApi extends AbstractExperimentXapiRestController<ClaraTrainconfig> {
     @Autowired
-    protected MlConfigurationApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraConfigurationService service, final DatasetCollectionService collections) {
-        super(userManagementService, roleHolder, template);
+    protected MlConfigurationApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraConfigurationService service, final DatasetCollectionService collections) throws ElementNotFoundException, XFTInitException, IllegalAccessException, NoSuchFieldException {
+        super(template, userManagementService, roleHolder);
         _service = service;
         _collections = collections;
     }
@@ -82,10 +78,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find specified project."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, String> getTrainingConfigurations(final @PathVariable String project) throws NotFoundException, InsufficientPrivilegesException {
-        return getService().retrieveTrainingConfigurations(getSessionUser(), project);
+    public Map<String, String> getTrainingConfigurations(final @PathVariable String projectId) throws NotFoundException, InsufficientPrivilegesException {
+        return getService().retrieveTrainingConfigurations(getSessionUser(), projectId);
     }
 
     @ApiOperation(value = "Create new training configuration object and return the ID of the newly created object.", response = ClaraTrainconfig.class)
@@ -111,10 +107,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 404, message = "Couldn't find specified project."),
                    @ApiResponse(code = 409, message = "A training configuration with the same label already exists in the specified project."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{label}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = POST)
+    @XapiRequestMapping(value = "project/{projectId}/{label}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = POST)
     @ResponseBody
-    public ClaraTrainconfig createTrainingConfiguration(final @PathVariable String project, final @PathVariable String label, final @RequestBody ClaraTrainconfig configuration) throws ResourceAlreadyExistsException, DataFormatException {
-        configuration.setProject(project);
+    public ClaraTrainconfig createTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String label, final @RequestBody ClaraTrainconfig configuration) throws ResourceAlreadyExistsException, DataFormatException {
+        configuration.setProject(projectId);
         configuration.setLabel(label);
         return getService().createTrainingConfiguration(getSessionUser(), configuration);
     }
@@ -126,10 +122,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 404, message = "Couldn't find specified project."),
                    @ApiResponse(code = 409, message = "A training configuration with the same label already exists in the specified project."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = POST)
+    @XapiRequestMapping(value = "project/{projectId}/{label}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = POST)
     @ResponseBody
-    public ClaraTrainconfig createTrainingConfiguration(final @PathVariable String project, final @PathVariable String label, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterizable, final @RequestParam(required = false) JsonNode dataset) throws ResourceAlreadyExistsException, NotFoundException, DataFormatException {
-        final ClaraTrainconfig config = getClaraTrainconfigWithProperties(null, project, label, configuration, parameterizable, dataset);
+    public ClaraTrainconfig createTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String label, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterizable, final @RequestParam(required = false) JsonNode dataset) throws ResourceAlreadyExistsException, NotFoundException, DataFormatException {
+        final ClaraTrainconfig config = getClaraTrainconfigWithProperties(null, projectId, label, configuration, parameterizable, dataset);
         return getService().createTrainingConfiguration(getSessionUser(), config);
     }
 
@@ -151,10 +147,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration object."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = GET)
     @ResponseBody
-    public ClaraTrainconfig retrieveTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel);
+    public ClaraTrainconfig retrieveTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().retrieveTrainingConfiguration(getSessionUser(), projectId, idOrLabel);
     }
 
     @ApiOperation(value = "Get project training configuration template.", notes = "This returns the JSON training configuration template.", response = JsonNode.class)
@@ -175,10 +171,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/template", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/template", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public JsonNode retrieveTrainingConfigurationTemplate(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getConfiguration().getJsonTemplate();
+    public JsonNode retrieveTrainingConfigurationTemplate(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().retrieveTrainingConfiguration(getSessionUser(), projectId, idOrLabel).getConfiguration().getJsonTemplate();
     }
 
     @ApiOperation(value = "Get project training configuration parameters.", notes = "This returns the list of parameters for which the user can supply values when rendering the JSON training configuration template.", response = String.class, responseContainer = "Map")
@@ -199,10 +195,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, Map<String, String>> retrieveTrainingConfigurationParameters(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getConfiguration().getParameterValues();
+    public Map<String, Map<String, String>> retrieveTrainingConfigurationParameters(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().retrieveTrainingConfiguration(getSessionUser(), projectId, idOrLabel).getConfiguration().getParameterValues();
     }
 
     @ApiOperation(value = "Get training configuration dataset template.", notes = "This returns the JSON training configuration dataset template.", response = JsonNode.class)
@@ -223,10 +219,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/dataset/template", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/dataset/template", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public JsonNode retrieveTrainingConfigurationDatasetTemplate(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getDataset().getJsonTemplate();
+    public JsonNode retrieveTrainingConfigurationDatasetTemplate(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().retrieveTrainingConfiguration(getSessionUser(), projectId, idOrLabel).getDataset().getJsonTemplate();
     }
 
     @ApiOperation(value = "Get training configuration dataset parameters.", notes = "This returns the list of parameters for which the user can supply values when rendering the JSON training configuration dataset template.", response = String.class, responseContainer = "Map")
@@ -247,10 +243,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = GET)
     @ResponseBody
-    public Map<String, String> retrieveTrainingConfigurationDatasetParameters(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel).getDataset().getParameterMap();
+    public Map<String, String> retrieveTrainingConfigurationDatasetParameters(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        return getService().retrieveTrainingConfiguration(getSessionUser(), projectId, idOrLabel).getDataset().getParameterMap();
     }
 
     @ApiOperation(value = "Update training configuration.", response = ClaraTrainconfig.class)
@@ -262,7 +258,7 @@ public class MlConfigurationApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{id}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
     public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String id, final @RequestBody ClaraTrainconfig configuration) throws NotFoundException, DataFormatException {
-        validateExperiment(id, configuration);
+        validateEntityId(id, configuration);
         return getService().updateTrainingConfiguration(getSessionUser(), configuration);
     }
 
@@ -272,10 +268,10 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", consumes = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody ClaraTrainconfig configuration) throws NotFoundException, DataFormatException {
-        validateExperiment(project, idOrLabel, configuration);
+    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody ClaraTrainconfig configuration) throws NotFoundException, DataFormatException {
+        validateEntityId(projectId, idOrLabel, configuration);
         return getService().updateTrainingConfiguration(getSessionUser(), configuration);
     }
 
@@ -288,7 +284,7 @@ public class MlConfigurationApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{id}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
     public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String id, final @RequestParam(required = false) String label, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized, final @RequestParam(required = false) JsonNode dataset) throws NotFoundException, DataFormatException {
-        validateExperiment(id, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        validateId(id);
         final ClaraTrainconfig trainConfig = getClaraTrainconfigWithProperties(id, null, label, configuration, parameterized, dataset);
         return getService().updateTrainingConfiguration(getSessionUser(), trainConfig);
     }
@@ -299,11 +295,11 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "projects/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
+    @XapiRequestMapping(value = "projects/{projectId}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam(required = false) String label, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized, final @RequestParam(required = false) JsonNode dataset) throws NotFoundException, DataFormatException {
-        validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        final ClaraTrainconfig trainConfig = getClaraTrainconfigWithProperties(idOrLabel, project, label, configuration, parameterized, dataset);
+    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestParam(required = false) String label, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized, final @RequestParam(required = false) JsonNode dataset) throws NotFoundException, DataFormatException {
+        validateId(projectId, idOrLabel);
+        final ClaraTrainconfig trainConfig = getClaraTrainconfigWithProperties(idOrLabel, projectId, label, configuration, parameterized, dataset);
         return getService().updateTrainingConfiguration(getSessionUser(), trainConfig);
     }
 
@@ -313,11 +309,11 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized) throws NotFoundException, DataFormatException {
-        validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        return getService().updateTrainingConfiguration(getSessionUser(), project, idOrLabel, configuration, parameterized);
+    public ClaraTrainconfig updateTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestParam JsonNode configuration, final @RequestParam(required = false) List<String> parameterized) throws NotFoundException, DataFormatException {
+        validateId(projectId, idOrLabel);
+        return getService().updateTrainingConfiguration(getSessionUser(), projectId, idOrLabel, configuration, parameterized);
     }
 
     @ApiOperation(value = "Update project training configuration parameterizable properties.", response = ClaraTrainconfig.class)
@@ -329,7 +325,7 @@ public class MlConfigurationApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{id}/parameters", consumes = APPLICATION_JSON_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
     public ClaraTrainconfig updateTrainingConfigurationParameters(final @PathVariable String id, final @RequestBody List<String> parameterized) throws NotFoundException, DataFormatException {
-        validateExperiment(id, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        validateId(id);
         return getService().updateTrainingConfigurationParameters(getSessionUser(), id, parameterized);
     }
 
@@ -339,11 +335,11 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/parameters", consumes = APPLICATION_JSON_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/parameters", consumes = APPLICATION_JSON_VALUE, produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfigurationParameters(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody List<String> parameterized) throws NotFoundException, DataFormatException {
-        validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        return getService().updateTrainingConfigurationParameters(getSessionUser(), project, idOrLabel, parameterized);
+    public ClaraTrainconfig updateTrainingConfigurationParameters(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody List<String> parameterized) throws NotFoundException, DataFormatException {
+        validateId(projectId, idOrLabel);
+        return getService().updateTrainingConfigurationParameters(getSessionUser(), projectId, idOrLabel, parameterized);
     }
 
     @ApiOperation(value = "Update project training configuration dataset template.", notes = "This returns the updated JSON training configuration.", response = JsonNode.class)
@@ -355,7 +351,7 @@ public class MlConfigurationApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{id}/dataset/template", produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public ClaraTrainconfig updateTrainingConfigurationDatasetTemplate(final @PathVariable String id, final @RequestBody JsonNode template) throws NotFoundException, DataFormatException {
-        validateExperiment(id, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        validateId(id);
         return updateDatasetTemplate(getService().retrieveTrainingConfiguration(getSessionUser(), id), template);
     }
 
@@ -365,11 +361,11 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/dataset/template", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/dataset/template", produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfigurationDatasetTemplate(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody JsonNode template) throws NotFoundException, DataFormatException {
-        validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        return updateDatasetTemplate(getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel), template);
+    public ClaraTrainconfig updateTrainingConfigurationDatasetTemplate(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody JsonNode template) throws NotFoundException, DataFormatException {
+        validateId(projectId, idOrLabel);
+        return updateDatasetTemplate(getService().retrieveTrainingConfiguration(getSessionUser(), projectId, idOrLabel), template);
     }
 
     @ApiOperation(value = "Update project training configuration dataset template.", notes = "This returns the updated JSON training configuration.", response = JsonNode.class)
@@ -381,7 +377,7 @@ public class MlConfigurationApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{id}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public ClaraTrainconfig updateTrainingConfigurationDatasetParameters(final @PathVariable String id, final @RequestBody JsonNode parameterizable) throws NotFoundException, DataFormatException {
-        validateExperiment(id, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        validateId(id);
         return updateDatasetParameters(getService().retrieveTrainingConfiguration(getSessionUser(), id), parameterizable);
     }
 
@@ -391,11 +387,11 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/dataset/parameters", produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public ClaraTrainconfig updateTrainingConfigurationDatasetParameters(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody JsonNode parameterizable) throws NotFoundException, DataFormatException {
-        validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        return updateDatasetParameters(getService().retrieveTrainingConfiguration(getSessionUser(), project, idOrLabel), parameterizable);
+    public ClaraTrainconfig updateTrainingConfigurationDatasetParameters(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody JsonNode parameterizable) throws NotFoundException, DataFormatException {
+        validateId(projectId, idOrLabel);
+        return updateDatasetParameters(getService().retrieveTrainingConfiguration(getSessionUser(), projectId, idOrLabel), parameterizable);
     }
 
     @ApiOperation(value = "Delete project training configuration.")
@@ -415,9 +411,9 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}", produces = APPLICATION_JSON_VALUE, method = DELETE)
-    public void deleteTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel) throws NotFoundException {
-        getService().deleteTrainingConfiguration(getSessionUser(), project, idOrLabel);
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", produces = APPLICATION_JSON_VALUE, method = DELETE)
+    public void deleteTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+        getService().deleteTrainingConfiguration(getSessionUser(), projectId, idOrLabel);
     }
 
     @ApiOperation(value = "Renders the project training configuration.", notes = "This returns the training configuration template, substituting the values in the parameter map for the value in the JSON training configuration template at the specified path.", response = JsonNode.class)
@@ -429,7 +425,7 @@ public class MlConfigurationApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{id}/render", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public JsonNode renderTrainingConfiguration(final @PathVariable String id, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
-        validateExperiment(id, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        validateId(id);
         return getService().renderTrainingConfiguration(getSessionUser(), id, parameters);
     }
 
@@ -439,11 +435,11 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/render", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/render", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public JsonNode renderTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
-        validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
-        return getService().renderTrainingConfiguration(getSessionUser(), project, idOrLabel, parameters);
+    public JsonNode renderTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
+        validateId(projectId, idOrLabel);
+        return getService().renderTrainingConfiguration(getSessionUser(), projectId, idOrLabel, parameters);
     }
 
     @ApiOperation(value = "Renders the project training configuration.", notes = "This returns the training configuration template, substituting the values in the parameter map for the value in the JSON training configuration template at the specified path.", response = JsonNode.class)
@@ -455,7 +451,7 @@ public class MlConfigurationApi extends AbstractMlRestController {
     @XapiRequestMapping(value = "{id}/render/{collectionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
     public JsonNode renderFullTrainingConfiguration(final @PathVariable String id, final @PathVariable String collectionId, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
-        validateExperiment(id, ClaraTrainconfig.SCHEMA_ELEMENT_NAME);
+        validateId(id);
         return getService().renderTrainingConfiguration(getSessionUser(), retrieveTrainingConfiguration(id), getCollections().findById(getSessionUser(), collectionId), parameters);
     }
 
@@ -465,10 +461,12 @@ public class MlConfigurationApi extends AbstractMlRestController {
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
                    @ApiResponse(code = 404, message = "Couldn't find referenced training configuration."),
                    @ApiResponse(code = 500, message = "Unexpected error")})
-    @XapiRequestMapping(value = "project/{project}/{idOrLabel}/render/{collectionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
+    @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/render/{collectionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE, method = PUT)
     @ResponseBody
-    public JsonNode renderFullTrainingConfiguration(final @PathVariable String project, final @PathVariable String idOrLabel, final @PathVariable String collectionId, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
-        return getService().renderTrainingConfiguration(getSessionUser(), validateExperiment(project, idOrLabel, ClaraTrainconfig.SCHEMA_ELEMENT_NAME), collectionId, parameters);
+    public JsonNode renderFullTrainingConfiguration(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @PathVariable String collectionId, final @RequestBody(required = false) Map<String, String> parameters) throws NotFoundException {
+        final ClaraTrainconfig config     = ClaraTrainconfig.getClaraTrainconfigsById(getEntityIdFromIdOrLabel(projectId, idOrLabel), getSessionUser(), false);
+        final SetsCollection   collection = SetsCollection.getSetsCollectionsById(collectionId, getSessionUser(), false);
+        return getService().renderTrainingConfiguration(getSessionUser(), config, collection, parameters);
     }
 
     private ClaraTrainconfig updateDatasetTemplate(final ClaraTrainconfig config, final JsonNode template) throws NotFoundException, DataFormatException {
