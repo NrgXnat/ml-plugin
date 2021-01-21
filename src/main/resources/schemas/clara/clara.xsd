@@ -99,7 +99,7 @@
                     <xs:element name="status" type="xs:string" minOccurs="0"/>
                     <xs:element name="type" type="xs:string" minOccurs="0"/>
                 </xs:sequence>
-                <xs:attribute name="name" type="xs:string" use="required"/>
+                <xs:attribute name="name" type="xs:string"/>
                 <xs:attribute name="modelVersion" type="xs:string"/>
                 <xs:attribute name="format" type="xs:string"/>
             </xs:extension>
