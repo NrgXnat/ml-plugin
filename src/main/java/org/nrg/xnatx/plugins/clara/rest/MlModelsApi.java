@@ -34,8 +34,6 @@ import org.nrg.xdat.preferences.SiteConfigPreferences;
 import org.nrg.xdat.security.helpers.AccessLevel;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
-import org.nrg.xft.exception.ElementNotFoundException;
-import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xnat.utils.CatalogUtils;
 import org.nrg.xnat.web.http.AbstractZipStreamingResponseBody;
 import org.nrg.xnat.web.http.CatalogZipStreamingResponseBody;
@@ -66,7 +64,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class MlModelsApi extends AbstractExperimentXapiRestController<ClaraModel> {
     @Autowired
-    protected MlModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final SiteConfigPreferences preferences, final ClaraModelService service) throws ElementNotFoundException, XFTInitException, IllegalAccessException, NoSuchFieldException {
+    protected MlModelsApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final SiteConfigPreferences preferences, final ClaraModelService service) throws IllegalAccessException, NoSuchFieldException {
         super(template, userManagementService, roleHolder);
         _archivePath = preferences.getArchivePath();
         _service = service;
@@ -190,8 +188,8 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<ClaraModel
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public ClaraModel updateModel(final @PathVariable String projectid, final @PathVariable String idOrLabel, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
-        validateEntityId(projectid, idOrLabel, model);
+    public ClaraModel updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody ClaraModel model) throws DataFormatException, NotFoundException {
+        validateEntityId(projectId, idOrLabel, model);
         return getService().updateClaraModel(getSessionUser(), model);
     }
 

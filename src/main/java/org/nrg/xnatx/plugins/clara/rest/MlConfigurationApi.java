@@ -36,8 +36,6 @@ import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.SetsCollection;
 import org.nrg.xdat.security.services.RoleHolder;
 import org.nrg.xdat.security.services.UserManagementServiceI;
-import org.nrg.xft.exception.ElementNotFoundException;
-import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xnatx.plugins.clara.services.ClaraConfigurationService;
 import org.nrg.xnatx.plugins.collection.services.DatasetCollectionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,13 +47,13 @@ import java.util.Map;
 
 @Api("Machine Learning Training Configuration API")
 @XapiRestController
-@RequestMapping(value = "/ml/config")
+@RequestMapping("/ml/config")
 @Getter(PROTECTED)
 @Accessors(prefix = "_")
 @Slf4j
 public class MlConfigurationApi extends AbstractExperimentXapiRestController<ClaraTrainconfig> {
     @Autowired
-    protected MlConfigurationApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraConfigurationService service, final DatasetCollectionService collections) throws ElementNotFoundException, XFTInitException, IllegalAccessException, NoSuchFieldException {
+    protected MlConfigurationApi(final UserManagementServiceI userManagementService, final RoleHolder roleHolder, final NamedParameterJdbcTemplate template, final ClaraConfigurationService service, final DatasetCollectionService collections) throws IllegalAccessException, NoSuchFieldException {
         super(template, userManagementService, roleHolder);
         _service = service;
         _collections = collections;

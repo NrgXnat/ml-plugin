@@ -63,8 +63,6 @@ public class TrainconfigDeserializer extends DatasetDeserializer<ClaraTrainconfi
                     } catch (Exception e) {
                         log.error("An error occurred trying to set the dataset", e);
                     }
-                case "acquisitionSite":
-                    configuration.setAcquisitionSite(parser.getText());
                     break;
                 case "note":
                     configuration.setNote(parser.getText());
