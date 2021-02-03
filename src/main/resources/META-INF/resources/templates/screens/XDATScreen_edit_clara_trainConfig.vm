@@ -81,7 +81,7 @@ $page.setTitle("Add/Update Machine Learning Model")
                 </div>
                 <br class="clear" />
 
-                <div class="description">Determine what number or percentage of submitted files will be sorted into buckets for training, validation, and testing. The form expects integer values, i.e. "70" for 70%. If left blank, all experiments will be submitted for training.</div>
+                <div class="description">Determine what number or percentage of submitted files will be sorted into buckets for training, validation, and testing. The form requires integer values, i.e. "70" for 70%.</div>
             </div>
             <br class="clear" />
         </div>
