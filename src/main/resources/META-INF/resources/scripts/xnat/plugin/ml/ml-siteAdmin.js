@@ -93,8 +93,16 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         return XNAT.url.rootUrl(url);
     }
     function checkVal(input){
-        if (input.data('value') === undefined) return false; 
-        return input.val().toString() === input.data('value').toString();
+        // if (input.data('value') === undefined) return false;
+        // return input.val().toString() === input.data('value').toString();
+
+        // check against the archived prefs.list value
+        var key = input.prop('name');
+        var val = input.val().toString();
+        if (input.prop('type') === "checkbox" && !input.prop('checked')) {
+            val = "false";
+        }
+        return val === XNAT.plugin.ml.prefs.list[key].toString();
     }
 
     prefs.saveChanges = function(){
