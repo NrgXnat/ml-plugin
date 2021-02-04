@@ -38,6 +38,7 @@ public class TrainsessionSerializer extends DatasetSerializer<ClaraTrainsession>
         writeNonBlankField(generator, "notes", trainSession.getNotes());
         writeNonBlankField(generator, "processingId", trainSession.getProcessingId());
         writeNonBlankField(generator, "status", trainSession.getStatus());
+        writeMetadata(generator, trainSession);
         generator.writeEndObject();
     }
 }

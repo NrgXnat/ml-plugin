@@ -32,6 +32,7 @@ public class TrainconfigSerializer extends DatasetSerializer<ClaraTrainconfig> {
         writeNonBlankField(generator, "type", trainConfig.getType());
         generator.writeObjectField("configuration", trainConfig.getConfiguration());
         generator.writeObjectField("dataset", trainConfig.getDataset());
+        writeMetadata(generator, trainConfig);
         generator.writeEndObject();
     }
 }

@@ -18,12 +18,7 @@ import org.nrg.xdat.om.ClaraModel;
 import org.nrg.xdat.om.ClaraParameterizedconfig;
 import org.nrg.xdat.om.ClaraTrainconfig;
 import org.nrg.xdat.om.ClaraTrainsession;
-import org.nrg.xnatx.plugins.clara.converters.ParameterizedConfigDeserializer;
-import org.nrg.xnatx.plugins.clara.converters.ParameterizedConfigSerializer;
-import org.nrg.xnatx.plugins.clara.converters.TrainconfigDeserializer;
-import org.nrg.xnatx.plugins.clara.converters.TrainconfigSerializer;
-import org.nrg.xnatx.plugins.clara.converters.TrainsessionDeserializer;
-import org.nrg.xnatx.plugins.clara.converters.TrainsessionSerializer;
+import org.nrg.xnatx.plugins.clara.converters.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
@@ -56,6 +51,7 @@ public class XnatClaraPlugin {
         module.addSerializer(ClaraParameterizedconfig.class, new ParameterizedConfigSerializer());
         module.addSerializer(ClaraTrainconfig.class, new TrainconfigSerializer());
         module.addSerializer(ClaraTrainsession.class, new TrainsessionSerializer());
+        module.addSerializer(ClaraModel.class, new ModelSerializer());
         return module;
     }
 }
