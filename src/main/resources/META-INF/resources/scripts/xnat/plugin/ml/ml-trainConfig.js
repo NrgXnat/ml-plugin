@@ -108,7 +108,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
             content: 'Are you sure you want to delete the training config <b>'+label+'</b>? This operation cannot be undone.',
             okAction: function(){
                 XNAT.xhr.ajax({
-                    url: csrfUrl('/xapi/ml/config/' + configId),
+                    url: csrfUrl('/xapi/ml/config/' + id),
                     method: 'DELETE',
                     success: function () {
                         XNAT.ui.banner.top(3000, 'Successfully Deleted Config ' + label, 'success');
