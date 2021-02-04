@@ -92,14 +92,27 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         var url =  (pref) ? "/xapi/ml/prefs/"+pref : "/xapi/ml/prefs";
         return XNAT.url.rootUrl(url);
     }
+    function checkVal(input){
+        if (input.data('value') === undefined) return false; 
+        return input.val().toString() === input.data('value').toString();
+    }
 
     prefs.saveChanges = function(){
         var prefsPanel = $(document).find('div#site-ml-prefs-container'),
             keys = Object.keys(prefs.list),
             error = [],
-            success = [];
+            success = [],
+            updated = false;
         keys.forEach(function(k){
-            var val = prefsPanel.find('input[name='+k+']').val().toString();
+            var input = prefsPanel.find('input[name='+k+']');
+
+            // check to see if current value matches the page's original value
+            // only proceed if a user has entered a different value
+            if (checkVal(input)) return false;
+
+            updated = true;
+
+            var val = input.val().toString();
             prefs.list[k] = val;
             XNAT.xhr.putJSON({
                 url: csrfUrl('/xapi/ml/prefs/'+k),
@@ -110,10 +123,13 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                 },
                 success: function(data) {
                     success.push(k);
+                    input.data('value',val);
                     XNAT.ui.banner.top(3000,'Saved preferences','success')
                 }
             })
         });
+
+        if (!updated) XNAT.ui.banner.top(3000,'No changes to save','message');
         console.log('Saving',prefs.list);
     };
 
