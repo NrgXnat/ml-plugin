@@ -63,7 +63,8 @@ apply plugin: "io.spring.dependency-management"
 apply plugin: "xnat-data-builder"
 
 group "org.nrg.xnatx.plugins"
-version vXnat
+//version vXnat
+version "1.8.0-RC1"
 description = "XNAT Machine Learning Development Plugin"
 
 repositories {
