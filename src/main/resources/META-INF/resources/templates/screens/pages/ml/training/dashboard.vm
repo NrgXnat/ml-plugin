@@ -83,7 +83,7 @@
         <div class="tab-pane" data-name="projectDataCollectionTab" data-tab="project-data-collection">
             <div class="panel panel-default" style="" id="project-data-collection-panel">
                 <div class="panel-heading">
-                    <h3 class="panel-title">Data Collections</h3>
+                    <h3 class="panel-title">Dataset Collections</h3>
                 </div>
                 <div class="panel-body" style="">
                     <div class="message">
@@ -105,7 +105,7 @@
 
 <script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-manageModels.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-trainConfig.js"></script>
-<script src="${SITE_ROOT}/scripts/xnat/plugin/collections/datasets-projectAdmin.js"></script>
-<script src="${SITE_ROOT}/scripts/xnat/plugin/collections/create-collection.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/datasets/datasets-projectAdmin.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/datasets/create-collection.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-launchTraining.js"></script>
 <!-- END META-INF/resources/templates/screens/pages/ml/training/dashboard.vm -->

@@ -93,7 +93,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         // var models = XNAT.plugin.ml.projectModels.installedModels || [];
         var modelId = presets.model;
         var configs = XNAT.plugin.ml.projectTrainingConfigs.installedConfigs || [];
-        var datasets = XNAT.plugin.collection.projDatasets.savedDatasets || [];
+        var datasets = XNAT.plugin.datasets.projDatasets.savedDatasets || [];
 
         if (!configs.length || !datasets.length || !trainingRun.commands.length) {
             errorHandler({
@@ -627,7 +627,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         });
 
         var datasetOptions = function(preset){
-            var datasets = XNAT.plugin.collection.projDatasets.savedDatasets;
+            var datasets = XNAT.plugin.datasets.projDatasets.savedDatasets;
             if (datasets.length) {
                 var oneItem = (datasets.length === 1) ? 'selected' : '';
                 var options = [['option', { value: '', selected: (!oneItem && !preset) }, 'Select Dataset']];
