@@ -1,7 +1,7 @@
 #if($data.getSession().getAttribute("userHelper").canDelete("xnat:subjectData/project",$om.id))
 <!-- BEGIN META-INF/resources/templates/screens/xnat_projectData/tabs/Machine_Learning.vm -->
 <!-- title: Machine Learning -->
-<div id="project-clara-panel" class="panel" style="padding: 1em; margin-bottom: 0">
+<div id="project-ml-panel" class="panel" style="padding: 1em; margin-bottom: 0">
     <h3>Manage Machine Learning Capabilities in this <span style="text-transform:capitalize">$displayManager.getSingularDisplayNameForProject()</span></h3>
     <div class="message">
         Setting up your <span class="lowercase">$displayManager.getSingularDisplayNameForProject()</span> for Machine Learning requires multiple steps. This panel provides a simple summary of the status of your ${displayManager.getSingularDisplayNameForProject()}'s readiness. There are dashboard pages for managing specific components of data curation and model training.  <a href="javascript:void" class="open-ml-help-dialog">Need&nbsp;Help?</a>
@@ -17,20 +17,20 @@
             <div class="panel-element" data-name="">
                 <div class="element-label">Models Installed</div>
                 <div class="element-wrapper">
-                    <span id="clara-tab-model-count">0</span>
+                    <span id="ml-tab-model-count">0</span>
                 </div>
                 <br class="clear">
             </div>
             <div class="panel-element" data-name="">
                 <div class="element-label">Configs Installed</div>
                 <div class="element-wrapper">
-                    <span id="clara-tab-config-count">0</span>
+                    <span id="ml-tab-config-count">0</span>
                 </div>
                 <br class="clear">
             </div>
             <div class="panel-element" data-name="">
                 <div class="element-label">Training Runs</div>
-                <div class="element-wrapper"><span id="clara-tab-train-count">0</span></div>
+                <div class="element-wrapper"><span id="ml-tab-train-count">0</span></div>
                 <br class="clear">
             </div>
             <p>
@@ -47,7 +47,7 @@
 </div>
 
 <script>
-    console.log('clara-initProject.js');
+    console.log('ml-initProject.js');
 
     (function(factory){
         if (typeof define === 'function' && define.amd) {
@@ -74,7 +74,7 @@
                     ? data.ResultSet.Result
                     : data;
             if (results.length) {
-                $('#clara-tab-'+type+'-count').html(results.length)
+                $('#ml-tab-'+type+'-count').html(results.length)
             }
         }
 
@@ -92,10 +92,10 @@
         }
 
         XNAT.plugin.ml.projectInit = function(projectId) {
-            getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:model', "model");
-            getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:trainConfig', "config");
-            getItems('/data/projects/' + projectId + '/experiments?xsiType=clara:trainSession', "train");
-            getItems('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession', "command");
+            getItems('/data/projects/' + projectId + '/experiments?xsiType=ml:model', "model");
+            getItems('/data/projects/' + projectId + '/experiments?xsiType=ml:trainConfig', "config");
+            getItems('/data/projects/' + projectId + '/experiments?xsiType=ml:trainSession', "train");
+            getItems('/xapi/commands/available?project=' + projectId + '&xsiType=ml:trainSession', "command");
         };
 
         $(function() {

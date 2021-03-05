@@ -1,6 +1,7 @@
 # XNAT Machine Learning Development Plugin #
 
-Offers support for running training experiments on models to support machine learning in XNAT. Currently supports NVIDIA Clara and other TLT models.
+Offers support for running training experiments on models to support machine learning in XNAT. This workflow urrently
+supports NVIDIA Clara and other TLT models.
 
 ## Building ##
 
@@ -8,9 +9,9 @@ To build the XNAT Machine Learning plugin:
 
 1. If you haven't already, clone this repository and cd to the newly cloned folder.
 1. Build the plugin: `./gradlew jar` (on Windows, you can use the batch file: `gradlew.bat jar`). This should build the plugin in the file **build/libs/xnat-template-plugin-1.0.0.jar** (the version may differ based on updates to the code).
-1. Copy the plugin jar to your plugins folder: `cp build/libs/xnatx-clara-plugin-1.0.0.jar /data/xnat/home/plugins`
+1. Copy the plugin jar to your plugins folder: `cp build/libs/ml-plugin-1.0.0.jar /data/xnat/home/plugins`
 
-You'll also need the [XNAT dataset plugin](https://bitbucket.org/xnatx/xnatx-collection-plugin) installed.
+You'll also need the [XNAT Datasets Plugin](https://bitbucket.org/xnatx/datasets-plugin) installed.
 
 ## Quick Start ##
 
@@ -26,7 +27,7 @@ A dataset definition is analogous to a query or stored search: it specifies the 
 * Project
 * Label
 * Description (optional)
-* Criteria, which is a list of [criterion objects](https://bitbucket.org/xnatx/xnatx-collection-plugin/src/e0b2a6e270f0daba4be4e6e8dec2f2b96457662e/src/main/resources/schemas/datasets/datasets.xsd#lines-18)
+* Criteria, which is a list of [criterion objects](https://bitbucket.org/xnatx/datasets-plugin/src/master/src/main/resources/schemas/datasets/datasets.xsd#lines-18)
 
 The criteria are the primary content in the definition. Each criterion itself consists of two properties:
 

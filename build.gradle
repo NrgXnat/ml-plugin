@@ -1,43 +1,20 @@
 /*
- * Machine Learning Plugin: build.gradle
+ * ml-plugin: build
  * XNAT http://www.xnat.org
- * Copyright (c) 2005-2020, Washington University School of Medicine
+ * Copyright (c) 2005-2021, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
  */
 
-/*
-// TODO: The newer style of Gradle plugin reference causes the xnat-data-builder plugin to fail when adding dependency on xnatDataBuilder task for the jar task. It also can't be mapped explicitly with, e.g., jar { dependsOn xnatDataBuilder }.
 buildscript {
     ext {
-        vXnat = "ML-0.2-SNAPSHOT"
-    }
-}
-
-plugins {
-    id "eclipse"
-    id "idea"
-    id "jacoco"
-    id "java"
-    id "maven-publish"
-    id "com.dorongold.task-tree" version "1.5"
-    id "com.palantir.git-version" version "0.12.3"
-    id "io.franzbecker.gradle-lombok" version "4.0.0"
-    id "io.spring.dependency-management" version "1.0.9.RELEASE"
-    id "org.nrg.xnat.build.xnat-data-builder" version "${vXnat}"
-}
-*/
-
-buildscript {
-    ext {
-        vXnat = "1.8.0-SNAPSHOT"
+        vXnat = "1.8.0"
     }
     repositories {
         mavenLocal()
         maven { url "https://plugins.gradle.org/m2" }
         mavenCentral()
-        jcenter()
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
     }
@@ -45,9 +22,9 @@ buildscript {
         classpath "com.palantir.gradle.gitversion:gradle-git-version:0.12.3"
         classpath "gradle.plugin.com.dorongold.plugins:task-tree:1.5"
         classpath "io.franzbecker:gradle-lombok:4.0.0"
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
+        classpath "io.spring.gradle:dependency-management-plugin:1.0.11.RELEASE"
         classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
-        classpath "org.nrg.xnatx.plugins:xnatx-collection:${vXnat}"
+        classpath "org.nrg.xnatx.plugins:datasets-plugin:${vXnat}"
     }
 }
 
@@ -63,13 +40,13 @@ apply plugin: "io.spring.dependency-management"
 apply plugin: "xnat-data-builder"
 
 group "org.nrg.xnatx.plugins"
-version vXnat
-description = "XNAT Machine Learning Development Plugin"
+// version vXnat
+version "1.8.0-RC"
+description = "XNAT Machine Learning Plugin"
 
 repositories {
     mavenLocal()
     maven { url "https://www.dcm4che.org/maven2" }
-    jcenter()
     mavenCentral()
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
@@ -107,7 +84,7 @@ dependencyManagement {
 dependencies {
     implementation platform("org.nrg:parent:${vXnat}")
 
-    implementation "org.nrg.xnatx.plugins:xnatx-collection:${vXnat}"
+    implementation "org.nrg.xnatx.plugins:datasets-plugin:${vXnat}"
     implementation "org.nrg.xnat:web"
     implementation "org.nrg.xnat:xnat-data-models"
     implementation "org.nrg.xdat:core"
@@ -223,13 +200,13 @@ publishing {
             pom.withXml {
                 def root = asNode()
                 root.appendNode("name", project.description)
-                root.appendNode("url", "https://bitbucket.org/xnatx/xnatx-clara-plugin")
+                root.appendNode("url", "https://bitbucket.org/xnatx/ml-plugin")
                 root.appendNode("inceptionYear", "2019")
 
                 root.appendNode("scm").with {
-                    appendNode("url", "https://bitbucket.org/xnatx/xnatx-clara-plugin")
-                    appendNode("connection", "scm:https://bitbucket.org/xnatx/xnatx-clara-plugin")
-                    appendNode("developerConnection", "scm:git@bitbucket.org:xnatx/xnatx-clara-plugin.git")
+                    appendNode("url", "https://bitbucket.org/xnatx/ml-plugin")
+                    appendNode("connection", "scm:https://bitbucket.org/xnatx/ml-plugin")
+                    appendNode("developerConnection", "scm:git@bitbucket.org:xnatx/ml-plugin.git")
                 }
 
                 root.appendNode("licenses").appendNode("license").with {

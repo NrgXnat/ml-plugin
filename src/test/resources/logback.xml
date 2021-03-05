@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?><!--
-  ~ Machine Learning Plugin: logback.xml
+  ~ ml-plugin: logback.xml
   ~ XNAT http://www.xnat.org
-  ~ Copyright (c) 2005-2020, Washington University School of Medicine
+  ~ Copyright (c) 2005-2021, Washington University School of Medicine
   ~ All Rights Reserved
   ~
   ~ Released under the Simplified BSD.
   -->
 
 <!--
-    xnatx-clara-plugin: logback.xml
+    ml-plugin: logback.xml
 
-    XNAT Clara plugin logback configuration
+    XNAT ML plugin test logback configuration
 -->
 <configuration scan="false">
-    <appender name="clara" class="ch.qos.logback.core.ConsoleAppender">
+    <appender name="ml" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d [%t] %-5p %c - %m%n</pattern>
         </encoder>
     </appender>
-    <logger name="org.nrg.xnat.plugins.clara" additivity="false" level="INFO">
-        <appender-ref ref="clara"/>
+    <logger name="org.nrg.xnatx.plugins.ml" additivity="false" level="DEBUG">
+        <appender-ref ref="ml"/>
     </logger>
 </configuration>

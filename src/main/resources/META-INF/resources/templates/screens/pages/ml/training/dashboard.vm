@@ -105,7 +105,7 @@
 
 <script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-manageModels.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-trainConfig.js"></script>
-<script src="${SITE_ROOT}/scripts/xnat/plugin/collections/collection-projectAdmin.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/collections/datasets-projectAdmin.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/collections/create-collection.js"></script>
 <script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-launchTraining.js"></script>
 <!-- END META-INF/resources/templates/screens/pages/ml/training/dashboard.vm -->

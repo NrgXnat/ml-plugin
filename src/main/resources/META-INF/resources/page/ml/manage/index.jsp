@@ -3,9 +3,9 @@
 <%@ taglib prefix="pg" tagdir="/WEB-INF/tags/page" %>
 
 <%--
-  ~ Machine Learning Plugin: index.jsp
+  ~ ml-plugin: index.jsp
   ~ XNAT http://www.xnat.org
-  ~ Copyright (c) 2005-2020, Washington University School of Medicine
+  ~ Copyright (c) 2005-2021, Washington University School of Medicine
   ~ All Rights Reserved
   ~
   ~ Released under the Simplified BSD.

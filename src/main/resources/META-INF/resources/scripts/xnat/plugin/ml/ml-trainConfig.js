@@ -1,7 +1,7 @@
 /*
- * Machine Learning Plugin: ml-trainConfig.js
+ * ml-plugin: ml-trainConfig.js
  * XNAT http://www.xnat.org
- * Copyright (c) 2005-2020, Washington University School of Medicine
+ * Copyright (c) 2005-2021, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -99,7 +99,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
         return rootUrl("/xapi/ml/config/" + id + "/dataset/parameters")
     };
     var getConfigEditUrl = function(id){
-        return XNAT.url.rootUrl('/app/action/XDATActionRouter/xdataction/edit/search_element/clara%3AtrainConfig/search_field/clara%3AtrainConfig.ID/search_value/' + id + '/popup/false/project/' + projectId);
+        return XNAT.url.rootUrl('/app/action/XDATActionRouter/xdataction/edit/search_element/ml%3AtrainConfig/search_field/ml%3AtrainConfig.ID/search_value/' + id + '/popup/false/project/' + projectId);
     };
 
     projectTrainingConfigs.deleteConfig = function(id,label){
@@ -171,7 +171,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                 html: "View Config",
                 data: {"configid": configId},
                 onclick: function () {
-                    // XNAT.plugin.ml.claraTrain.editConfigTemplate(configId, {"readonly": true, "label": label})
+                    // XNAT.plugin.ml.mlTrain.editConfigTemplate(configId, {"readonly": true, "label": label})
                     XNAT.xhr.getJSON({
                         url: rootUrl('/xapi/ml/config/project/' + projectId + '/' + configId + '/template'),
                         success: function (data) {
@@ -195,7 +195,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                                         close: true,
                                         action: function () {
                                             window.location.assign(getConfigEditUrl(configId));
-                                            // XNAT.plugin.ml.claraTrain.editConfigTemplate(configId, {
+                                            // XNAT.plugin.ml.mlTrain.editConfigTemplate(configId, {
                                             //     "readonly": false,
                                             //     "label": label
                                             // })
@@ -607,8 +607,8 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
                     ['button.new-config.btn.btn-sm.submit', {
                         html: 'New Training Config',
                         onclick: function () {
-                            // XNAT.plugin.ml.claraTrain.createConfig();
-                            window.location.assign(XNAT.url.rootUrl('/app/template/XDATScreen_edit_clara_trainConfig.vm/project/' + projectId));
+                            // XNAT.plugin.ml.mlTrain.createConfig();
+                            window.location.assign(XNAT.url.rootUrl('/app/template/XDATScreen_edit_ml_trainConfig.vm/project/' + projectId));
                         }
                     }]
                 ]],

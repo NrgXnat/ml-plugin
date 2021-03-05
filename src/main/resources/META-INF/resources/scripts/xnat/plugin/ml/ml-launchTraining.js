@@ -1,7 +1,7 @@
 /*
- * Machine Learning Plugin: ml-launchTraining.js
+ * ml-plugin: ml-launchTraining.js
  * XNAT http://www.xnat.org
- * Copyright (c) 2005-2020, Washington University School of Medicine
+ * Copyright (c) 2005-2021, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -799,7 +799,7 @@ XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
     // requires container service
     trainingRun.init = function () {
         XNAT.xhr.getJSON({
-            url: rootUrl('/xapi/commands/available?project=' + projectId + '&xsiType=clara:trainSession'),
+            url: rootUrl('/xapi/commands/available?project=' + projectId + '&xsiType=ml:trainSession'),
             success: function (data) {
                 if (data.length) {
                     trainingRun.commands = [].concat(data);
