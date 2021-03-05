@@ -24,7 +24,7 @@ buildscript {
         classpath "io.franzbecker:gradle-lombok:4.0.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.11.RELEASE"
         classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
-        classpath "org.nrg.xnatx.plugins:datasets-plugin:${vXnat}"
+        classpath "org.nrg.xnatx.plugins:datasets-plugin:1.0.0-RC"
     }
 }
 
