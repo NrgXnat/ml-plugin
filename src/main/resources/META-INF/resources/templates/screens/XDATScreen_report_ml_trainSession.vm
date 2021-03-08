@@ -1,0 +1,97 @@
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="data" type="org.apache.turbine.util.RunData" *#
+#* @vtlvariable name="element" type="org.nrg.xdat.schema.SchemaElement" *#
+#* @vtlvariable name="item" type="org.nrg.xft.XFTItem" *#
+#* @vtlvariable name="om" type="org.nrg.xdat.om.MlTrainsession" *#
+#* @vtlvariable name="project" type="java.lang.String" *#
+#* @vtlvariable name="resource" type="org.nrg.xdat.om.XnatAbstractresource" *#
+#* @vtlvariable name="search_field" type="java.lang.String" *#
+#* @vtlvariable name="search_value" type="java.lang.String" *#
+#* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
+#* @vtlvariable name="user" type="org.nrg.xdat.security.XDATUser" *#
+<!-- BEGIN META-INF/resources/templates/screens/XDATScreen_report_ml_trainSession.vm -->
+#if($project)
+#else
+    #set($project=$om.project)
+#end
+#if ($turbineUtils.GetPassedParameter("popup", $data))
+    #set ($popup = $turbineUtils.GetPassedParameter("popup", $data) )
+    #set ($popup = "false")
+#end
+
+#parse("/screens/reportPageActionEnablers.vm")
+
+<h2>Training Run: $om.label</h2>
+
+<div id="actions-box" class="pull-right">
+    #elementActionsBoxNoEnd($element $search_field $search_value $user $item)
+	    #addCustomScreens("$element" "actionsBox")
+        </div>
+    </div>
+</div>
+
+<div id="experiment-summary" style="width: 70%">
+    <!-- BEGIN SET AND PARSE SUMMARY TABS -->
+    #addCustomScreens($om.xSIType "report/preContent")
+    #set($summary_tabs=$turbineUtils.getTemplateName("_summary_tabs","ml:trainSession",$project))
+    #parse($turbineUtils.getTemplateName("_summary_tabs","ml:trainSession",$project))
+    <!-- END SET AND PARSE SUMMARY TABS -->
+</div>
+<div class="clearfix clear" style="margin: 1.5em 0"></div>
+
+<h3>Training Details:</h3>
+<table class="xnat-table">
+    <tr>
+        <th>Launch Parameters</th>
+        <td>$!om.parameters</td>
+    </tr>
+    <tr>
+        <th>Launch Date</th>
+        <td>$!om.launchtime")</td>
+    </tr>
+    <tr>
+        <th>Model</th>
+        #set($modelId = $!om.modelId)
+        <td>
+            #if ($!modelId)
+                <a href="$content.getURI("/data/experiments/${modelId}?format=html")">View Model</a>
+            #else
+                Error, no Model ID found. Was it deleted?
+            #end
+        </td>
+    </tr>
+    <tr>
+        <th>Configuration</th>
+        #set ($configId = $!om.trainconfigId)
+        <td>
+            #if($!configId)
+                <a href="$content.getURI("/data/experiments/${configId}?format=html")">View Config</a>
+            #else
+                Error, no Config ID stored
+            #end
+        </td>
+    </tr>
+
+</table>
+<div class="clearfix clear" style="margin: 1.5em 0"></div>
+
+
+<h3>Outputs</h3>
+#set($resources = $!om.resources_resource)
+#if($resources.size() > 0)
+    <table class="xnat-table">
+        <tr>
+            <th>Output</th>
+            <th>Description</th>
+            <th>Files</th>
+        </tr>
+        #foreach($resource in $resources)
+        <tr>
+            <td><strong>$resource.label:</strong></td>
+            <td>$resource.content</td>
+            <td>#if ($resource.fileCount) <a href="javascript:void" onclick="showFiles()">$resource.fileCount file(s)</a> #else No files #end</td>
+        </tr>
+        #end
+    </table>
+#end
+<!-- END META-INF/resources/templates/screens/XDATScreen_report_ml_trainSession.vm -->

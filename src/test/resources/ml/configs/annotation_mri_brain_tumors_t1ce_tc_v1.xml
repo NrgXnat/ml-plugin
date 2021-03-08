@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ ml-plugin: annotation_mri_brain_tumors_t1ce_tc_v1.xml
+  ~ XNAT http://www.xnat.org
+  ~ Copyright (c) 2005-2021, Washington University School of Medicine
+  ~ All Rights Reserved
+  ~
+  ~ Released under the Simplified BSD.
+  -->
+
+<ml:TrainConfig ID="" project="XNAT_01" label="annotation_mri_brain_tumors_t1ce_tc_v1" epochs="50" multi_gpu="false" num_training_epoch_per_valid="10" use_scanning_window="true" learning_rate="1e-3" xmlns:ml="http://nrg.wustl.edu/ml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://nrg.wustl.edu/ml http://nrg.wustl.edu/ml/ml.xsd">
+    <ml:train>
+        <ml:model name="SegResnet">
+            <ml:args>
+                "num_classes": 2,
+                "use_vae": false,
+                "blocks_down": "1,2,2,4",
+                "blocks_up": "1,1,1",
+                "init_filters": 16,
+                "use_group_norm": true,
+                "use_group_normG": 8,
+                "reg_weight": 1e-5,
+                "dropout_prob": 0.2,
+                "final_activation": "sigmoid"
+            </ml:args>
+        </ml:model>
+        <ml:loss name="Dice">
+            <ml:args>
+                "squared_pred": true,
+                "is_onehot_targets": false,
+                "skip_background": true
+            </ml:args>
+        </ml:loss>
+        <ml:optimizer name="Adam">
+            <ml:args>
+                "epsilon": 1e-4
+            </ml:args>
+        </ml:optimizer>
+        <ml:lr_policy name="DecayLRonStep">
+            <ml:args>
+                "decay_ratio": 0.1,
+                "decay_freq": 50000
+            </ml:args>
+        </ml:lr_policy>
+        <ml:image_pipeline name="ImagePipeline">
+            <ml:args>
+                "task": "segmentation",
+                "data_list_file_path": "{DATASET_JSON}",
+                "data_file_base_dir": "{DATA_ROOT}",
+                "data_list_key": "training",
+                "crop_size": [ 128, 128, 128 ],
+                "data_format": "channels_first",
+                "batch_size": 2,
+                "num_channels": 2,
+                "num_workers": 8,
+                "prefetch_size": 10
+            </ml:args>
+        </ml:image_pipeline>
+        <ml:pre_transforms>
+            <ml:pre_transform name="LoadNifty">
+                <ml:args>
+                    "fields": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="BratsConvertLabels">
+                <ml:args>
+                    "fields": [ "label" ],
+                    "classes": [ "TC" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="NPRandomFlip3D">
+                <ml:args>
+                    "applied_keys": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="NPRandomZoom3D">
+                <ml:args>
+                    "applied_keys": [ "image", "label" ],
+                    "lower_limits": [ 0.8, 0.8, 0.8 ],
+                    "upper_limits": [ 1.2, 1.2, 1.2 ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="VolumeTo4dArray">
+                <ml:args>
+                    "fields": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="NormalizeNonzeroIntensities">
+                <ml:args>
+                    "fields": "image"
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="ScaleIntensityOscillation">
+                <ml:args>
+                    "field": "image",
+                    "magnitude": 0.2
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="CropForegroundObject">
+                <ml:args>
+                    "size": [ 128, 128, 128 ],
+                    "image_field": "image",
+                    "label_field": "label",
+                    "pad": 20,
+                    "foreground_only": true
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="NPRandomRot90XY">
+                <ml:args>
+                    "applied_keys": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="AddExtremePointsChannel">
+                <ml:args>
+                    "image_field": "image",
+                    "label_field": "label",
+                    "sigma": 3,
+                    "pert": 3
+                </ml:args>
+            </ml:pre_transform>
+        </ml:pre_transforms>
+    </ml:train>
+    <ml:validate>
+        <ml:metrics name="MetricAverageFromArrayDice">
+            <ml:args>
+                "name": "mean_dice"
+                "stopping_metric": true,
+                "applied_key": "model",
+                "label_key": "label"
+            </ml:args>
+        </ml:metrics>
+        <ml:inferer name="ScanWindowInferer">
+            <ml:args>
+                "is_channels_first": true
+            </ml:args>
+        </ml:inferer>
+        <ml:image_pipeline name="ImagePipeline">
+            <ml:args>
+                "task": "segmentation",
+                "data_list_file_path": "{DATASET_JSON}",
+                "data_file_base_dir": "{DATA_ROOT}",
+                "data_list_key": "validation",
+                "crop_size": [ 128, 128, 128 ],
+                "data_format": "channels_first",
+                "batch_size": 1,
+                "num_channels": 2,
+                "num_workers": 8,
+                "prefetch_size": 1
+            </ml:args>
+        </ml:image_pipeline>
+        <ml:pre_transforms>
+            <ml:pre_transform name="LoadNifty">
+                <ml:args>
+                    "fields": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="BratsConvertLabels">
+                <ml:args>
+                    "fields": [ "label" ],
+                    "classes": [ "TC" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="VolumeTo4dArray">
+                <ml:args>
+                    "fields": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="NormalizeNonzeroIntensities">
+                <ml:args>
+                    "fields": "image"
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="CropForegroundObject">
+                <ml:args>
+                    "size": [ 128, 128, 128 ],
+                    "image_field": "image",
+                    "label_field": "label",
+                    "pad": 20,
+                    "foreground_only": true
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="AddExtremePointsChannel">
+                <ml:args>
+                    "image_field": "image",
+                    "label_field": "label",
+                    "sigma": 3,
+                    "pert": 0
+                </ml:args>
+            </ml:pre_transform>
+        </ml:pre_transforms>
+    </ml:validate>
+</ml:TrainConfig>

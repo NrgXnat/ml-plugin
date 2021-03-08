@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!--
+  ~ ml-plugin: ml-plugin-logback.xml
+  ~ XNAT http://www.xnat.org
+  ~ Copyright (c) 2005-2021, Washington University School of Medicine
+  ~ All Rights Reserved
+  ~
+  ~ Released under the Simplified BSD.
+  -->
+
+<!--
+    ml-plugin: ml-plugin-logback.xml
+
+    XNAT ML plugin logback configuration
+-->
+<configuration scan="true" scanPeriod="30 seconds">
+    <appender name="ml" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <append>true</append>
+        <file>${xnat.home}/logs/ml.log</file>
+        <encoder>
+            <pattern>%d [%t] %-5p %c - %m%n</pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${xnat.home}/logs/ml.log.%d{yyyy-MM-dd}</fileNamePattern>
+        </rollingPolicy>
+    </appender>
+    <logger name="org.nrg.xnatx.plugins.ml" additivity="false" level="WARN">
+        <appender-ref ref="ml"/>
+    </logger>
+</configuration>

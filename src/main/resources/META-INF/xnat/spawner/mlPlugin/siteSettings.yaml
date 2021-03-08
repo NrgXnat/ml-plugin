@@ -1,0 +1,34 @@
+#######################################################
+####  Site Settings Spawner Config                ####
+#######################################################
+
+siteSettings:
+    kind: tabs
+    groups:
+        mlUiSiteTabGroup: XNAT ML Controls
+    contents:
+        ${siteMlPrefsTab}
+
+siteMlPrefsTab:
+    kind: tab
+    name: site-ml-prefs
+    label: XNAT ML Prefs
+    group: mlUiSiteTabGroup
+    active: false
+    contents:
+        ${siteMlPrefsPanel}
+
+siteMlPrefsPanel:
+    kind: panel
+    label: XNAT ML Prefs
+    contents:
+#        siteMlPrefsMessage:
+#            tag: div.message
+#            contents: >
+#                This panel displays all default preferences associated with
+#                running Machine Learning training, but does not currently let you set
+#                new values for these preferences.
+        siteMlPrefsContainer:
+            tag: "div#site-ml-prefs-container"
+        siteMlPrefsScript:
+            tag: script|src="/scripts/xnat/plugin/ml/ml-siteAdmin.js"

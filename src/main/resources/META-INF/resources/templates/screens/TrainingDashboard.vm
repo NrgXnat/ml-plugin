@@ -1,0 +1,3 @@
+<!-- BEGIN META-INF/resources/templates/screens/TrainingDashboard.vm -->
+#parse('/screens/pages/ml/training/dashboard.vm')
+<!-- END META-INF/resources/templates/screens/TrainingDashboard.vm -->

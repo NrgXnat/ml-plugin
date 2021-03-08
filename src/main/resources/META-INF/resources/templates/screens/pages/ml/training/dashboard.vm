@@ -1,0 +1,111 @@
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="project" type="org.nrg.xdat.om.XnatProjectdata" *#
+#* @vtlvariable name="projectId" type="java.lang.String" *#
+#* @vtlvariable name="data" type="org.apache.turbine.util.RunData" *#
+<!--suppress HtmlUnknownAnchorTarget -->
+<!-- BEGIN META-INF/resources/templates/screens/pages/ml/training/dashboard.vm -->
+#set ($SITE_ROOT = $content.getURI(""))
+<link rel="stylesheet" href="$content.getURI("scripts/xnat/app/scanTable/scanTable.css")" />
+<style>
+    .data-table-container { width: 100%; }
+</style>
+
+<h2 class="edit_header1">
+    Training Dashboard for <a class="project" href="${SITE_ROOT}/data/projects/$!{projectId}?format=html">$!{projectId}</a>
+</h2>
+
+<div class="content-tabs xnat-tab-container" style="display: block;">
+
+    <div class="xnat-nav-tabs side left pull-left">
+        <ul class="nav tab-group" id="ml-ui-project-tab-group" style="display: block;">
+            <li class="label">Models and Training</li>
+            <li class="tab active" data-tab="project-model">
+                <a title="Installed Models" href="#project-model">Installed Models</a>
+            </li>
+            <li class="tab" data-tab="project-training-config">
+                <a title="Training Configs" href="#project-training-config">Training Configs </a>
+            </li>
+        </ul>
+        <ul class="nav tab-group" id="ml-ui-dataset-tab-group" style="display: block;">
+            <li class="label">Data Curation</li>
+            <li class="tab" data-tab="project-data-collection">
+                <a title="Saved Datasets" href="#project-data-collection">Saved Datasets </a>
+            </li>
+        </ul>
+    </div>
+
+
+    <div class="xnat-tab-content side right pull-right">
+        <div class="tab-pane active" data-name="projectModelTab" data-tab="project-model">
+            <div class="panel panel-default" style="" id="project-model-panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Installed Models</h3>
+                </div>
+                <div class="panel-body" style="">
+                    <div id="proj-model-list-container">
+                        <div class="message">This panel lists all installed models associated with this <span class="lowercase">$displayManager.getSingularDisplayNameForProject()</span>, and allows you to install new ones.</div>
+                        <p>No models installed.</p>
+                    </div>
+                    <div id="proj-model-config-template" class="html-template">
+                        <div class="panel panel-default" style="" id="proj-model-viewer">
+                            <div class="hidden"></div>
+                            <div class="panel-body" style=""></div>
+                            <div class="hidden"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer"></div>
+                <div class="hidden"></div>
+            </div>
+        </div>
+        <div class="tab-pane" data-name="projectTrainingConfigTab" data-tab="project-training-config">
+            <div class="panel panel-default" style="" id="project-training-config-panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Training Configurations</h3>
+                </div>
+                <div class="panel-body" style="">
+                    <div id="proj-training-config-list-container">
+                        <p>No training configs have been installed.</p>
+                    </div>
+                    <div id="proj-training-config-setup-template" class="html-template">
+                        <div class="panel panel-default" style="" id="proj-training-config-viewer">
+                            <div class="hidden"></div>
+                            <div class="panel-body" style=""></div>
+                            <div class="hidden"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer"></div>
+                <div class="hidden"></div>
+            </div>
+        </div>
+
+        <div class="tab-pane" data-name="projectDataCollectionTab" data-tab="project-data-collection">
+            <div class="panel panel-default" style="" id="project-data-collection-panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Dataset Collections</h3>
+                </div>
+                <div class="panel-body" style="">
+                    <div class="message">
+                        This panel shows all saved datasets for this <span class="lowercase">$displayManager.getSingularDisplayNameForProject()</span>.
+                        <a class="btn btn-sm pull-right" style="color: #484848" href="$content.getURI("/app/template/Page.vm?view=datasets/dashboard&project=$!{project.getId()}")">Manage Datasets</a>
+                        <div class="clearfix clear"></div>
+                    </div>
+                    <br>
+                    <div id="proj-saved-datasets-list-container">
+                        <p>No datasets have been saved in this <span class="lowercase">$displayManager.getSingularDisplayNameForProject()</span>.</p>
+                    </div>
+                </div>
+                <div class="panel-footer"></div>
+                <div class="hidden"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-manageModels.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-trainConfig.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/datasets/datasets-projectAdmin.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/datasets/create-collection.js"></script>
+<script src="${SITE_ROOT}/scripts/xnat/plugin/ml/ml-launchTraining.js"></script>
+<!-- END META-INF/resources/templates/screens/pages/ml/training/dashboard.vm -->

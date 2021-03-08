@@ -1,0 +1,125 @@
+#* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
+#* @vtlvariable name="om" type="org.nrg.xdat.om.MlModel" *#
+#* @vtlvariable name="page" type="org.apache.turbine.util.template.HtmlPageAttributes" *#
+<!-- BEGIN META-INF/resources/templates/screens/XDATScreen_edit_ml_model.vm -->
+$page.setTitle("Add/Update Machine Learning Model")
+
+#if($!om.id)
+    <h2 class="edit_title">Edit Model</h2>
+    <p>Error: Editing model metadata is not currently supported in XNAT. You can edit model files using the Manage Files interface on the <a href="$content.getURI("/data/experiments/${om.id}")?format=html">Model Report Page</a>.</p>
+
+#else
+    <h2 class="edit_title">Add Model</h2>
+    <div class="message">
+        <p style="margin-top: 0">XNAT supports models in the "TLT" format, such as NVIDIA Clara, that use checkpoints and TF Events files. The XNAT training model importer expects a single ZIP archive containing three files: </p>
+        <ul>
+            <li>model.ckpt.meta</li>
+            <li>model.ckpt.index</li>
+            <li>model.ckpt.data-00000-of-00001</li>
+        </ul>
+    </div>
+    <br class="clear" />
+    <div class="panel project-panel" style="width: 500px">
+        <form id="upload-model-files-form">
+            <div class="panel-element" data-name="modelName">
+                <div class="element-label">Model Name</div>
+                <div class="element-wrapper">
+                    <input type="text" name="model-name" id="model-name" required="required" />
+                </div>
+                <br class="clear" />
+            </div>
+
+            <div class="panel-element" data-name="modelFile">
+                <div class="element-label">Model Files (.zip)</div>
+                <div class="element-wrapper">
+                    <input type="file" name="modelFile" id="model-files" accept=".zip,.tgz,.tar.gz" required="required">
+                </div>
+                <br class="clear" />
+            </div>
+
+            <p>
+                <button id="submit-form" class="btn submit">Upload Model</button>
+            </p>
+        </form>
+    </div>
+
+    <script>
+        $(document).on('click','#submit-form',function(e){
+            e.preventDefault();
+            XNAT.plugin.ml.createModel();
+        });
+
+        console.log('create_model.js');
+
+        var XNAT = getObject(XNAT || {});
+        XNAT.plugin = getObject(XNAT.plugin || {});
+        XNAT.plugin.ml = getObject(XNAT.plugin.ml || {});
+
+        (function(factory){
+            if (typeof define === 'function' && define.amd) {
+                define(factory);
+            }
+            else if (typeof exports === 'object') {
+                module.exports = factory();
+            }
+            else {
+                return factory();
+            }
+        }(function() {
+
+            XNAT.plugin.ml.createModel = function(){
+                var fileForm = document.getElementById('upload-model-files-form');
+                var modelNameInput = document.getElementById('model-name');
+                var modelFileInput = document.getElementById('model-files');
+                var modelName = modelNameInput.value.replace(/([!@#$%^&*'"\[\]]|-|\s)+/g,'_'); // replace all spaces and special chars
+                var projectId = XNAT.data.context.project;
+
+                if (!modelName) {
+                    XNAT.dialog.message('Error', 'The Model Name is required');
+                    modelNameInput.classList.add('error');
+                    modelNameInput.classList.add('invalid');
+                    return false;
+                }
+                if (!modelFileInput.value) {
+                    XNAT.dialog.message('Error', 'Model Files are required');
+                    modelFileInput.classList.add('error');
+                    modelFileInput.classList.add('invalid');
+                    return false;
+                }
+                xmodal.loading.open('Installing Model...');
+
+                var postModel = XNAT.xhr.post({
+                    url: XNAT.url.rootUrl('/xapi/ml/models/model/' + projectId + '/' + modelName),
+                    data: (new FormData(fileForm)),
+                    cache: false,
+                    contentType: false,
+                    processData: false,
+                    dataType: 'text', // what's the RESPONSE?
+                    success: function(data){
+                        console.log(data);
+                        var results = [];
+                        xmodal.loading.close();
+                        XNAT.ui.dialog.message({
+                            title: 'Upload Success',
+                            content: 'The training model '+modelName+' was successfully installed',
+                            okAction: function(){
+                                window.location.assign('$content.getURI("/data/projects/'+projectId+'?format=html")');
+                            }
+                        })
+
+                    },
+                    failure: function(){
+                        xmodal.loading.close();
+                        console.warn('error...');
+                        console.warn(arguments);
+                        XNAT.dialog.message('Error', 'An error occurred uploading the Training Model.');
+                    }
+                });
+            }
+
+        }));
+
+
+    </script>
+#end
+<!-- END META-INF/resources/templates/screens/XDATScreen_edit_ml_model.vm -->

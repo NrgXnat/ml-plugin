@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ ml-plugin: segmentation_ct_spleen_v1.xml
+  ~ XNAT http://www.xnat.org
+  ~ Copyright (c) 2005-2021, Washington University School of Medicine
+  ~ All Rights Reserved
+  ~
+  ~ Released under the Simplified BSD.
+  -->
+
+<ml:TrainConfig ID="" project="XNAT_01" label="segmentation_ct_spleen_v1" epochs="1250" num_training_epoch_per_valid="20" learning_rate="1e-4" multi_gpu="false"
+                xmlns:ml="http://nrg.wustl.edu/ml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xsi:schemaLocation="http://nrg.wustl.edu/ml http://nrg.wustl.edu/ml/ml.xsd">
+    <ml:train>
+        <ml:model name="SegmAhnet3D">
+            <ml:args>
+                "num_classes": 2,
+                "if_from_scratch": false,
+                "if_use_psp": false,
+                "pretrain_weight_name": "{PRETRAIN_WEIGHTS_FILE}",
+                "plane": "z",
+                "final_activation": "softmax"
+            </ml:args>
+        </ml:model>
+        <ml:loss name="Dice"/>
+        <ml:optimizer name="Adam"/>
+        <ml:lr_policy name="DecayLRonStep">
+            <ml:args>
+                "decay_ratio": 0.1,
+                "decay_freq": 50000
+            </ml:args>
+        </ml:lr_policy>
+        <ml:image_pipeline name="ImagePipeline">
+            <ml:args>
+                "task": "segmentation",
+                "data_list_file_path": "{DATASET_JSON}",
+                "data_file_base_dir": "{DATA_ROOT}",
+                "data_list_key": "training",
+                "crop_size": [ -1, -1, -1 ],
+                "data_format": "channels_first",
+                "batch_size": 0,
+                "num_channels": 1,
+                "num_workers": 4,
+                "prefetch_size": 0
+            </ml:args>
+        </ml:image_pipeline>
+        <ml:pre_transforms>
+            <ml:pre_transform name="LoadNifty">
+                <ml:args>
+                    "fields": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="VolumeTo4DArray">
+                <ml:args>
+                    "fields": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="ScaleIntensityRange">
+                <ml:args>
+                    "field": "image",
+                    "a_min": -57,
+                    "a_max": 164,
+                    "b_min": 0.0,
+                    "b_max": 1.0,
+                    "clip": true
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="CropSubVolumeBatchPosNegRatio">
+                <ml:args>
+                    "size": [ 96, 96, 96 ],
+                    "image_field": "image",
+                    "label_field": "label",
+                    "pos": 1,
+                    "neg": 1,
+                    "batch_size": 3,
+                    "fast_crop": true
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="NPRandomFlip3D">
+                <ml:args>
+                    "applied_keys": [ "image", "label" ],
+                    "probability": 0.0
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="NPRandomRot90XY">
+                <ml:args>
+                    "applied_keys": [ "image", "label" ],
+                    "probability": 0.0
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="ScaleIntensityOscillation">
+                <ml:args>
+                    "field": "image",
+                    "magnitude": 0.10
+                </ml:args>
+            </ml:pre_transform>
+        </ml:pre_transforms>
+    </ml:train>
+    <ml:validate>
+        <ml:metrics name="MetricAverageFromArrayDice">
+            <ml:args>
+                "name": "mean_dice",
+                "stopping_metric": true,
+                "applied_key": "model",
+                "label_key": "label"
+            </ml:args>
+        </ml:metrics>
+        <ml:inferer name="ScanWindowInferer">
+            <ml:args>
+                "is_channels_first": true,
+                "roi_size": [ 160, 160, 160 ]
+            </ml:args>
+        </ml:inferer>
+        <ml:image_pipeline name="ImagePipeline">
+            <ml:args>
+                "task": "segmentation",
+                "data_list_file_path": "{DATASET_JSON}",
+                "data_file_base_dir": "{DATA_ROOT}",
+                "data_list_key": "validation",
+                "crop_size": [ -1, -1, -1 ],
+                "data_format": "channels_first",
+                "batch_size": 1,
+                "num_channels": 1,
+                "num_workers": 4,
+                "prefetch_size": 0
+            </ml:args>
+        </ml:image_pipeline>
+        <ml:pre_transforms>
+            <ml:pre_transform name="LoadNifty">
+                <ml:args>
+                    "fields": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="VolumeTo4DArray">
+                <ml:args>
+                    "fields": [ "image", "label" ]
+                </ml:args>
+            </ml:pre_transform>
+            <ml:pre_transform name="ScaleIntensityRange">
+                <ml:args>
+                    "field": "image",
+                    "a_min": -57,
+                    "a_max": 164,
+                    "b_min": 0.0,
+                    "b_max": 1.0,
+                    "clip": true
+                </ml:args>
+            </ml:pre_transform>
+        </ml:pre_transforms>
+    </ml:validate>
+</ml:TrainConfig>
