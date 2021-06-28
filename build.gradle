@@ -9,14 +9,16 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.1-SNAPSHOT"
+        vXnat = "1.8.1"
     }
     repositories {
         mavenLocal()
-        maven { url "https://plugins.gradle.org/m2" }
-        mavenCentral()
+        gradlePluginPortal()
+        maven { url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-release" }
+        maven { url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-snapshot" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
+        mavenCentral()
     }
     dependencies {
         classpath "com.palantir.gradle.gitversion:gradle-git-version:0.12.3"
@@ -46,10 +48,9 @@ description = "XNAT Machine Learning Plugin"
 
 repositories {
     mavenLocal()
-    maven { url "https://www.dcm4che.org/maven2" }
-    mavenCentral()
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
+    mavenCentral()
 }
 
 sourceCompatibility = 1.8
