@@ -10,14 +10,13 @@
 package org.nrg.xnatx.plugins.ml;
 
 import com.fasterxml.jackson.databind.Module;
+import com.fasterxml.jackson.databind.module.SimpleAbstractTypeResolver;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.annotations.XnatDataModel;
 import org.nrg.framework.annotations.XnatPlugin;
-import org.nrg.xdat.om.MlModel;
-import org.nrg.xdat.om.MlParameterizedconfig;
-import org.nrg.xdat.om.MlTrainconfig;
-import org.nrg.xdat.om.MlTrainsession;
+import org.nrg.xdat.model.*;
+import org.nrg.xdat.om.*;
 import org.nrg.xnatx.plugins.ml.converters.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -45,6 +44,13 @@ public class XnatMlPlugin {
     @Bean
     public Module xnatMlModule() {
         final SimpleModule module = new SimpleModule();
+
+        final SimpleAbstractTypeResolver resolver = new SimpleAbstractTypeResolver();
+        resolver.addMapping(MlParameterizedconfigI.class, MlParameterizedconfig.class);
+        resolver.addMapping(MlTrainconfigI.class, MlTrainconfig.class);
+        resolver.addMapping(MlTrainsessionI.class, MlTrainsession.class);
+        module.setAbstractTypes(resolver);
+
         module.addDeserializer(MlParameterizedconfig.class, new ParameterizedConfigDeserializer());
         module.addDeserializer(MlTrainconfig.class, new TrainconfigDeserializer());
         module.addDeserializer(MlTrainsession.class, new TrainsessionDeserializer());
