@@ -42,7 +42,7 @@ apply plugin: "io.spring.dependency-management"
 apply plugin: "xnat-data-builder"
 
 group "org.nrg.xnatx.plugins"
-version "1.0.2-SNAPSHOT"
+version "1.0.2-RC-SNAPSHOT"
 
 description = "XNAT Machine Learning Plugin"
 
