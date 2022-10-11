@@ -26,6 +26,7 @@ import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.exceptions.ResourceAlreadyExistsException;
 import org.nrg.xapi.rest.AbstractExperimentXapiRestController;
 import org.nrg.xapi.rest.XapiRequestMapping;
+import org.nrg.xdat.model.MlTrainsessionI;
 import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.MlTrainsession;
 import org.nrg.xdat.om.XnatResourcecatalog;
@@ -117,7 +118,7 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}/queue", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public MlTrainsession queueTraining(final @PathVariable String sessionId) throws NotFoundException, DataFormatException {
+    public MlTrainsessionI queueTraining(final @PathVariable String sessionId) throws NotFoundException, DataFormatException {
         return getService().queueTrainingSession(getSessionUser(), sessionId);
     }
 
@@ -129,7 +130,7 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}/queue", produces = APPLICATION_XML_VALUE, method = POST)
     @ResponseBody
-    public MlTrainsession queueTraining(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException, DataFormatException {
+    public MlTrainsessionI queueTraining(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException, DataFormatException {
         return getService().queueTrainingSession(getSessionUser(), projectId, idOrLabel);
     }
 
@@ -183,7 +184,7 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
         getService().annotateSession(getSessionUser(), projectId, idOrLabel, notes);
     }
 
-    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Machine Learning training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = MlTrainsession.class)
+    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Machine Learning training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = MlTrainsessionI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -191,11 +192,11 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public MlTrainsession getTrainingSession(final @PathVariable String sessionId) throws NotFoundException {
+    public MlTrainsessionI getTrainingSession(final @PathVariable String sessionId) throws NotFoundException {
         return getService().retrieveTrainingSession(getSessionUser(), sessionId);
     }
 
-    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Machine Learning training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = MlTrainsession.class)
+    @ApiOperation(value = "Get training session.", notes = "This returns the full XML-based Machine Learning training session object, which includes references to the input objects (i.e. training configuration, data collection, model), as well as the list of parameters provided for this session.", response = MlTrainsessionI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -203,11 +204,11 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public MlTrainsession getTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+    public MlTrainsessionI getTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
         return getService().retrieveTrainingSession(getSessionUser(), projectId, idOrLabel);
     }
 
-    @ApiOperation(value = "Update training session.", response = MlTrainsession.class)
+    @ApiOperation(value = "Update training session.", response = MlTrainsessionI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -215,12 +216,13 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestBody MlTrainsession session) throws DataFormatException, NotFoundException {
-        validateEntityId(sessionId, session);
-        return getService().updateTrainingSession(getSessionUser(), session);
+    public MlTrainsessionI updateTrainingSession(final @PathVariable String sessionId, final @RequestBody MlTrainsessionI session) throws DataFormatException, NotFoundException {
+        MlTrainsession mlTrainsession = (MlTrainsession) session;
+        validateEntityId(sessionId, mlTrainsession);
+        return getService().updateTrainingSession(getSessionUser(), mlTrainsession);
     }
 
-    @ApiOperation(value = "Update training session.", response = MlTrainsession.class)
+    @ApiOperation(value = "Update training session.", response = MlTrainsessionI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -228,12 +230,13 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlTrainsession updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody MlTrainsession session) throws DataFormatException, NotFoundException {
-        validateEntityId(projectId, idOrLabel, session);
-        return getService().updateTrainingSession(getSessionUser(), session);
+    public MlTrainsessionI updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody MlTrainsessionI session) throws DataFormatException, NotFoundException {
+        MlTrainsession mlTrainsession = (MlTrainsession) session;
+        validateEntityId(projectId, idOrLabel, mlTrainsession);
+        return getService().updateTrainingSession(getSessionUser(), mlTrainsession);
     }
 
-    @ApiOperation(value = "Update training session.", response = MlTrainsession.class)
+    @ApiOperation(value = "Update training session.", response = MlTrainsessionI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -241,12 +244,13 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestParam MlTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
-        validateEntityId(sessionId, session);
-        return getService().updateTrainingSession(getSessionUser(), session, parameters);
+    public MlTrainsessionI updateTrainingSession(final @PathVariable String sessionId, final @RequestParam MlTrainsessionI session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
+        MlTrainsession mlTrainsession = (MlTrainsession) session;
+        validateEntityId(sessionId, mlTrainsession);
+        return getService().updateTrainingSession(getSessionUser(), mlTrainsession, parameters);
     }
 
-    @ApiOperation(value = "Update training session.", response = MlTrainsession.class)
+    @ApiOperation(value = "Update training session.", response = MlTrainsessionI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -254,12 +258,13 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlTrainsession updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestParam MlTrainsession session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
-        validateEntityId(projectId, idOrLabel, session);
-        return getService().updateTrainingSession(getSessionUser(), session, parameters);
+    public MlTrainsessionI updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestParam MlTrainsessionI session, final @RequestParam Map<String, String> parameters) throws DataFormatException, NotFoundException {
+        MlTrainsession mlTrainsession = (MlTrainsession) session;
+        validateEntityId(projectId, idOrLabel, mlTrainsession);
+        return getService().updateTrainingSession(getSessionUser(), mlTrainsession, parameters);
     }
 
-    @ApiOperation(value = "Update training session.", response = MlTrainsession.class)
+    @ApiOperation(value = "Update training session.", response = MlTrainsessionI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -267,12 +272,12 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "{sessionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlTrainsession updateTrainingSession(final @PathVariable String sessionId, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
+    public MlTrainsessionI updateTrainingSession(final @PathVariable String sessionId, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
         validateId(sessionId);
         return getService().updateTrainingSession(getSessionUser(), getService().retrieveTrainingSession(getSessionUser(), sessionId), parameters);
     }
 
-    @ApiOperation(value = "Update training session.", response = MlTrainsession.class)
+    @ApiOperation(value = "Update training session.", response = MlTrainsessionI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training session successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -280,7 +285,7 @@ public class MlTrainingApi extends AbstractExperimentXapiRestController<MlTrains
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "project/{projectId}/{idOrLabel}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlTrainsession updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
+    public MlTrainsessionI updateTrainingSession(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody Map<String, String> parameters) throws NotFoundException, DataFormatException {
         validateId(projectId, idOrLabel);
         return getService().updateTrainingSession(getSessionUser(), getService().retrieveTrainingSession(getSessionUser(), projectId, idOrLabel), parameters);
     }

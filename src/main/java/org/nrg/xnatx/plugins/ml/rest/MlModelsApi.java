@@ -9,11 +9,6 @@
 
 package org.nrg.xnatx.plugins.ml.rest;
 
-import static java.util.stream.Collectors.toMap;
-import static lombok.AccessLevel.PROTECTED;
-import static org.springframework.http.MediaType.*;
-import static org.springframework.web.bind.annotation.RequestMethod.*;
-
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
@@ -28,6 +23,7 @@ import org.nrg.xapi.exceptions.InsufficientPrivilegesException;
 import org.nrg.xapi.exceptions.NotFoundException;
 import org.nrg.xapi.rest.AbstractExperimentXapiRestController;
 import org.nrg.xapi.rest.XapiRequestMapping;
+import org.nrg.xdat.model.MlModelI;
 import org.nrg.xdat.om.MlModel;
 import org.nrg.xdat.om.XnatResourcecatalog;
 import org.nrg.xdat.preferences.SiteConfigPreferences;
@@ -56,6 +52,11 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static java.util.stream.Collectors.toMap;
+import static lombok.AccessLevel.PROTECTED;
+import static org.springframework.http.MediaType.*;
+import static org.springframework.web.bind.annotation.RequestMethod.*;
+
 @Api("Machine Learning Model API")
 @XapiRestController
 @RequestMapping(value = "/ml/models")
@@ -82,7 +83,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
         return getService().retrieveMlModels(getSessionUser(), projectId);
     }
 
-    @ApiOperation(value = "Create project model.", response = MlModel.class)
+    @ApiOperation(value = "Create project model.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully created."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -94,7 +95,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
         return getService().createMlModel(getSessionUser(), projectId, label).getId();
     }
 
-    @ApiOperation(value = "Create project model.", response = MlModel.class)
+    @ApiOperation(value = "Create project model.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully created."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -106,7 +107,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
         return getService().createMlModel(getSessionUser(), projectId, label, getSourcesForMultipartFiles(modelFile)).getId();
     }
 
-    @ApiOperation(value = "Create project model with resources from uploaded zip file.", response = MlModel.class)
+    @ApiOperation(value = "Create project model with resources from uploaded zip file.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Training model successfully created."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -118,7 +119,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
         return getService().createMlModel(getSessionUser(), projectId, label, getModelFileResourceMap(modelFiles)).getId();
     }
 
-    @ApiOperation(value = "Get model with the indicated ID.", response = MlModel.class)
+    @ApiOperation(value = "Get model with the indicated ID.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -126,11 +127,11 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{modelId}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public MlModel getModel(final @PathVariable String modelId) throws NotFoundException {
+    public MlModelI getModel(final @PathVariable String modelId) throws NotFoundException {
         return getService().retrieveMlModel(getSessionUser(), modelId);
     }
 
-    @ApiOperation(value = "Get model with the specified ID in the project.", response = MlModel.class)
+    @ApiOperation(value = "Get model with the specified ID in the project.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully retrieved."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -138,7 +139,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public MlModel getModel(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
+    public MlModelI getModel(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
         return getService().retrieveMlModel(getSessionUser(), projectId, idOrLabel);
     }
 
@@ -167,7 +168,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
         return getStreamingModelData(getService().retrieveMlModel(getSessionUser(), projectId, idOrLabel));
     }
 
-    @ApiOperation(value = "Update model.", response = MlModel.class)
+    @ApiOperation(value = "Update model.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -175,12 +176,13 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{modelId}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlModel updateModel(final @PathVariable String modelId, final @RequestBody MlModel model) throws DataFormatException, NotFoundException {
-        validateEntityId(modelId, model);
-        return getService().updateMlModel(getSessionUser(), model);
+    public MlModelI updateModel(final @PathVariable String modelId, final @RequestBody MlModelI model) throws DataFormatException, NotFoundException {
+        MlModel mlModel = (MlModel) model;
+        validateEntityId(modelId, mlModel);
+        return getService().updateMlModel(getSessionUser(), mlModel);
     }
 
-    @ApiOperation(value = "Update model.", response = MlModel.class)
+    @ApiOperation(value = "Update model.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -188,12 +190,13 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", consumes = APPLICATION_XML_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlModel updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody MlModel model) throws DataFormatException, NotFoundException {
-        validateEntityId(projectId, idOrLabel, model);
-        return getService().updateMlModel(getSessionUser(), model);
+    public MlModelI updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestBody MlModelI model) throws DataFormatException, NotFoundException {
+        MlModel mlModel = (MlModel) model;
+        validateEntityId(projectId, idOrLabel, mlModel);
+        return getService().updateMlModel(getSessionUser(), mlModel);
     }
 
-    @ApiOperation(value = "Update data for the specified model.", response = MlModel.class)
+    @ApiOperation(value = "Update data for the specified model.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -201,12 +204,12 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{modelId}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlModel updateModel(final @PathVariable String modelId, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
+    public MlModelI updateModel(final @PathVariable String modelId, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
         validateId(modelId);
         return getService().updateMlModel(getSessionUser(), modelId, getSourcesForMultipartFiles(modelFile));
     }
 
-    @ApiOperation(value = "Update data for the specified model.", response = MlModel.class)
+    @ApiOperation(value = "Update data for the specified model.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -214,12 +217,12 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{modelId}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlModel updateModel(final @PathVariable String modelId, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
+    public MlModelI updateModel(final @PathVariable String modelId, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
         validateId(modelId);
         return getService().updateMlModel(getSessionUser(), modelId, getModelFileResourceMap(modelFiles));
     }
 
-    @ApiOperation(value = "Update data for the specified model.", response = MlModel.class)
+    @ApiOperation(value = "Update data for the specified model.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -227,12 +230,12 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", consumes = MULTIPART_FORM_DATA_VALUE, produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlModel updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
+    public MlModelI updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, final @RequestParam("modelFile") MultipartFile[] modelFile) throws NotFoundException {
         validateId(projectId, idOrLabel);
         return getService().updateMlModel(getSessionUser(), projectId, idOrLabel, getSourcesForMultipartFiles(modelFile));
     }
 
-    @ApiOperation(value = "Update data for the specified model.", response = MlModel.class)
+    @ApiOperation(value = "Update data for the specified model.", response = MlModelI.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Model successfully updated."),
                    @ApiResponse(code = 401, message = "Must be authenticated to access the XNAT REST API."),
                    @ApiResponse(code = 403, message = "Not authorized to access this function."),
@@ -240,7 +243,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "model/{projectId}/{idOrLabel}", consumes = "application/zip", produces = APPLICATION_XML_VALUE, method = PUT)
     @ResponseBody
-    public MlModel updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
+    public MlModelI updateModel(final @PathVariable String projectId, final @PathVariable String idOrLabel, @RequestBody final Map<String, File> modelFiles) throws NotFoundException {
         validateId(projectId, idOrLabel);
         return getService().updateMlModel(getSessionUser(), projectId, idOrLabel, getModelFileResourceMap(modelFiles));
     }
