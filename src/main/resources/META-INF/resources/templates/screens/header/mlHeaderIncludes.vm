@@ -1,3 +1,0 @@
-<!-- BEGIN META-INF/resources/templates/screens/header/mlHeaderIncludes.vm -->
-<link rel="stylesheet" href="$content.getURI("/style/ml-ui.css")" />
-<!-- END META-INF/resources/templates/screens/header/mlHeaderIncludes.vm -->

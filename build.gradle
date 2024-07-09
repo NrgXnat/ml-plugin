@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.1"
+        vXnat = "1.8.11-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -39,10 +39,10 @@ apply plugin: "com.dorongold.task-tree"
 apply plugin: "com.palantir.git-version"
 apply plugin: "io.franzbecker.gradle-lombok"
 apply plugin: "io.spring.dependency-management"
-apply plugin: "xnat-data-builder"
+apply plugin: "org.nrg.xnat.build.xnat-data-builder"
 
 group "org.nrg.xnatx.plugins"
-version "1.0.3-SNAPSHOT"
+version "1.9.0-SNAPSHOT"
 
 description = "XNAT Machine Learning Plugin"
 
@@ -165,24 +165,8 @@ sourceSets.main {
     }
 }
 
-task sourceJar(type: Jar, dependsOn: classes) {
-    classifier "sources"
-    manifest {
-        from gitManifest
-    }
-    from sourceSets.main.allSource
-}
-
-task javadocJar(type: Jar) {
-    classifier "javadoc"
-    manifest {
-        from gitManifest
-    }
-    from javadoc.destinationDir
-}
-
 jar {
-    dependsOn test, sourceJar, javadocJar
+    dependsOn test
     manifest {
         from gitManifest
     }
@@ -192,11 +176,6 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
-
-            artifacts {
-                artifact sourceJar
-                artifact javadocJar
-            }
 
             pom.withXml {
                 def root = asNode()
