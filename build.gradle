@@ -9,7 +9,8 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.1"
+        vXnat = "1.10.1-SNAPSHOT"
+        vDatasets = "1.0.4-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -21,12 +22,13 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath "com.palantir.gradle.gitversion:gradle-git-version:0.12.1"
+        classpath "com.palantir.gradle.gitversion:gradle-git-version:3.0.0"
         classpath "gradle.plugin.com.dorongold.plugins:task-tree:1.5"
-        classpath "io.franzbecker:gradle-lombok:4.0.0"
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.11.RELEASE"
+        classpath "io.franzbecker:gradle-lombok:5.0.0"
+        classpath "io.spring.gradle:dependency-management-plugin:1.1.7"
         classpath "org.nrg.xnat.build:xnat-data-builder:${vXnat}"
-        classpath "org.nrg.xnatx.plugins:datasets-plugin:1.0.1-SNAPSHOT"
+        classpath "org.nrg.xnatx.plugins:datasets-plugin:${vDatasets}"
+        classpath "org.nrg.xnat:xnat-data-models:${vXnat}"
     }
 }
 
@@ -39,7 +41,7 @@ apply plugin: "com.dorongold.task-tree"
 apply plugin: "com.palantir.git-version"
 apply plugin: "io.franzbecker.gradle-lombok"
 apply plugin: "io.spring.dependency-management"
-apply plugin: "xnat-data-builder"
+apply plugin: "org.nrg.xnat.build.xnat-data-builder"
 
 group "org.nrg.xnatx.plugins"
 version "1.0.3-SNAPSHOT"
@@ -53,8 +55,10 @@ repositories {
     mavenCentral()
 }
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
 compileJava {
     options.fork = false
@@ -85,14 +89,42 @@ dependencyManagement {
 dependencies {
     implementation platform("org.nrg:parent:${vXnat}")
 
-    implementation "org.nrg.xnatx.plugins:datasets-plugin:1.0.0-RC"
+    implementation "org.nrg.xnatx.plugins:datasets-plugin:${vDatasets}"
     implementation "org.nrg.xnat:web"
-    implementation "org.nrg.xnat:xnat-data-models"
+    // dicom-xnat-mx + xnat-data-models merged into xnat-web in monorepo 1.10
     implementation "org.nrg.xdat:core"
     implementation "io.springfox:springfox-swagger2"
     implementation "io.springfox:springfox-swagger-ui"
     implementation "com.jayway.jsonpath:json-path"
-    implementation "org.nrg:dicom-xnat-mx"
+
+    implementation "log4j:log4j:1.2.17"
+
+    // Compile-only deps that xnat-web no longer surfaces on consumer compileClasspath in monorepo 1.10.1+
+    implementation("turbine:turbine") {
+        exclude group: "commons-dbcp"
+        exclude group: "commons-email"
+        exclude group: "commons-pool"
+        exclude group: "fulcrum"
+        exclude group: "javax.activation", module: "activation"
+        exclude group: "javax.mail"
+        exclude group: "javax.servlet"
+        exclude group: "jython"
+        exclude group: "xalan"
+        exclude group: "xml-apis"
+        exclude group: "log4j", module: "log4j"
+        exclude group: "berkeleydb"
+        exclude group: "javax.sql"
+        exclude group: "jndi"
+        exclude group: "mysql"
+        exclude group: "tomcat"
+        exclude group: "xerces"
+        exclude group: "velocity", module: "texen"
+        exclude group: "jamon", module: "jamon"
+    }
+    compileOnly("org.apache.velocity:velocity") { transitive = false }
+    compileOnly "javax.servlet:javax.servlet-api"
+    compileOnly "org.restlet:org.restlet"
+    compileOnly "org.jetbrains:annotations:24.0.1"
 
     testImplementation "org.springframework:spring-test"
     testImplementation "org.assertj:assertj-core"
@@ -101,19 +133,19 @@ dependencies {
 }
 
 lombok {
-    version = dependencyManagement.importedProperties["lombok.version"]
-    sha256 = dependencyManagement.importedProperties["lombok.checksum"]
+    version = "1.18.34"
+    sha256 = "1ea5ad6c6afcff902d75072b2aaa6695585aebee9f12127e15c0036ba95d2918"
 }
 
 jacoco {
-    toolVersion = dependencyManagement.importedProperties["jacoco.version"]
+    toolVersion = "0.8.12"
 }
 
 jacocoTestReport {
     reports {
-        xml.enabled = false
-        csv.enabled = false
-        html.destination file("${buildDir}/jacocoHtml")
+        xml.required = false
+        csv.required = false
+        html.outputLocation = file("${buildDir}/jacocoHtml")
     }
 }
 
@@ -142,19 +174,19 @@ try {
     isCleanTag = false
 }
 
-ext.gitManifest = manifest {
-    attributes "Application-Name": project.description,
-            "Build-Date": buildDate,
-            "Build-Number": buildNumber,
-            "Implementation-Version": project.version,
-            "Implementation-Sha": gitHash,
-            "Implementation-Sha-Full": gitHashFull,
-            "Implementation-Commit": commitDistance,
-            "Implementation-LastTag": lastTag,
-            "Implementation-Branch": branchName,
-            "Implementation-CleanTag": isCleanTag,
-            "Implementation-Dirty": isDirty
-}
+ext.gitManifestAttrs = [
+        "Application-Name"        : project.description,
+        "Build-Date"              : buildDate,
+        "Build-Number"            : buildNumber,
+        "Implementation-Version"  : project.version,
+        "Implementation-Sha"      : gitHash,
+        "Implementation-Sha-Full" : gitHashFull,
+        "Implementation-Commit"   : commitDistance,
+        "Implementation-LastTag"  : lastTag,
+        "Implementation-Branch"   : branchName,
+        "Implementation-CleanTag" : isCleanTag,
+        "Implementation-Dirty"    : isDirty
+]
 
 sourceSets.main {
     java {
@@ -166,17 +198,17 @@ sourceSets.main {
 }
 
 task sourceJar(type: Jar, dependsOn: classes) {
-    classifier "sources"
+    archiveClassifier.set("sources")
     manifest {
-        from gitManifest
+        attributes gitManifestAttrs
     }
     from sourceSets.main.allSource
 }
 
 task javadocJar(type: Jar) {
-    classifier "javadoc"
+    archiveClassifier.set("javadoc")
     manifest {
-        from gitManifest
+        attributes gitManifestAttrs
     }
     from javadoc.destinationDir
 }
@@ -184,7 +216,7 @@ task javadocJar(type: Jar) {
 jar {
     dependsOn test, sourceJar, javadocJar
     manifest {
-        from gitManifest
+        attributes gitManifestAttrs
     }
 }
 

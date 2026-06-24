@@ -33,6 +33,8 @@ import org.nrg.xdat.security.services.UserManagementServiceI;
 import org.nrg.xnat.utils.CatalogUtils;
 import org.nrg.xnat.web.http.AbstractZipStreamingResponseBody;
 import org.nrg.xnat.web.http.CatalogZipStreamingResponseBody;
+
+import javax.servlet.http.HttpServletRequest;
 import org.nrg.xnatx.plugins.ml.services.MlModelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
@@ -151,9 +153,9 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "data/{modelId}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public ResponseEntity<StreamingResponseBody> getModelData(final @PathVariable String modelId) throws NotFoundException {
+    public ResponseEntity<StreamingResponseBody> getModelData(final @PathVariable String modelId, final HttpServletRequest request) throws NotFoundException {
         final MlModel model = getService().retrieveMlModel(getSessionUser(), modelId);
-        return getStreamingModelData(model);
+        return getStreamingModelData(model, request);
     }
 
     @ApiOperation(value = "Get data for the model with the specified ID in the project.", response = StreamingResponseBody.class)
@@ -164,8 +166,8 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
                    @ApiResponse(code = 500, message = "Unexpected error")})
     @XapiRequestMapping(value = "data/{projectId}/{idOrLabel}", produces = APPLICATION_XML_VALUE, method = GET)
     @ResponseBody
-    public ResponseEntity<StreamingResponseBody> getModelData(final @PathVariable String projectId, final @PathVariable String idOrLabel) throws NotFoundException {
-        return getStreamingModelData(getService().retrieveMlModel(getSessionUser(), projectId, idOrLabel));
+    public ResponseEntity<StreamingResponseBody> getModelData(final @PathVariable String projectId, final @PathVariable String idOrLabel, final HttpServletRequest request) throws NotFoundException {
+        return getStreamingModelData(getService().retrieveMlModel(getSessionUser(), projectId, idOrLabel), request);
     }
 
     @ApiOperation(value = "Update model.", response = MlModelI.class)
@@ -279,7 +281,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
         return Arrays.stream(files).collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
     }
 
-    private ResponseEntity<StreamingResponseBody> getStreamingModelData(final MlModel model) throws NotFoundException {
+    private ResponseEntity<StreamingResponseBody> getStreamingModelData(final MlModel model, final HttpServletRequest request) throws NotFoundException {
         final XnatResourcecatalog resourceCatalog = model.getModelResource(getSessionUser());
         if (resourceCatalog == null) {
             throw new NotFoundException("Didn't find any resources for model \"" + model.getLabel() + "\" in project " + model.getProject());
@@ -289,7 +291,7 @@ public class MlModelsApi extends AbstractExperimentXapiRestController<MlModel> {
             return ResponseEntity.ok()
                                  .header(HttpHeaders.CONTENT_TYPE, AbstractZipStreamingResponseBody.MEDIA_TYPE)
                                  .header(HttpHeaders.CONTENT_DISPOSITION, getAttachmentDisposition(model.getLabel(), "zip"))
-                                 .body(new CatalogZipStreamingResponseBody(getSessionUser(), catalog.catBean, _archivePath));
+                                 .body(new CatalogZipStreamingResponseBody(getSessionUser(), catalog.catBean, _archivePath, request));
         } catch (ServerException e) {
             log.error("An error occurred trying to retrieve the resource catalog for the model {}", model.getId(), e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
